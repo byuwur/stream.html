@@ -1118,6 +1118,7 @@
             const compressed = await global.compress_url_data(readableURL.search.slice(1));
             shorterURL.search = new URLSearchParams({ data: compressed }).toString();
           }
+          // Restore the literal colon in dr: and raw: value prefixes after URLSearchParams encodes it.
           shorterURL.search = shorterURL.search.replace(/=(dr|raw)%3A/g, "=$1:");
           if (shorterURL.href.length < readableURL.href.length) {
             url = shorterURL;
