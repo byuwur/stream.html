@@ -1791,7 +1791,7 @@ async function loadControllerArtwork(requiredSkin, fixedSkin) {
     leds.dataset.nativeLeds = String(id === "x360" || !!svg.querySelector(".player-indicator[data-player]"));
     const lamps = document.createElementNS(svg.namespaceURI, "g");
     lamps.classList.add("layout-position", "player-leds");
-    lamps.innerHTML = [1, 2, 3, 4].map((lamp) => /* HTML */ `<rect class="player-indicator" data-player="${lamp}" x="${(lamp - 1) * 15}" y="0" width="5" height="5"/>`).join("");
+    lamps.innerHTML = [1, 2, 3, 4].map((lamp) => /* HTML */ `<rect class="player-indicator" data-player="${lamp}" x="${(lamp - 1) * 15}" y="0" width="5" height="5" />`).join("");
     leds.append(lamps);
     mount.append(leds);
     const size = setLayout(mount, layout);
