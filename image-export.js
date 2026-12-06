@@ -139,6 +139,7 @@ byConfigurator.initImageExport = function (resource, editor) {
     }
 
     async function inlineURLs(css, base) {
+      // Capture quoted and unquoted CSS URLs in order so each downloaded asset replaces the corresponding reference.
       const matches = [...css.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*?))\s*\)/gi)];
       const values = await Promise.all(
         matches.map(async (match) => {
@@ -337,6 +338,7 @@ byConfigurator.initImageExport = function (resource, editor) {
           .replace(/[<>:"/\\|?*\u0000-\u001f]/g, "-")
           .slice(0, 96)
           .replace(/^[ .]+|[ .]+$/g, "") || "panel-" + (i + 1);
+      // The extension is added later. Replace a Windows device basename such as CON or LPT1 before building the filename.
       if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(base)) base = "panel-" + base;
       let name = base,
         suffix = 1;
