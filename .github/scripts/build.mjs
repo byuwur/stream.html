@@ -709,6 +709,7 @@ async function buildRelease(tag) {
           }
         }
         if (preferred || url.pathname.endsWith(".min.js")) {
+          // Drop the final source-map directive and escape closing script tags before embedding this script in standalone HTML.
           return source.replace(/\r?\n\/\/[#@]\s*sourceMappingURL=[^\r\n]*\s*$/, "").replace(/<\/script/gi, "<\\/script");
         }
         // Transform each fallback classic script independently: global names and execution boundaries survive.
