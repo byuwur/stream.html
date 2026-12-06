@@ -1809,6 +1809,7 @@ async function loadControllerArtwork(requiredSkin, fixedSkin) {
           }
           if (value !== attribute.value) node.setAttribute(attribute.name, value);
         }
+        // Remap hash names in SVG styles only when they refer to a cloned ID. This also leaves unrelated hex colors alone.
         if (node.localName === "style") node.textContent = node.textContent.replace(/#([\w-]+)/g, (match, name) => (ids.has(name) ? `#${ids.get(name)}` : match));
       }
     }
