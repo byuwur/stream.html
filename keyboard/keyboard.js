@@ -403,6 +403,7 @@ async function initKeyboardResource() {
         return null;
       }
       if (disposed) return null;
+      // Split the SVG path at each move command to recover the separate shapes in the keyboard artwork.
       const parts = (source.match(/M[^M]+/gi) || [])
         .map((d) => {
           const path = svg("path", { d }, measure);
