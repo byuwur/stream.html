@@ -1164,6 +1164,7 @@
         description: "Use cubic-bezier(x1, y1, x2, y2). Both x values must be between 0 and 1.",
         validate(value) {
           const curve = String(value).trim();
+          // Limit the value to a cubic-bezier argument list, then let CSS.supports validate the numbers and timing function.
           return curve.length <= 100 && /^cubic-bezier\([+\-\d.eE,\s]+\)$/.test(curve) && CSS.supports("animation-timing-function", curve) ? curve : null;
         }
       }
@@ -1308,6 +1309,7 @@
       ss: "second",
       a: "dayPeriod"
     };
+    // Keep date fields in the split result alongside literal separators. Match longer month and hour fields before their shorter prefixes.
     const tokens = pattern.split(/(yyyy|MMMM|MMM|MM|dd|HH|hh|H|h|mm|ss|a)/).filter(Boolean);
     const formatter = new Intl.DateTimeFormat(locale || undefined, {
       ...options,
@@ -2088,6 +2090,7 @@
         delete frame.opacity;
       }
       if (travel !== 100 && frame.transform) {
+        // Scale pixel and percentage distances only inside translate functions so rotation and other transform numbers stay intact.
         frame.transform = frame.transform.replace(/translate(?:3d|[XYZ])?\([^)]+\)/gi, (translate) => translate.replace(/(-?[\d.]+)(px|%)/g, (_, distance, unit) => (Number(distance) * travel) / 100 + unit));
       }
       // The stock slide presets force visibility. The renderer owns hidden and inactive states.
@@ -3185,6 +3188,7 @@
    * @returns {string|null} The accepted ISO timestamp with an explicit offset; null rejects impossible or unsupported input.
    */
   function parseTimestamp(value) {
+    // Require a timezone and allow optional seconds and milliseconds so a timestamp identifies the same instant for every viewer.
     if (value.length > 40 || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/.test(value)) return null;
     // Date.parse can normalize impossible days; check the written calendar values before accepting it.
     const [year, month, day, hour, minute, second = 0] = value
@@ -3220,6 +3224,7 @@
     if (/^data:/i.test(value)) {
       // Bound decoding independently of editor limits and the URL transport's 1 MiB cap.
       if (value.length > 65536) return false;
+      // Capture the image MIME type and base64 payload separately before validating the embedded artwork.
       const match = /^data:(image\/(?:png|jpeg|webp|gif));base64,([A-Za-z0-9+/]+={0,2})$/i.exec(value);
       if (!match || match[2].length % 4 !== 0) return false;
       try {
