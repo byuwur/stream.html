@@ -132,6 +132,7 @@ function image_upload_type(string $path): array
 function image_upload_catbox_response(string $response): ?string
 {
   $url = trim($response);
+  // Accept only a direct HTTPS image URL on the upload provider, with a filename and a supported extension.
   return preg_match('~\Ahttps://files\.catbox\.moe/[a-zA-Z0-9_-]+\.(?:png|jpe?g|webp|gif)\z~i', $url) === 1 ? $url : null;
 }
 
