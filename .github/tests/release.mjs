@@ -16,26 +16,26 @@ import { pathToFileURL } from "node:url";
 import { Script } from "node:vm";
 import { parse as parseYAML } from "yaml";
 import {
-  SPA_HOST,
-  SPA_VERSION,
-  assertPinned,
-  attr,
-  config,
-  dependencyReader,
-  dist,
-  downloadURL,
-  expandAssets,
-  findScriptExpressions,
-  formatHTML,
-  localURL,
-  nodes,
-  parse,
-  releaseChangelog,
-  releaseNotes,
-  resources,
-  root,
-  sha256,
-  validateTag
+    SPA_HOST,
+    SPA_VERSION,
+    assertPinned,
+    attr,
+    config,
+    dependencyReader,
+    dist,
+    downloadURL,
+    expandAssets,
+    findScriptExpressions,
+    formatHTML,
+    localURL,
+    nodes,
+    parse,
+    releaseChangelog,
+    releaseNotes,
+    resources,
+    root,
+    sha256,
+    validateTag
 } from "../scripts/build.mjs";
 
 const assetDir = path.join(dist, "assets");
