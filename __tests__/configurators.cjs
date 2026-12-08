@@ -15,6 +15,7 @@ const editorAssets = [
   "_transitions.min.css",
   "_transitions.min.js",
   "js/jquery.min.js",
+  "js/dropzone.min.js",
   "js/select2.full.min.js",
   "js/popper.min.js",
   "js/bootstrap.min.js",
@@ -1024,6 +1025,7 @@ test("configurator smoke", { timeout: 60000 }, async (t) => {
       assert.equal(await provider.inputValue(), "base64");
       await field.fill("manual.png");
       assert.equal(await provider.inputValue(), "manual");
+      assert.ok(await component.evaluate((element) => element.dropzone instanceof Dropzone));
       await component.evaluate((element, encoded) => {
         const transfer = new DataTransfer();
         transfer.items.add(new File([Uint8Array.from(atob(encoded), (character) => character.charCodeAt(0))], "image.png", { type: "image/png" }));

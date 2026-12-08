@@ -1645,6 +1645,7 @@
       let requestTimer;
       let applying = false;
       let destroyed = false;
+      let dropzone;
       const available = () => !destroyed && input.isConnected && !input.disabled && enabled();
       /** Invalidate completions before aborting this field's reader or request. */
       function cancel() {
@@ -1652,7 +1653,7 @@
         clearTimeout(requestTimer);
         controller?.abort();
         controller = null;
-        component.removeAttr("aria-busy").removeClass("image-dragging");
+        component.removeAttr("aria-busy").removeClass("dz-drag-hover");
         setImageStatus(status, "");
       }
       /** Keep upload actions aligned with the original field's availability. */
@@ -1668,6 +1669,7 @@
         destroyed = true;
         imageInputs.delete(input);
         jqInput.off(".imageInput");
+        dropzone?.destroy();
         component.off(".imageInput");
       }
       imageInputs.set(input, { cancel, sync, destroy });
@@ -1827,20 +1829,32 @@
         event.stopPropagation();
         if (event.type === "change") processFile(picker[0].files[0]);
       });
-      component
-        .on("dragenter.imageInput dragover.imageInput", (event) => {
-          event.preventDefault();
-          if (available()) component.addClass("image-dragging");
-        })
-        .on("dragleave.imageInput", (event) => {
-          if (!component[0].contains(event.relatedTarget)) component.removeClass("image-dragging");
-        })
-        .on("drop.imageInput", (event) => {
+      if (global.Dropzone) {
+        dropzone = new global.Dropzone(component[0], {
+          url: imageUploadEndpoint,
+          clickable: false,
+          autoQueue: false,
+          autoProcessQueue: false,
+          disablePreviews: true,
+          createImageThumbnails: false,
+          maxFilesize: Infinity,
+          // Each image field consumes the first dropped file through its selected provider.
+          addedfiles(files) {
+            processFile(files[0]);
+          },
+          accept(file, done) {
+            done();
+            this.removeFile(file);
+          }
+        });
+      } else {
+        // Portable editors can embed jQuery without the optional SPA Dropzone asset.
+        component.on("dragover.imageInput", false).on("drop.imageInput", (event) => {
           event.preventDefault();
           event.stopPropagation();
-          component.removeClass("image-dragging");
           processFile(event.originalEvent.dataTransfer?.files[0]);
         });
+      }
       sync();
     }
 
@@ -3895,6 +3909,8 @@
   async function startConfigurator() {
     // Resource handlers may still be decoding compressed settings when DOMContentLoaded reaches us.
     await byStream.ready;
+    const jqueryURL = $('script[src$="/js/jquery.min.js"]').prop("src");
+    if (!global.Dropzone && jqueryURL && global.byLoad) await global.byLoad([{ path: new URL("dropzone.min.js", jqueryURL).href, optional: true }]);
     const parameters = global.byStreamResource?.urlParameters;
     parameterError = parameters?.error || "";
     compressedFields = location.search ? parameters?.compressedFields || new Set() : new Set();

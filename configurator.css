@@ -292,7 +292,7 @@ body {
 .bywr-configurator .image-input :is(select, button):focus-visible {
   box-shadow: 0 0 0 0.25rem color-mix(in srgb, var(--primary-foreground) 25%, transparent);
 }
-.bywr-configurator .image-dragging {
+.bywr-configurator .image-input.dz-drag-hover {
   outline: 0.125rem solid var(--primary-foreground);
   outline-offset: 0.125rem;
 }
