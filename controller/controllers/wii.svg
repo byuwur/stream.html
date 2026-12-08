@@ -176,13 +176,15 @@
       <g class="word-label marking full-only-decoration">
         <text x="376.9700012207031" y="153.08999633789062" fill="var(--button-label-color, #85888b)"
           font-family="Arial, sans-serif" font-size="13.322799072265624" text-anchor="middle"
-          dominant-baseline="central">A</text>
+          dominant-baseline="central">A
+        </text>
       </g>
       <g class="compact-geometry word-label marking"
         transform="matrix(2.50429 0 0 2.50429 224.20858 95.49143)">
         <text x="61.0" y="23.0" fill="var(--button-label-color, #85888b)"
           font-family="Arial, sans-serif" font-size="7.0" text-anchor="middle"
-          dominant-baseline="central">A</text>
+          dominant-baseline="central">A
+        </text>
       </g>
     </g>
   </g>
@@ -203,13 +205,15 @@
       <g class="word-label marking full-only-decoration">
         <text x="409.75001525878906" y="233.4199981689453" fill="var(--button-label-color, #85888b)"
           font-family="Arial, sans-serif" font-size="7.235203247070313" text-anchor="middle"
-          dominant-baseline="central">+</text>
+          dominant-baseline="central">+
+        </text>
       </g>
       <g class="compact-geometry word-label marking"
         transform="matrix(2.72 0 0 2.72 262.86995 56.61992)">
         <text x="54.0" y="65.0" fill="var(--button-label-color, #85888b)"
           font-family="Arial, sans-serif" font-size="3.5" text-anchor="middle"
-          dominant-baseline="central">+</text>
+          dominant-baseline="central">+
+        </text>
       </g>
     </g>
   </g>
@@ -229,13 +233,15 @@
       <g class="word-label marking full-only-decoration">
         <text x="345.52000427246094" y="233.4199981689453" fill="var(--button-label-color, #85888b)"
           font-family="Arial, sans-serif" font-size="7.235203247070313" text-anchor="middle"
-          dominant-baseline="central">−</text>
+          dominant-baseline="central">−
+        </text>
       </g>
       <g class="compact-geometry word-label marking"
         transform="matrix(2.72 0 0 2.72 263.91997 56.61992)">
         <text x="30.0" y="65.0" fill="var(--button-label-color, #85888b)"
           font-family="Arial, sans-serif" font-size="3.5" text-anchor="middle"
-          dominant-baseline="central">−</text>
+          dominant-baseline="central">−
+        </text>
       </g>
     </g>
   </g>
@@ -256,13 +262,15 @@
       <g class="word-label marking full-only-decoration">
         <text x="376.9700012207031" y="355.2900085449219" fill="var(--button-label-color, #85888b)"
           font-family="Arial, sans-serif" font-size="10.02440185546875" text-anchor="middle"
-          dominant-baseline="central">1</text>
+          dominant-baseline="central">1
+        </text>
       </g>
       <g class="compact-geometry word-label marking"
         transform="matrix(1.88429 0 0 1.88429 262.02855 274.26571)">
         <text x="61.0" y="43.0" fill="var(--button-label-color, #85888b)"
           font-family="Arial, sans-serif" font-size="7.000000000000001" text-anchor="middle"
-          dominant-baseline="central">1</text>
+          dominant-baseline="central">1
+        </text>
       </g>
     </g>
   </g>
@@ -283,13 +291,15 @@
       <g class="word-label marking full-only-decoration">
         <text x="376.9700012207031" y="397.239990234375" fill="var(--button-label-color, #85888b)"
           font-family="Arial, sans-serif" font-size="10.02440185546875" text-anchor="middle"
-          dominant-baseline="central">2</text>
+          dominant-baseline="central">2
+        </text>
       </g>
       <g class="compact-geometry word-label marking"
         transform="matrix(1.88429 0 0 1.88429 226.22712 316.21569)">
         <text x="80.0" y="43.0" fill="var(--button-label-color, #85888b)"
           font-family="Arial, sans-serif" font-size="7.000000000000001" text-anchor="middle"
-          dominant-baseline="central">2</text>
+          dominant-baseline="central">2
+        </text>
       </g>
     </g>
   </g>
@@ -420,7 +430,8 @@
     </g>
     <text x="466.0" y="183.6" fill="var(--button-label-color, #85888b)" stroke-width="0.3"
       font-family="Arial, sans-serif" font-size="12" text-anchor="middle"
-      dominant-baseline="central" class="word-label marking">B</text>
+      dominant-baseline="central" class="word-label marking">B
+    </text>
   </g>
   <style data-variant-id="white" data-variant-name="White">
     [data-controller="wii"][data-variant="white"] .shell-base { fill: #e2e4e2; }

@@ -38,7 +38,7 @@
 
     [data-layout="minimal"] .minimal-bar .full-geometry, [data-layout="minimal"].minimal-bar .full-geometry, [data-layout="minimal"] .minimal-bar .word-label, [data-layout="minimal"].minimal-bar .word-label { display: none; }
     [data-layout="minimal"] .minimal-bar .compact-geometry, [data-layout="minimal"].minimal-bar .compact-geometry { display: inline; }
-</style>
+  </style>
   <defs>
     <g id="housing-shape">
       <path
@@ -118,7 +118,8 @@
     </g>
     <text x="145.77" y="86.78948" fill="var(--button-label-color, #85888b)" stroke-width="0.3"
       font-family="Arial, sans-serif" font-size="11" text-anchor="middle"
-      dominant-baseline="central" class="word-label marking">LB</text>
+      dominant-baseline="central" class="word-label marking">LB
+    </text>
   </g>
   <g id="input-5" class="control stock-neutral minimal-bar" data-name="button-right-shoulder-top"
     data-input="button:5" data-label="RB" data-bounds="327.98999 73.41448 98.46002 58.18552"
@@ -161,7 +162,8 @@
     </g>
     <text x="377.22" y="86.78948" fill="var(--button-label-color, #85888b)" stroke-width="0.3"
       font-family="Arial, sans-serif" font-size="11" text-anchor="middle"
-      dominant-baseline="central" class="word-label marking">RB</text>
+      dominant-baseline="central" class="word-label marking">RB
+    </text>
   </g>
   <g>
     <g id="shell">
@@ -248,7 +250,8 @@
     </g>
     <text x="128.57791" y="42.815" fill="var(--button-label-color, #85888b)" stroke-width="0.3"
       font-family="Arial, sans-serif" font-size="11" text-anchor="middle"
-      dominant-baseline="central" class="word-label marking">LT</text>
+      dominant-baseline="central" class="word-label marking">LT
+    </text>
   </g>
   <g id="input-7" class="control analog-trigger stock-neutral minimal-bar"
     data-name="button-right-shoulder-bottom-digital" data-input="button:7" data-label="RT"
@@ -319,7 +322,8 @@
     </g>
     <text x="394.41209" y="42.815" fill="var(--button-label-color, #85888b)" stroke-width="0.3"
       font-family="Arial, sans-serif" font-size="11" text-anchor="middle"
-      dominant-baseline="central" class="word-label marking">RT</text>
+      dominant-baseline="central" class="word-label marking">RT
+    </text>
   </g>
   <g id="input-0" class="control stock-neutral" data-name="button-1" data-input="button:0"
     data-label="A" data-bounds="364.80002 187.23 31.06 31.06"
@@ -342,13 +346,15 @@
       <g class="word-label marking full-only-decoration">
         <text x="380.33" y="202.76" fill="var(--button-label-color, #85888b)"
           font-family="Arial, sans-serif" font-size="11.802799797058105" text-anchor="middle"
-          dominant-baseline="central">A</text>
+          dominant-baseline="central">A
+        </text>
       </g>
       <g class="compact-geometry word-label marking"
         transform="matrix(2.16698 0 0 2.16698 61.78434 82.85393)">
         <text x="147" y="55.33333" fill="var(--button-label-color, #85888b)"
           font-family="Arial, sans-serif" font-size="7.166664612893382" text-anchor="middle"
-          dominant-baseline="central">A</text>
+          dominant-baseline="central">A
+        </text>
       </g>
     </g>
   </g>
@@ -369,13 +375,15 @@
       <g class="word-label marking full-only-decoration">
         <text x="380.33" y="140.64" fill="var(--button-label-color, #85888b)"
           font-family="Arial, sans-serif" font-size="11.802799797058105" text-anchor="middle"
-          dominant-baseline="central">Y</text>
+          dominant-baseline="central">Y
+        </text>
       </g>
       <g class="compact-geometry word-label marking"
         transform="matrix(2.16698 0 0 2.16698 61.78434 82.85393)">
         <text x="147" y="26.66667" fill="var(--button-label-color, #85888b)"
           font-family="Arial, sans-serif" font-size="7.166664612893382" text-anchor="middle"
-          dominant-baseline="central">Y</text>
+          dominant-baseline="central">Y
+        </text>
       </g>
     </g>
   </g>
@@ -399,13 +407,15 @@
       <g class="word-label marking full-only-decoration">
         <text x="411.3900156021118" y="171.6999979019165" fill="var(--button-label-color, #85888b)"
           font-family="Arial, sans-serif" font-size="11.802799797058105" text-anchor="middle"
-          dominant-baseline="central">B</text>
+          dominant-baseline="central">B
+        </text>
       </g>
       <g class="compact-geometry word-label marking"
         transform="matrix(2.16698 0 0 2.16698 61.78434 82.85393)">
         <text x="161.33333538710662" y="41.0" fill="var(--button-label-color, #85888b)"
           font-family="Arial, sans-serif" font-size="7.166664612893382" text-anchor="middle"
-          dominant-baseline="central">B</text>
+          dominant-baseline="central">B
+        </text>
       </g>
     </g>
   </g>
@@ -426,13 +436,15 @@
       <g class="word-label marking full-only-decoration">
         <text x="349.2699899673462" y="171.6999979019165" fill="var(--button-label-color, #85888b)"
           font-family="Arial, sans-serif" font-size="11.802799797058105" text-anchor="middle"
-          dominant-baseline="central">X</text>
+          dominant-baseline="central">X
+        </text>
       </g>
       <g class="compact-geometry word-label marking"
         transform="matrix(2.16698 0 0 2.16698 61.78434 82.85393)">
         <text x="132.66666461289338" y="41.0" fill="var(--button-label-color, #85888b)"
           font-family="Arial, sans-serif" font-size="7.166664612893382" text-anchor="middle"
-          dominant-baseline="central">X</text>
+          dominant-baseline="central">X
+        </text>
       </g>
     </g>
   </g>
@@ -450,13 +462,15 @@
       <g class="word-label marking full-only-decoration">
         <text x="226.77999305725098" y="170.58999061584473"
           fill="var(--button-label-color, #85888b)" font-family="Arial, sans-serif"
-          font-size="4.7111112806532125" text-anchor="middle" dominant-baseline="central">Select</text>
+          font-size="4.7111112806532125" text-anchor="middle" dominant-baseline="central">Select
+        </text>
       </g>
       <g class="compact-geometry word-label marking"
         transform="matrix(3.02857 0 0 3.02857 39.00856 -35.35287)">
         <text x="62.0" y="68.0" fill="var(--button-label-color, #85888b)"
           font-family="Arial, sans-serif" font-size="1.5555555555555558" text-anchor="middle"
-          dominant-baseline="central">Select</text>
+          dominant-baseline="central">Select
+        </text>
       </g>
     </g>
   </g>
@@ -474,13 +488,15 @@
       <g class="word-label marking full-only-decoration">
         <text x="294.7300052642822" y="170.58999061584473" fill="var(--button-label-color, #85888b)"
           font-family="Arial, sans-serif" font-size="5.653333536783855" text-anchor="middle"
-          dominant-baseline="central">Start</text>
+          dominant-baseline="central">Start
+        </text>
       </g>
       <g class="compact-geometry word-label marking"
         transform="matrix(3.02857 0 0 3.02857 34.27285 -35.35287)">
         <text x="86.0" y="68.0" fill="var(--button-label-color, #85888b)"
           font-family="Arial, sans-serif" font-size="1.866666666666667" text-anchor="middle"
-          dominant-baseline="central">Start</text>
+          dominant-baseline="central">Start
+        </text>
       </g>
     </g>
   </g>
@@ -498,13 +514,15 @@
       <g class="word-label marking full-only-decoration">
         <text x="260.71000480651855" y="195.70500230789185"
           fill="var(--button-label-color, #85888b)" font-family="Arial, sans-serif"
-          font-size="5.901399898529053" text-anchor="middle" dominant-baseline="central">Share</text>
+          font-size="5.901399898529053" text-anchor="middle" dominant-baseline="central">Share
+        </text>
       </g>
       <g class="compact-geometry word-label marking"
         transform="matrix(3.73714 0 0 3.73714 -105.52999 -58.42071)">
         <text x="98.0" y="68.0" fill="var(--button-label-color, #85888b)"
           font-family="Arial, sans-serif" font-size="1.8666666666666665" text-anchor="middle"
-          dominant-baseline="central">Share</text>
+          dominant-baseline="central">Share
+        </text>
       </g>
     </g>
   </g>
