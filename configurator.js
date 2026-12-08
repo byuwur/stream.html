@@ -646,11 +646,11 @@
     const form = jqForm[0];
     // A label's default click activates the hidden native picker underneath Select2.
     jqHost.on("click", "label", function (event) {
-      const select = this.control;
-      if (!select?.classList.contains("select2-hidden-accessible") || event.target.closest("a, button, input, select, textarea, .select2-container")) return;
+      const select = $(this.control);
+      if (!select.hasClass("select2-hidden-accessible") || $(event.target).closest("a, button, input, select, textarea, .select2-container").length) return;
       event.preventDefault();
-      if (select.disabled) return;
-      const widget = $(select).data("select2");
+      if (select.prop("disabled")) return;
+      const widget = select.data("select2");
       const focusTarget = widget.$selection.find(".select2-search__field")[0] || widget.$selection[0];
       focusTarget.focus();
     });
@@ -930,7 +930,7 @@
         preview.contentWindow.postMessage({ type: "stream-preview-visibility", visible }, location.protocol === "file:" ? "*" : location.origin);
         visibility.text(visible ? "Hide overlay" : "Show overlay");
       });
-      preview.addEventListener("load", () => {
+      $(preview).on("load", () => {
         visible = true;
         visibility.text("Hide overlay");
       });
@@ -981,7 +981,7 @@
                   .addClass(`fa-solid ${fieldIcon(title)} fa-fw me-2`)
                   .attr("aria-hidden", "true")
               );
-            $(document.createElement("h" + Math.min(6, path.length + 1)))
+            $("<h" + Math.min(6, path.length + 1) + ">")
               .addClass("accordion-header fs-6 m-0")
               .append(heading)
               .appendTo(subsection);
@@ -1630,7 +1630,7 @@
       const jqInput = $(input);
       jqInput.removeClass("rounded-0").addClass("image-url").wrap(/* HTML */ `<div class="image-input" role="group"></div>`);
       const component = jqInput.parent();
-      const title = input.getAttribute("aria-label") || input.dataset.title || "Image";
+      const title = $(input).attr("aria-label") || input.dataset.title || "Image";
       component.attr("aria-label", title);
       const actions = $(/* HTML */ `<div class="image-actions d-flex"></div>`).appendTo(component);
       const provider = $(/* HTML */ `<select class="image-provider form-select bg-body-secondary border-secondary-subtle"></select>`).attr("aria-label", `${title} provider`).appendTo(actions);
@@ -2092,7 +2092,7 @@
         const duplicate = map && new Set(values.map(([key]) => key)).size !== values.length;
         jqOutput.val(duplicate ? "" : JSON.stringify(map ? Object.fromEntries(values) : values));
         jqRows.find("[data-field], select").each(function () {
-          this.setCustomValidity(!this.classList.contains("image-url") || imageValueAllowed(this.value) ? "" : "Image is too large to embed. Use a smaller image or a manual URL.");
+          this.setCustomValidity(!$(this).hasClass("image-url") || imageValueAllowed(this.value) ? "" : "Image is too large to embed. Use a smaller image or a manual URL.");
         });
         const validationControl = jqRows.find("[data-field]")[0] || jqRows.find("select")[0];
         validationControl?.setCustomValidity(duplicate ? "Use a different key for each row." : byStream.validParameter(parameterRules, name, jqOutput.val()) ? "" : "Invalid list. Check the entries or remove rows.");
@@ -2768,8 +2768,8 @@
       });
       $("#compression-search").on("input", function () {
         const term = this.value.trim().toLowerCase();
-        $(".compression-field").each(function () {
-          this.hidden = !this.textContent.toLowerCase().includes(term);
+        $(".compression-field").prop("hidden", function () {
+          return !$(this).text().toLowerCase().includes(term);
         });
         for (const group of groups.values())
           group.prop(
@@ -3097,11 +3097,9 @@
           // A closed group can briefly have dimensions while editor styles are still loading.
           return $(this).is(":visible") && !$(this).parents("[hidden], [inert], .collapse:not(.show)").length;
         });
-      controls.each(function () {
-        const reveal = (field) => field.classList.remove("motion-enter", "animate__animated", "animate__fadeIn");
-        if (typeof global.byTransition === "function") global.byTransition(this, reveal);
-        else reveal(this);
-      });
+      const reveal = (fields) => $(fields).removeClass("motion-enter animate__animated animate__fadeIn");
+      if (typeof global.byTransition === "function") controls.each((_, field) => global.byTransition(field, reveal));
+      else reveal(controls);
     }
 
     /**
@@ -3111,13 +3109,9 @@
      * @returns {void}
      */
     function setExpanded(element, expanded) {
-      const collapse = bootstrap.Collapse.getOrCreateInstance(element, { toggle: false });
-      const apply = () => {
-        $(element).off(".settingsExpand");
-        collapse[expanded ? "show" : "hide"]();
-      };
-      $(element).off(".settingsExpand");
-      if (element.classList.contains("collapsing")) $(element).one("shown.bs.collapse.settingsExpand hidden.bs.collapse.settingsExpand", apply);
+      const panel = $(element).off(".settingsExpand");
+      const apply = () => panel.off(".settingsExpand").collapse(expanded ? "show" : "hide");
+      if (panel.hasClass("collapsing")) panel.one("shown.bs.collapse.settingsExpand hidden.bs.collapse.settingsExpand", apply);
       else apply();
     }
 
@@ -3141,9 +3135,9 @@
       imageInputs.forEach((widget) => widget.sync());
       // Hide empty headings too, so disabled descendants do not leave blank groups in the form.
       jqForm.find(".field-subsection, [data-config-section]").each((_, container) => {
-        const empty = !container.querySelector("[name]:enabled");
-        const target = $(container).is("[data-config-section]") ? $(container).closest(".accordion-item") : $(container);
-        changes.push([target, !empty]);
+        const group = $(container);
+        const target = group.is("[data-config-section]") ? group.closest(".accordion-item") : group;
+        changes.push([target, group.find("[name]:enabled").length > 0]);
       });
       if (acceptedGeneration < 0) {
         for (const [wrapper, visible] of changes) wrapper.prop({ hidden: !visible, inert: !visible });
@@ -3267,7 +3261,7 @@
         async currentPreview() {
           const url = await currentOverlayURL();
           if (!url || !sameResourceURL(url)) throw new Error("Apply valid settings for this resource before exporting.");
-          const frame = document.getElementById("overlay-preview");
+          const frame = jqHost.find("#overlay-preview")[0];
           const target = previewURL;
           const deadline = performance.now() + 12000;
           while (target === previewURL && performance.now() < deadline) {
@@ -3313,13 +3307,14 @@
         });
       });
       imageObserver.observe(form, { childList: true, subtree: true });
-      global.addEventListener("pagehide", () => {
-        cancelImageInputs();
-        imageObserver.disconnect();
-      });
-      global.addEventListener("pageshow", (event) => {
-        if (event.persisted) imageObserver.observe(form, { childList: true, subtree: true });
-      });
+      $(global)
+        .on("pagehide", () => {
+          cancelImageInputs();
+          imageObserver.disconnect();
+        })
+        .on("pageshow", (event) => {
+          if (event.originalEvent.persisted) imageObserver.observe(form, { childList: true, subtree: true });
+        });
       jqForm.on("reset", cancelImageInputs);
       if (resource.presets) initAppearancePresets();
       initTimestampFields(Object.keys(resource.fields).filter((name) => resource.fields[name].type === "datetime"));
@@ -3374,16 +3369,13 @@
       $("[data-expand-sections]").on("click", function () {
         const expand = this.dataset.expandSections === "true";
         jqForm.find(".accordion-collapse").each((_, group) => {
-          const applySubsections = () =>
-            $(group)
-              .find(".subsection-collapse")
-              .each((_, subsection) => setExpanded(subsection, expand));
-          $(group).off(".expandSubsections");
+          const panel = $(group).off(".expandSubsections");
+          const applySubsections = () => panel.find(".subsection-collapse").each((_, subsection) => setExpanded(subsection, expand));
           // Expand children after the parent reaches auto height so neither transition clips the other.
-          if (expand && (!group.classList.contains("show") || group.classList.contains("collapsing"))) {
-            $(group).on("shown.bs.collapse.expandSubsections", function (event) {
+          if (expand && !panel.is(".show:not(.collapsing)")) {
+            panel.on("shown.bs.collapse.expandSubsections", function (event) {
               if (event.target !== group) return;
-              $(group).off(".expandSubsections");
+              panel.off(".expandSubsections");
               applySubsections();
             });
           } else applySubsections();
@@ -3913,7 +3905,7 @@
     document.addEventListener("DOMContentLoaded", () => {
       $ = global.jQuery;
     });
-  } else if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", startConfigurator);
+  } else if (document.readyState === "loading") $(document).one("DOMContentLoaded", startConfigurator);
   else startConfigurator();
 
   if (!preferenceResource && document.getElementById("site-analytics-frame") && !global.byStreamResource) initSiteAnalytics();
