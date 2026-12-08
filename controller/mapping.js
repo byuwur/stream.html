@@ -10,7 +10,6 @@
   if (window.byConfigurator)
     window.byConfigurator.configureResource = function ({ settings, fields, gamepadSupport, buttonValue, copyGamepad }, { generateURL, initSelect2 }) {
       const $ = window.jQuery;
-      if (!$) return;
       $(/* HTML */ `<button type="button" class="btn btn-sm btn-outline-secondary mb-3">Reset image adjustments</button>`)
         .attr("id", "reset-shell-adjustments")
         .appendTo($('[name="shellOpacity"]').closest(".conditional-field"))
@@ -21,7 +20,7 @@
       const initialVariant = settings.variant;
       // ===== CONTROLLER VARIANTS =====
       function updateVariants(value = settings.variant) {
-        const variants = byControllerArtwork.skins[$("#skin-input").val()]?.variants || {};
+        const variants = byControllerArtwork.skins[skin.val()]?.variants || {};
         const choices = { original: "Default", ...variants };
         if (Object.keys(variants).length) choices.sequential = "Sequential (all)";
         const select = $('[name="variant"]');
@@ -29,22 +28,17 @@
         for (const [id, label] of Object.entries(choices)) select.append(new Option(label, id, id === initialVariant, id === value));
         select.val(Object.hasOwn(choices, value) ? value : "original").trigger("change.select2");
       }
-      $("#skin-input").on("change.controllerVariants", () => updateVariants());
+      const skin = $("#skin-input").on("change.controllerVariants", () => updateVariants());
       // Imports retain explicit palettes; Skin edits preserve Default and Sequential (all).
       $("form[data-configurator]").on("change.controllerVariants", "#skin-input", () => updateVariants(settings.variant === "sequential" ? "sequential" : "original"));
       updateVariants();
       const platforms = new Map();
-      for (const option of [...document.querySelectorAll("#skin-input option")]) {
+      skin.find("option").each((_, option) => {
         const platform = byControllerArtwork.skins[option.value]?.platform;
-        if (!platform) continue;
-        if (!platforms.has(platform)) {
-          const group = document.createElement("optgroup");
-          group.label = platform;
-          document.getElementById("skin-input").appendChild(group);
-          platforms.set(platform, group);
-        }
-        platforms.get(platform).appendChild(option);
-      }
+        if (!platform) return;
+        if (!platforms.has(platform)) platforms.set(platform, $("<optgroup>", { label: platform }).appendTo(skin));
+        platforms.get(platform).append(option);
+      });
       const directions = ["up", "down", "left", "right", "upright", "upleft", "downright", "downleft"];
       const buttonNames = [
         "A / Cross",
@@ -533,7 +527,7 @@
         },
         true
       );
-      window.addEventListener("pagehide", () => cancelCapture());
+      $(window).on("pagehide", () => cancelCapture());
       loadRows();
       updateDevices();
       return {
