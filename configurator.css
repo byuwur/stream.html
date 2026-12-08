@@ -45,8 +45,8 @@ body {
   color: var(--primary-foreground) !important;
 }
 .bywr-configurator #theme-toggle {
-  padding: 0.125rem;
-  color: var(--light-color);
+  padding: 0.25rem;
+  color: var(--bs-body-color);
 }
 .bywr-configurator #theme-toggle > [aria-hidden] {
   display: grid;
@@ -59,8 +59,8 @@ body {
 }
 .bywr-configurator #theme-toggle[aria-pressed="false"] .theme-light,
 .bywr-configurator #theme-toggle[aria-pressed="true"] .theme-dark {
-  background-color: var(--light-color);
-  color: var(--primary-color);
+  background-color: var(--bs-body-color);
+  color: var(--bs-body-bg);
 }
 .bywr-configurator #theme-toggle:focus-visible {
   outline: 0.125rem solid currentColor;
@@ -201,6 +201,11 @@ body {
 .bywr-configurator .settings-panel .accordion-button:not(.collapsed)::after {
   transform: rotate(-135deg);
 }
+@media (min-width: 48rem) {
+  .bywr-configurator .settings-panel .accordion-button.bywr-flyout-trigger::after {
+    transform: rotate(-45deg);
+  }
+}
 /* Settings, ordered entries, and live preview. */
 .bywr-configurator .config-field {
   padding-bottom: 0.5rem;
@@ -226,6 +231,12 @@ body {
   min-width: 20rem;
   scrollbar-color: var(--bs-border-color) var(--bs-tertiary-bg);
   scrollbar-width: thin;
+}
+@media (min-width: 48.01rem) {
+  .bywr-configurator .settings-content {
+    min-height: 0;
+    overflow-y: auto;
+  }
 }
 .bywr-configurator .settings-panel.json-view {
   height: 100% !important;
@@ -411,6 +422,17 @@ body {
   background: #333;
   border-color: #777;
   border-style: dashed;
+}
+.bywr-configurator .project-links {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.bywr-configurator .project-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 1.5rem;
+  white-space: nowrap;
 }
 /* Keep the shared controls clear of footer content and their menu within the viewport. */
 .bywr-configurator #bywr-accessibility {

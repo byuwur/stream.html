@@ -733,11 +733,6 @@
                 <a href="https://byuwur.co" target="_blank" rel="noopener" class="text-white link-body-emphasis"> BONYUR @byUwUr </a>
               </p>
               <nav class="config-menu d-flex align-items-center gap-2 flex-shrink-0 ms-auto ms-lg-0" aria-label="Configurator menu">
-                <button id="theme-toggle" class="d-inline-flex rounded-0 border border-light bg-transparent" type="button" disabled title="Loading theme controls" aria-labelledby="theme-toggle-label" aria-pressed="true">
-                  <span id="theme-toggle-label" class="visually-hidden">Dark theme</span>
-                  <span class="theme-light" aria-hidden="true">☀︎</span>
-                  <span class="theme-dark" aria-hidden="true">☾︎</span>
-                </button>
                 <a class="btn btn-sm btn-outline-light text-nowrap" href="https://github.com/byuwur/stream.html" target="_blank" rel="noopener" title="Source code">
                   <i class="fa-brands fa-github me-1" aria-hidden="true"></i>
                   GitHub
@@ -824,6 +819,54 @@
                   </div>
                 </div>
               </div>
+              <div class="flex-shrink-0 mt-auto">
+                <div class="d-flex border-top">
+                  <button
+                    id="theme-toggle"
+                    class="d-inline-flex align-items-center flex-shrink-0 rounded-0 border-0 border-end bg-transparent"
+                    type="button"
+                    disabled
+                    title="Loading theme controls"
+                    aria-labelledby="theme-toggle-label"
+                    aria-pressed="true">
+                    <span id="theme-toggle-label" class="visually-hidden">Dark theme</span>
+                    <span class="theme-light" aria-hidden="true">☀︎</span>
+                    <span class="theme-dark" aria-hidden="true">☾︎</span>
+                  </button>
+                  <button type="button" class="accordion-button collapsed px-3 py-2" data-by-submenu="flyout" data-bs-toggle="collapse" data-bs-target="#config-navigation" aria-expanded="false" aria-controls="config-navigation">
+                    <i class="fa-solid fa-circle-question me-2" aria-hidden="true"></i>Help &amp; navigation
+                  </button>
+                </div>
+                <nav id="config-navigation" class="footer-links accordion-collapse collapse" aria-label="Page navigation"></nav>
+              </div>
+              <footer class="project-links flex-shrink-0 border-top px-3 py-2">
+                <span>© ${new Date().getFullYear()} · <a class="link-body-emphasis" href="https://byuwur.co" target="_blank" rel="noopener noreferrer">BONYUR @byUwUr</a></span>
+                <ul class="list-unstyled d-flex flex-wrap column-gap-3 mb-0" aria-label="Project information">
+                  <li><a class="link-body-emphasis" href="https://byuwur.co/privacy/stream.html" target="_blank" rel="noopener noreferrer">Privacy</a></li>
+                  <li><a class="link-body-emphasis" href="https://byuwur.co/cookies/stream.html" target="_blank" rel="noopener noreferrer">Cookies</a></li>
+                  <li><a class="link-body-emphasis" href="https://github.com/byuwur/stream.html/blob/main/LICENSE.md" target="_blank" rel="noopener noreferrer">MIT</a></li>
+                  <li>
+                    <a class="link-body-emphasis" href="https://github.com/byuwur/stream.html" target="_blank" rel="noopener noreferrer">Source <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                  </li>
+                </ul>
+                <ul class="list-unstyled d-flex flex-wrap column-gap-3 mb-0 mt-1 pt-1 border-top" aria-label="Support">
+                  <li>
+                    <a class="link-body-emphasis" href="https://streamlabs.com/byuwur" target="_blank" rel="noopener noreferrer">Tip <i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i></a>
+                  </li>
+                  <li>
+                    <a class="link-body-emphasis" href="https://github.com/sponsors/byuwur" target="_blank" rel="noopener noreferrer">Sponsor <i class="fa-brands fa-github" aria-hidden="true"></i></a>
+                  </li>
+                  <li>
+                    <a class="link-body-emphasis" href="https://twitch.tv/byuwur" target="_blank" rel="noopener noreferrer">Subscribe <i class="fa-brands fa-twitch" aria-hidden="true"></i></a>
+                  </li>
+                  <li>
+                    <a class="link-body-emphasis" href="https://paypal.me/byuwur" target="_blank" rel="noopener noreferrer">Donate <i class="fa-brands fa-paypal" aria-hidden="true"></i></a>
+                  </li>
+                  <li>
+                    <a class="link-body-emphasis" href="https://ko-fi.com/byuwur" target="_blank" rel="noopener noreferrer">Buy me a pandebono <i class="fa-solid fa-mug-hot" aria-hidden="true"></i></a>
+                  </li>
+                </ul>
+              </footer>
             </aside>
             <!-- Scaled view of the actual overlay. -->
             <section class="preview-panel h-100 order-first order-md-last col-12 col-md bg-body p-3 d-flex flex-column gap-2" aria-label="Overlay preview">
@@ -898,11 +941,7 @@
           </div>
           <!-- Help navigation. -->
           <footer class="config-footer d-flex flex-column flex-lg-row align-items-center gap-2 border-top p-2 text-body-secondary flex-shrink-0">
-            <small class="config-info text-nowrap opacity-75">
-              <!-- <a href="https://github.com/byuwur/stream.html" target="_blank" rel="noopener noreferrer">stream.HTML</a> · -->configurator v${byConfigurator.VERSION} · resource v${resource.version}
-              <!-- · <a href="https://byuwur.co" target="_blank" rel="noopener noreferrer">@byUwUr</a> -->
-            </small>
-            <nav class="footer-links flex-grow-1 px-5 text-center" aria-label="Page navigation"></nav>
+            <small class="config-info text-nowrap">configurator v${byConfigurator.VERSION} · resource v${resource.version}</small>
           </footer>
         </main>
       `);
@@ -2998,42 +3037,18 @@
       $(window).on("hashchange", syncHelpHash);
       syncHelpHash();
 
-      const jqLinks = $(/* HTML */ `<p class="small m-0"></p>`).appendTo(".footer-links");
-      $(/* HTML */ `<a></a>`, { href: homeURL, text: "Home", class: "link-body-emphasis" }).appendTo(jqLinks);
-      let previousSection;
+      const jqLinks = jqHost.find(".footer-links");
+      $("<a>", { href: homeURL, text: "Home", class: "d-block px-3 py-2 link-body-emphasis" }).appendTo(jqLinks);
       jqDialog.find(".modal-header [data-section]").each((_, tab) => {
         const section = tab.dataset.section;
-        jqLinks.append(previousSection === "advanced" ? " | " : " · ");
-        previousSection = section;
-        $(/* HTML */ `<a></a>`, { href: `#${section}`, text: section === "params" ? "Parameter reference" : tab.textContent.trim(), class: "link-body-emphasis" }).appendTo(jqLinks);
-        if (section === "advanced") {
-          jqLinks.append(
-            " | ",
-            $(`<a>`, {
-              href: "https://byuwur.co/privacy/stream.html",
-              text: "Privacy",
-              class: "link-body-emphasis",
-              target: "_blank",
-              rel: "noopener"
-            })
-          );
-          jqLinks.append(
-            " · ",
-            $(`<a>`, {
-              href: "https://byuwur.co/cookies/stream.html",
-              text: "Cookies",
-              class: "link-body-emphasis",
-              target: "_blank",
-              rel: "noopener"
-            })
-          );
-        }
+        $("<a>", { href: "#" + section, text: section === "params" ? "Parameter reference" : $(tab).text().trim(), class: "d-block px-3 py-2 link-body-emphasis" }).appendTo(jqLinks);
       });
       $(document).on("click", 'a[href^="#"]', function (event) {
         const section = $(this).attr("href").slice(1);
         if (!titles[section]) return;
         event.preventDefault();
-        $(this).trigger("focus");
+        const flyoutTrigger = $(this).closest("#config-navigation").length && jqHost.find('[aria-controls="config-navigation"]')[0];
+        $(flyoutTrigger || this).trigger("focus");
         showSection(section);
       });
     }

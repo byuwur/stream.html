@@ -108,6 +108,28 @@ test("catalog activates privacy controls and counts each selected resource until
   assert.deepEqual(visits, ["page_view|landing|catalog", "resource_selected|landing|timer", "page_view|landing|catalog"]);
 });
 
+test("sidebar help uses the shared flyout and the same links in the mobile accordion", async (t) => {
+  const browser = await launchBrowser();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  page.setDefaultTimeout(8000);
+  await serve(page, await loadAssets(editorAssets));
+  await page.goto("https://stream.test/badge/?label=LIVE#configure");
+  const help = page.getByRole("button", { name: "Help & navigation" });
+  const links = page.locator("#config-navigation");
+  await help.click();
+  await page.locator("#config-navigation:popover-open").waitFor();
+  await links.getByRole("link", { name: "Parameter reference" }).click();
+  await page.locator("#config-help.show").waitFor();
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => document.activeElement?.getAttribute("aria-controls") === "config-navigation");
+  await page.setViewportSize({ width: 375, height: 720 });
+  assert.equal(await help.getAttribute("data-bs-toggle"), "collapse");
+  await help.click();
+  await page.locator("#config-navigation.show").waitFor();
+  assert.ok(await links.getByRole("link", { name: "Parameter reference" }).isVisible());
+});
+
 // ===== DEMO EXPORTS AND CONFIGURATION ROUND TRIPS =====
 test("a dropdown label focuses its visible control without opening a picker", async (t) => {
   const browser = await launchBrowser();
