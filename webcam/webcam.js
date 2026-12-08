@@ -1,3 +1,10 @@
+/*
+ * File: webcam/webcam.js
+ * Desc: Defines the webcam overlay settings and renders updates in the OBS browser source.
+ * Deps: byStream, byFont.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ */
+
 // Webcam Frame: validated URL settings and an native renderer with shared URL setup.
 document.addEventListener("DOMContentLoaded", async () => {
   await byStream.assetsReady;

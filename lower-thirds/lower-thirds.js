@@ -1,3 +1,10 @@
+/*
+ * File: lower-thirds/lower-thirds.js
+ * Desc: Defines the lower thirds overlay settings and renders updates in the OBS browser source.
+ * Deps: byStream, byFont.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ */
+
 // Lower Thirds: validated URL settings and an native renderer with shared URL setup.
 document.addEventListener("DOMContentLoaded", async () => {
   await byStream.assetsReady;

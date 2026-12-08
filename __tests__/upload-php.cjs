@@ -1,6 +1,8 @@
 /*
  * File: __tests__/upload-php.cjs
  * Desc: Real PHP multipart requests with deterministic cURL substitutes and external provider fixtures.
+ * Deps: node:assert/strict, node:fs/promises, node:os, node:path, node:net, node:child_process, node:test, node:crypto.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
  */
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");

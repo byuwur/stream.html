@@ -1,3 +1,10 @@
+/*
+ * File: chat/chat.js
+ * Desc: Defines the chat overlay settings and renders updates in the OBS browser source.
+ * Deps: byStream.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ */
+
 document.addEventListener("DOMContentLoaded", async () => {
   await byStream.assetsReady;
   const platforms = { twitch: "Twitch", youtube: "YouTube", kick: "Kick", tiktok: "TikTok" };

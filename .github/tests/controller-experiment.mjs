@@ -1,4 +1,9 @@
 /**
+ * File: .github/tests/controller-experiment.mjs
+ * Desc: Validate and measure the default [EXPERIMENTAL] embedded Controller release asset.
+ * Deps: fflate, node:assert/strict, node:fs/promises, node:http, node:path, node:url, playwright, ../scripts/build.mjs.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ *
  * @file Validate and measure the default [EXPERIMENTAL] embedded Controller release asset.
  * Run npm --prefix .github run release:experiment after the normal tagged/local build.
  * Compare packaged HTTP rendering with downloaded file:// rendering, including artwork and input.

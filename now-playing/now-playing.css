@@ -1,3 +1,10 @@
+/*
+ * File: now-playing/now-playing.css
+ * Desc: Styles the now playing overlay in the OBS browser source.
+ * Deps: None.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ */
+
 /* ===== DEMO TRACK CONTROLS ===== */
 #overlay .demo-controls {
   position: fixed;

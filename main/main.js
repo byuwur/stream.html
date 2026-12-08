@@ -1,7 +1,10 @@
 /**
  * File: main/main.js
- * @file Scene parameter validation, rendering, countdown, and rotating cards.
+ * Desc: Scene parameter validation, rendering, countdown, and rotating cards.
  * Deps: resource.js, GSAP, and the declared SPA.js helpers/fonts.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ *
+ * @file Scene parameter validation, rendering, countdown, and rotating cards.
  */
 
 document.addEventListener("DOMContentLoaded", async () => {

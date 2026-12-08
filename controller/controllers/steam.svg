@@ -1,3 +1,10 @@
+<!--
+  File: controller/controllers/steam.svg
+  Desc: Defines the Steam 2015 overlay layout and live control targets used by the input overlay.
+  Deps: controller.js for live input.
+  Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+-->
+
 <svg xmlns="http://www.w3.org/2000/svg" id="steam" data-controller="steam" data-name="Steam 2015"
   data-platform="Steam" viewBox="26.653 10.90531 474.8894 405.79479" data-labels="icons"
   data-layout="full" role="img" aria-label="Steam 2015 input display"

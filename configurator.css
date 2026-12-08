@@ -1,3 +1,10 @@
+/*
+ * File: configurator.css
+ * Desc: Styles the Stream overlay editor and its controls.
+ * Deps: Bootstrap CSS variables.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ */
+
 /* ===== EDITOR LAYOUT ===== */
 html {
   font-size: 16px;

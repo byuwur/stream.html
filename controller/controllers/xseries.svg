@@ -1,3 +1,10 @@
+<!--
+  File: controller/controllers/xseries.svg
+  Desc: Defines the Series overlay layout and live control targets used by the input overlay.
+  Deps: controller.js for live input.
+  Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+-->
+
 <svg xmlns="http://www.w3.org/2000/svg" id="xseries" data-controller="xseries" data-name="Series"
   data-platform="Xbox" viewBox="22.46 -10.88061 478.07 420.90701" data-labels="icons"
   data-layout="full" role="img" aria-label="Series input display" font-family="Arial, sans-serif"

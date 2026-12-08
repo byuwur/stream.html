@@ -1,3 +1,10 @@
+<!--
+  File: controller/controllers/ps.svg
+  Desc: Defines the PlayStation overlay layout and live control targets used by the input overlay.
+  Deps: controller.js for live input.
+  Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+-->
+
 <svg xmlns="http://www.w3.org/2000/svg" id="ps" data-controller="ps" data-name="PlayStation"
   data-platform="PlayStation" viewBox="1.658 23.70606 520.1218 378.05164" data-labels="icons"
   data-layout="full" role="img" aria-label="PlayStation input display"

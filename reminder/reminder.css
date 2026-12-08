@@ -1,3 +1,10 @@
+/*
+ * File: reminder/reminder.css
+ * Desc: Styles the reminder overlay in the OBS browser source.
+ * Deps: None.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ */
+
 /* ===== RESOURCE DEFAULTS ===== */
 #overlay {
   --padding: 8px;

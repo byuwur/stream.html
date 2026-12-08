@@ -1,3 +1,10 @@
+<!--
+  File: controller/controllers/ds5.svg
+  Desc: Defines the DualSense overlay layout and live control targets used by the input overlay.
+  Deps: controller.js for live input.
+  Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+-->
+
 <svg xmlns="http://www.w3.org/2000/svg" id="ds5" data-controller="ds5" data-name="DualSense"
   data-platform="PlayStation" viewBox="22.5571 18.49769 478.0901 384.80791" data-labels="icons"
   data-layout="full" role="img" aria-label="DualSense input display" font-family="Arial, sans-serif"

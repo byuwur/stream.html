@@ -1,3 +1,10 @@
+<!--
+  File: controller/controllers/joycon.svg
+  Desc: Defines the Joy-cons overlay layout and live control targets used by the input overlay.
+  Deps: controller.js for live input.
+  Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+-->
+
 <svg xmlns="http://www.w3.org/2000/svg" id="joycon" data-controller="joycon" data-name="Joy-cons"
   data-platform="Nintendo" viewBox="101.24 -60.08333 336.86 521.87333" data-labels="icons"
   data-layout="full" role="img" aria-label="Joy-cons input display" font-family="Arial, sans-serif"

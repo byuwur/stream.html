@@ -1,3 +1,10 @@
+/*
+ * File: shortcuts/shortcuts.css
+ * Desc: Styles the shortcuts overlay in the OBS browser source.
+ * Deps: None.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ */
+
 /* ===== RESOURCE DEFAULTS ===== */
 #overlay {
   --padding: 10px;

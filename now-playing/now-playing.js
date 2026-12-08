@@ -1,3 +1,10 @@
+/*
+ * File: now-playing/now-playing.js
+ * Desc: Defines the now playing overlay settings and renders updates in the OBS browser source.
+ * Deps: byStream.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ */
+
 document.addEventListener("DOMContentLoaded", async () => {
   await byStream.assetsReady;
   // ===== RESOURCE CONFIGURATION =====

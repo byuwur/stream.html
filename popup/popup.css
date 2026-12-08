@@ -1,3 +1,10 @@
+/*
+ * File: popup/popup.css
+ * Desc: Styles the popup overlay in the OBS browser source.
+ * Deps: None.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ */
+
 /* ===== POPUP VARIABLES ===== */
 /* Match popup.js defaults; inline settings override these values. */
 :root {

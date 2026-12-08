@@ -1,3 +1,10 @@
+<!--
+  File: controller/controllers/wiiupro.svg
+  Desc: Defines the Wii U Pro overlay layout and live control targets used by the input overlay.
+  Deps: controller.js for live input.
+  Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+-->
+
 <svg xmlns="http://www.w3.org/2000/svg" id="wiiupro" data-controller="wiiupro" data-name="Wii U Pro"
   data-platform="Nintendo" viewBox="15.8989 35.45543 490.9187 374.33097" data-labels="icons"
   data-layout="full" role="img" aria-label="Wii U Pro input display" font-family="Arial, sans-serif"

@@ -1,3 +1,10 @@
+<!--
+  File: controller/controllers/xbox.svg
+  Desc: Defines the Duke overlay layout and live control targets used by the input overlay.
+  Deps: controller.js for live input.
+  Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+-->
+
 <svg xmlns="http://www.w3.org/2000/svg" id="xbox" data-controller="xbox" data-name="Duke"
   data-platform="Xbox" viewBox="15.1345 -8.4705 492.7084 448.2322" data-labels="icons"
   data-layout="full" role="img" aria-label="Duke input display" font-family="Arial, sans-serif"

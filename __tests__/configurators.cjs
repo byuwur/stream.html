@@ -1,6 +1,8 @@
 /*
  * File: __tests__/configurators.cjs
  * Desc: Small host smoke checks; standalone renderer contracts live in resources.cjs.
+ * Deps: node:assert/strict, node:test, ./browser.cjs, node:fs/promises, byCommon.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
  */
 const assert = require("node:assert/strict");
 const test = require("node:test");

@@ -1,3 +1,10 @@
+<!--
+  File: controller/controllers/ds3.svg
+  Desc: Defines the DualShock 3 overlay layout and live control targets used by the input overlay.
+  Deps: controller.js for live input.
+  Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+-->
+
 <svg xmlns="http://www.w3.org/2000/svg" id="ds3" data-controller="ds3" data-name="DualShock 3"
   data-platform="PlayStation" viewBox="1.648 23.71098 520.1234 378.04672" data-labels="icons"
   data-layout="full" role="img" aria-label="DualShock 3 input display"

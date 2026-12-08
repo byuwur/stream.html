@@ -1,3 +1,10 @@
+/*
+ * File: quotes/quotes.css
+ * Desc: Styles the quotes overlay in the OBS browser source.
+ * Deps: None.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ */
+
 /* ===== QUOTES LAYOUT ===== */
 .quote-text {
   font: inherit;

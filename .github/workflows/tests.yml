@@ -1,3 +1,8 @@
+# File: .github/workflows/tests.yml
+# Desc: Runs the resource and configurator test suites in CI.
+# Deps: GitHub Actions, ./.github/workflows/browser-check.yml, actions/checkout@v4, actions/setup-node@v4, shivammathur/setup-php@v2.
+# Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+
 name: Stream checks
 
 on:

@@ -1,3 +1,10 @@
+/*
+ * File: __chat-box.streamlabs.com/script.js
+ * Desc: Handles events for the chat-box Streamlabs widget.
+ * Deps: jQuery.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ */
+
 document.addEventListener("onLoad", function () {
   $(
     /* HTML */ `<style id="newStyle">

@@ -1,3 +1,10 @@
+<!--
+  File: controller/controllers/steamdeck.svg
+  Desc: Defines the Steam Deck overlay layout and live control targets used by the input overlay.
+  Deps: controller.js for live input.
+  Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+-->
+
 <svg xmlns="http://www.w3.org/2000/svg" id="steamdeck" data-controller="steamdeck"
   data-name="Steam Deck" data-platform="Steam" viewBox="45.98 9 949.98 446.35" data-labels="icons"
   data-layout="full" role="img" aria-label="Steam Deck input display"

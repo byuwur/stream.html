@@ -1,3 +1,10 @@
+<!--
+  File: controller/controllers/mastersystem.svg
+  Desc: Defines the Master System overlay layout and live control targets used by the input overlay.
+  Deps: controller.js for live input.
+  Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+-->
+
 <svg xmlns="http://www.w3.org/2000/svg" id="mastersystem" data-controller="mastersystem"
   data-name="Master System" data-platform="Sega" viewBox="5.18 134.97 513.58 216.49"
   data-labels="icons" data-layout="full" role="img" aria-label="Master System input display"

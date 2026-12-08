@@ -1,3 +1,10 @@
+/*
+ * File: effects/effects.js
+ * Desc: Defines the effects overlay settings and renders updates in the OBS browser source.
+ * Deps: byStream, byFont.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ */
+
 // Screen Effects: validated URL settings and an native renderer with shared URL setup.
 document.addEventListener("DOMContentLoaded", async () => {
   await byStream.assetsReady;

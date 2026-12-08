@@ -1,3 +1,10 @@
+<!--
+  File: controller/controllers/switchpro.svg
+  Desc: Defines the Switch Pro overlay layout and live control targets used by the input overlay.
+  Deps: controller.js for live input.
+  Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+-->
+
 <svg xmlns="http://www.w3.org/2000/svg" id="switchpro" data-controller="switchpro"
   data-name="Switch Pro" data-platform="Nintendo" viewBox="24.8432 45.1682 473.2736 364.9722"
   data-labels="icons" data-layout="full" role="img" aria-label="Switch Pro input display"

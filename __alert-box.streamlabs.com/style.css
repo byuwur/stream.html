@@ -1,3 +1,10 @@
+/*
+ * File: __alert-box.streamlabs.com/style.css
+ * Desc: Styles the alert-box Streamlabs widget.
+ * Deps: Google Fonts.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ */
+
 @import url("https://fonts.googleapis.com/css?family={font}");
 :root {
 /*   Global variables */

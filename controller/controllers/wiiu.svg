@@ -1,3 +1,10 @@
+<!--
+  File: controller/controllers/wiiu.svg
+  Desc: Defines the Wii U GamePad overlay layout and live control targets used by the input overlay.
+  Deps: controller.js for live input.
+  Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+-->
+
 <svg xmlns="http://www.w3.org/2000/svg" id="wiiu" data-controller="wiiu" data-name="Wii U GamePad"
   data-platform="Nintendo" viewBox="37.01 27.73392 701.62 424.46608" data-labels="icons"
   data-layout="full" role="img" aria-label="Wii U GamePad input display"

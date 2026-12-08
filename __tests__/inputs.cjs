@@ -1,6 +1,8 @@
 /*
  * File: __tests__/inputs.cjs
  * Desc: Core physical input transitions and interrupted-hold cleanup.
+ * Deps: node:assert/strict, node:test, ./browser.cjs, byStream.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
  */
 const assert = require("node:assert/strict");
 const test = require("node:test");

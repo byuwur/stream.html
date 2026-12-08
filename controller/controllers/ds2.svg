@@ -1,3 +1,10 @@
+<!--
+  File: controller/controllers/ds2.svg
+  Desc: Defines the DualShock 2 overlay layout and live control targets used by the input overlay.
+  Deps: controller.js for live input.
+  Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+-->
+
 <svg xmlns="http://www.w3.org/2000/svg" id="ds2" data-controller="ds2" data-name="DualShock 2"
   data-platform="PlayStation" viewBox="1.098 23.70607 520.1234 378.05163" data-labels="icons"
   data-layout="full" role="img" aria-label="DualShock 2 input display"

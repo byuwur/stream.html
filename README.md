@@ -1,5 +1,12 @@
 # stream.HTML
 
+<!--
+  File: README.md
+  Desc: Introduces stream.HTML and documents its usage and setup.
+  Deps: None.
+  Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+-->
+
 Browser overlays for OBS. Configure a resource, copy its URL, and add it to your scene.
 
 ![stream.HTML preview](prev.jpg)

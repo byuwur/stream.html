@@ -1,3 +1,10 @@
+<!--
+  File: controller/controllers/snes.svg
+  Desc: Defines the SNES overlay layout and live control targets used by the input overlay.
+  Deps: controller.js for live input.
+  Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+-->
+
 <svg xmlns="http://www.w3.org/2000/svg" id="snes" data-controller="snes" data-name="SNES"
   data-platform="Nintendo" viewBox="5.6786 125.98 511.6005 234.4694" data-labels="icons"
   data-layout="full" role="img" aria-label="SNES input display" font-family="Arial, sans-serif"

@@ -1,3 +1,10 @@
+<!--
+  File: controller/controllers/wiiclassic.svg
+  Desc: Defines the Wii Classic overlay layout and live control targets used by the input overlay.
+  Deps: controller.js for live input.
+  Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+-->
+
 <svg xmlns="http://www.w3.org/2000/svg" id="wiiclassic" data-controller="wiiclassic"
   data-name="Wii Classic" data-platform="Nintendo" viewBox="16.26 76.68 490.41 302.13"
   data-labels="icons" data-layout="full" role="img" aria-label="Wii Classic input display"

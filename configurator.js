@@ -1,7 +1,10 @@
 /**
  * File: configurator.js
+ * Desc: Optional editor, preview, help, theme, saved preferences, and tool catalog.
+ * Deps: resource.js, jQuery 4, Bootstrap 5, Select2, Pickr, and SPA.js helpers.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ *
  * @file Optional editor, preview, help, theme, saved preferences, and tool catalog.
- * Dependencies: resource.js, jQuery 4, Bootstrap 5, Select2, Pickr, and SPA.js helpers.
  * Native settings, field factories, validation, and overlay startup belong to resource.js.
  * Removing this script leaves resource rendering functional.
  *

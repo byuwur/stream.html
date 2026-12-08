@@ -1,3 +1,10 @@
+/*
+ * File: ticker/ticker.js
+ * Desc: Defines the ticker overlay settings and renders updates in the OBS browser source.
+ * Deps: byStream, byFont.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ */
+
 // Ticker: validated URL settings and an native renderer with shared URL setup.
 document.addEventListener("DOMContentLoaded", async () => {
   await byStream.assetsReady;

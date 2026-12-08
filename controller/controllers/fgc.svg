@@ -1,3 +1,11 @@
+<!--
+  File: controller/controllers/fgc.svg
+  Desc: Defines the FGC (8 buttons) overlay layout and live control targets used by the input
+overlay.
+  Deps: controller.js for live input.
+  Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+-->
+
 <svg xmlns="http://www.w3.org/2000/svg" class="controller-art" viewBox="-8 -8 936 550" role="img"
   aria-label="FGC (8 buttons) input display" id="fgc" data-controller="fgc"
   data-name="FGC (8 buttons)" data-platform="Other" data-labels="icons" data-layout="full"

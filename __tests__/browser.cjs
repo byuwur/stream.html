@@ -1,6 +1,8 @@
 /*
  * File: __tests__/browser.cjs
  * Desc: Browser fixtures shared by independent resource and configurator suites; no tests run on import.
+ * Deps: node:assert/strict, node:fs/promises, node:path, node:fs, playwright.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
  */
 
 // ===== DEPENDENCIES =====

@@ -1,3 +1,10 @@
+<!--
+  File: controller/controllers/xone.svg
+  Desc: Defines the One overlay layout and live control targets used by the input overlay.
+  Deps: controller.js for live input.
+  Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+-->
+
 <svg xmlns="http://www.w3.org/2000/svg" id="xone" data-controller="xone" data-name="One"
   data-platform="Xbox" viewBox="15.8719 -0.26003 491.2007 410.72383" data-labels="icons"
   data-layout="full" role="img" aria-label="One input display" font-family="Arial, sans-serif"

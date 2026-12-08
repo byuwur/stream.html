@@ -1,3 +1,10 @@
+<!--
+  File: controller/controllers/turbografx.svg
+  Desc: Defines the TurboGrafx-16 overlay layout and live control targets used by the input overlay.
+  Deps: controller.js for live input.
+  Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+-->
+
 <svg xmlns="http://www.w3.org/2000/svg" id="turbografx" data-controller="turbografx"
   data-name="TurboGrafx-16" data-platform="Other" viewBox="2.68 113.7826 517.72 258.8676"
   data-labels="icons" data-layout="full" role="img" aria-label="TurboGrafx-16 input display"

@@ -1,3 +1,10 @@
+<!--
+  File: controller/controllers/n64.svg
+  Desc: Defines the N64 overlay layout and live control targets used by the input overlay.
+  Deps: controller.js for live input.
+  Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+-->
+
 <svg xmlns="http://www.w3.org/2000/svg" id="n64" data-controller="n64" data-name="N64"
   data-platform="Nintendo" viewBox="15.0659 -14.35 495.3002 488.24" data-labels="icons"
   data-layout="full" role="img" aria-label="N64 input display" font-family="Arial, sans-serif"

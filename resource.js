@@ -1,7 +1,10 @@
 /**
  * File: resource.js
+ * Desc: Native resource fields, URL validation, styling, formatting, and overlay startup.
+ * Deps: declared shared/resource imports; configurator-only libraries stay optional.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ *
  * @file Native resource fields, URL validation, styling, formatting, and overlay startup.
- * Dependencies: declared shared/resource imports; configurator-only libraries stay optional.
  * Resources own defaults and rendering. No configurator, jQuery, or editor UI is required.
  *
  * File map: shared field types; URL decoding and validation; field factories;

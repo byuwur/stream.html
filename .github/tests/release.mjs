@@ -1,3 +1,10 @@
+/*
+ * File: .github/tests/release.mjs
+ * Desc: Verifies release packaging and metadata.
+ * Deps: fflate, node:assert/strict, node:child_process, node:fs/promises, node:os, node:path, node:test, node:url, node:vm, yaml, ../scripts/build.mjs, byStream.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ */
+
 import { unzipSync } from "fflate";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";

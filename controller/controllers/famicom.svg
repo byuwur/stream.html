@@ -1,3 +1,10 @@
+<!--
+  File: controller/controllers/famicom.svg
+  Desc: Defines the Famicom overlay layout and live control targets used by the input overlay.
+  Deps: controller.js for live input.
+  Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+-->
+
 <svg xmlns="http://www.w3.org/2000/svg" id="famicom" data-controller="famicom" data-name="Famicom"
   data-platform="Nintendo" viewBox="7.71 134.59 511.34 217.27" data-labels="icons"
   data-layout="full" role="img" aria-label="Famicom input display" font-family="Arial, sans-serif"

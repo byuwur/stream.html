@@ -1,3 +1,10 @@
+/*
+ * File: controller/controller.css
+ * Desc: Styles the controller overlay in the OBS browser source.
+ * Deps: None.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ */
+
 /* ===== CONTROLLER LAYOUT ===== */
 html {
   font-size: 16px;

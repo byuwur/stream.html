@@ -1,3 +1,10 @@
+/*
+ * File: randomizer/randomizer.css
+ * Desc: Styles the randomizer overlay in the OBS browser source.
+ * Deps: None.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ */
+
 /* ===== RANDOMIZER LAYOUT ===== */
 .draw-button {
   margin-top: calc(var(--base-size) * 0.5);

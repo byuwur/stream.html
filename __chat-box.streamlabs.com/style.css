@@ -1,3 +1,10 @@
+/*
+ * File: __chat-box.streamlabs.com/style.css
+ * Desc: Styles the chat-box Streamlabs widget.
+ * Deps: Google Fonts.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ */
+
 @import url('https://fonts.googleapis.com/css?family={chatFont}');
 * {
     box-sizing: border-box;
