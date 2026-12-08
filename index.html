@@ -535,11 +535,13 @@
 
         document.addEventListener("DOMContentLoaded", () => {
           const $ = window.jQuery;
-          if (window.byCommon?.initialized) {
+          if ($ && window.byCommon?.initialized) {
             byCommon.init();
             for (const card of cards) {
-              card.querySelector("[data-home-cta]").textContent = byCommon.randomCTAMessage();
-              card.querySelector(".overlay").style.background = byCommon.randomAccentColor({ tone: "dark", gradient: true, angle: 180 });
+              $(card).find("[data-home-cta]").text(byCommon.randomCTAMessage());
+              $(card)
+                .find(".overlay")
+                .css("background", byCommon.randomAccentColor({ tone: "dark", gradient: true, angle: 180 }));
             }
             if (search.value) filterTools();
           }
