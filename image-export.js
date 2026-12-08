@@ -116,12 +116,9 @@ byConfigurator.initImageExport = function (resource, editor) {
     const pending = [];
     const svgNS = "http://www.w3.org/2000/svg";
     const svg = doc.createElementNS(svgNS, "svg");
-    svg.setAttribute("width", outputWidth);
-    svg.setAttribute("height", outputHeight);
-    svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+    $(svg).attr({ width: outputWidth, height: outputHeight, viewBox: "0 0 " + width + " " + height });
     const foreign = doc.createElementNS(svgNS, "foreignObject");
-    foreign.setAttribute("width", "100%");
-    foreign.setAttribute("height", "100%");
+    $(foreign).attr({ width: "100%", height: "100%" });
     const sheet = doc.createElementNS(svgNS, "style");
     svg.append(sheet, foreign);
 
@@ -305,7 +302,10 @@ byConfigurator.initImageExport = function (resource, editor) {
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(node, Math.floor((w - side) / 2), Math.floor((h - side) / 2), side, side);
     } else {
-      const images = [...node.querySelectorAll("img")].filter((img) => img.currentSrc && img.getClientRects().length);
+      const images = $(node)
+        .find("img")
+        .get()
+        .filter((img) => img.currentSrc && img.getClientRects().length);
       await Promise.all(
         images.map((img) =>
           img.decode().catch(() => {
@@ -355,13 +355,11 @@ byConfigurator.initImageExport = function (resource, editor) {
     });
   }
   function save(blob, filename) {
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = filename;
-    document.body.append(link);
-    link.click();
+    const url = URL.createObjectURL(blob);
+    const link = $("<a>", { href: url, download: filename }).appendTo(document.body);
+    link[0].click();
     link.remove();
-    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
 
   let busy = false;
@@ -381,7 +379,7 @@ byConfigurator.initImageExport = function (resource, editor) {
         if (view.document !== doc) throw new Error("The preview changed during export. Try again.");
       };
       if (mode === "panels" || mode === "panel") {
-        const nodes = [...doc.querySelectorAll(panels.selector)];
+        const nodes = $(doc).find(panels.selector).get();
         if (!nodes.length) throw new Error("Add a panel before exporting.");
         const names = filenames(view.byStreamResource.settings[panels.field], extension);
         if (names.length !== nodes.length || (mode === "panel" && !nodes[rowIndex])) throw new Error("The panel list changed. Try again.");
@@ -398,7 +396,7 @@ byConfigurator.initImageExport = function (resource, editor) {
         }
         status.text(names.length + " downloads requested. Allow multiple downloads if your browser asks.");
       } else {
-        const node = mode === "qr" ? doc.querySelector(".qr-code") : doc.body;
+        const node = mode === "qr" ? $(doc).find(".qr-code")[0] : doc.body;
         if (!node) throw new Error("The preview is still loading. Try again.");
         const result = await capture(node, view, mode, options);
         assertCurrent();
