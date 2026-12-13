@@ -30,10 +30,9 @@
   padding: var(--border);
   border-radius: inherit;
   background: var(--accent);
-  -webkit-mask:
+  mask:
     linear-gradient(#fff 0 0) content-box,
     linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
   mask-composite: exclude;
 }
 .camera-frame[data-gradient="yes"]::before {
