@@ -6,16 +6,16 @@
  */
 
 document.addEventListener("onLoad", function () {
-  $(
-    /* HTML */ `<style id="newStyle">
+  $(/* HTML */ `
+    <style id="newStyle">
       .shiftGlitch:after {
         animation: shift {glitchSpeed}s {repeatAmount} linear alternate-reverse;
       }
       .shiftGlitch:before {
         animation: shift-2 ${Number("{glitchSpeed}") * 3}s {repeatAmount} linear alternate-reverse;
       }
-    </style>`
-  ).appendTo("head");
+    </style>
+  `).appendTo("head");
 });
 
 document.addEventListener("onEventReceived", function () {

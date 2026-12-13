@@ -9,8 +9,8 @@
 byConfigurator.initImageExport = function (resource, editor) {
   const tool = document.documentElement.dataset.tool;
   const panels = resource.imageExport;
-  const section = $(
-    /* HTML */ ` <section id="image-export" class="accordion-item mb-3 border border-secondary-subtle bg-body" aria-labelledby="export-toggle">
+  const section = $(/* HTML */ `
+    <section id="image-export" class="accordion-item mb-3 border border-secondary-subtle bg-body" aria-labelledby="export-toggle">
       <h2 class="accordion-header">
         <button
           id="export-toggle"
@@ -20,24 +20,28 @@ byConfigurator.initImageExport = function (resource, editor) {
           data-bs-target="#export-options"
           aria-expanded="false"
           aria-controls="export-options">
-          <i class="fa-solid fa-file-image me-2" aria-hidden="true"></i>Export image
+          <i class="fa-solid fa-file-image me-2" aria-hidden="true"></i>
+          Export image
         </button>
       </h2>
       <div id="export-options" class="accordion-collapse collapse">
         <div class="accordion-body d-grid gap-2">
-          <label
-            >Image source<select id="export-source" class="form-select">
+          <label>
+            Image source
+            <select id="export-source" class="form-select">
               <option value="frame">Current preview</option>
-            </select></label
-          >
-          <label
-            >Format<select id="export-format" class="form-select">
+            </select>
+          </label>
+          <label>
+            Format
+            <select id="export-format" class="form-select">
               <option value="png">PNG</option>
               <option value="jpeg">JPEG</option>
-            </select></label
-          >
-          <label
-            >Resolution<select id="export-size" class="form-select">
+            </select>
+          </label>
+          <label>
+            Resolution
+            <select id="export-size" class="form-select">
               <option value="0">Original dimensions</option>
               <option value="360">360p · 640 × 360</option>
               <option value="480">480p · 854 × 480</option>
@@ -45,16 +49,22 @@ byConfigurator.initImageExport = function (resource, editor) {
               <option value="1080">1080p · 1920 × 1080</option>
               <option value="1440">1440p · 2560 × 1440</option>
               <option value="2160">4K · 3840 × 2160</option>
-            </select></label
-          >
-          <label><input id="export-crop" type="checkbox" class="form-check-input me-2" />Crop transparent edges</label>
-          <label hidden>JPEG background<input id="export-matte" type="color" value="#ffffff" class="form-control form-control-color" /></label>
+            </select>
+          </label>
+          <label>
+            <input id="export-crop" type="checkbox" class="form-check-input me-2" />
+            Crop transparent edges
+          </label>
+          <label hidden>
+            JPEG background
+            <input id="export-matte" type="color" value="#ffffff" class="form-control form-control-color" />
+          </label>
           <button type="button" id="export-download" class="btn btn-primary">Download image</button>
           <output id="export-status" class="small" aria-live="polite"></output>
         </div>
       </div>
-    </section>`
-  ).appendTo("#overlay-form");
+    </section>
+  `).appendTo("#overlay-form");
   const source = section.find("#export-source");
   if (panels) source.prepend(new Option("All panels", "panels", true, true));
   else if (tool === "qr") source.prepend(new Option("QR code only", "qr", true, true));

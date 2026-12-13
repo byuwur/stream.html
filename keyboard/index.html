@@ -89,7 +89,15 @@
       <script>
         byConfigurator.configureResource = () => ({
           initResourceHelp(help) {
-            $(help).find('[data-panel="info"]').append(/* HTML */ `<p class="small mt-3">Keyboard and mouse artwork by <a href="https://kenney.nl/assets/input-prompts" target="_blank" rel="noopener">Kenney</a> (Input Prompts).</p>`);
+            $(help)
+              .find('[data-panel="info"]')
+              .append(/* HTML */ `
+                <p class="small mt-3">
+                  Keyboard and mouse artwork by
+                  <a href="https://kenney.nl/assets/input-prompts" target="_blank" rel="noopener">Kenney</a>
+                  (Input Prompts).
+                </p>
+              `);
           }
         });
       </script>

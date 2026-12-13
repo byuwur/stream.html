@@ -1115,10 +1115,12 @@ test("configurator smoke", { timeout: 60000 }, async (t) => {
         { status: 502, body: "Upload transport failed (cURL 56): Recv failure\nPartial provider response", diagnostic: "transport=56; upstream=0" },
         {
           status: 200,
-          body: /* HTML */ `<script>
+          body: /* HTML */ `
+            <script>
               window.providerExecuted = true;
             </script>
-            ${"x".repeat(1000)}`,
+            ${"x".repeat(1000)}
+          `,
           diagnostic: "transport=0; upstream=200"
         },
         { status: 500, body: "", diagnostic: "transport=0; upstream=500" },

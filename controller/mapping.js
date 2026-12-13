@@ -10,7 +10,9 @@
   if (window.byConfigurator)
     window.byConfigurator.configureResource = function ({ settings, fields, gamepadSupport, buttonValue, copyGamepad }, { generateURL, initSelect2 }) {
       const $ = window.jQuery;
-      $(/* HTML */ `<button type="button" class="btn btn-sm btn-outline-secondary mb-3">Reset image adjustments</button>`)
+      $(/* HTML */ `
+        <button type="button" class="btn btn-sm btn-outline-secondary mb-3">Reset image adjustments</button>
+      `)
         .attr("id", "reset-shell-adjustments")
         .appendTo($('[name="shellOpacity"]').closest(".conditional-field"))
         .on("click", () => {
@@ -71,8 +73,8 @@
           <article>
             <p>Choose your input device, add an output, record its input, then apply.</p>
             <div class="d-flex flex-wrap gap-2 align-items-end mb-2">
-              <label class="form-label mb-0" for="player-base"
-                >Input device
+              <label class="form-label mb-0" for="player-base">
+                Input device
                 <select id="player-base" class="form-select" aria-describedby="mapping-status">
                   <option value="">Connect a controller</option>
                 </select>
@@ -135,7 +137,9 @@
         for (const [index, pad] of Object.entries(pads)) {
           const player = Number(index) === 9 ? 9 : Number(index) + 1;
           if (player < 1 || player > 9) continue;
-          $(/* HTML */ `<option></option>`)
+          $(/* HTML */ `
+            <option></option>
+          `)
             .val(player)
             .text(player === 9 ? "Keyboard" : `Player ${player} - ${pad.id}`)
             .appendTo(input);
@@ -145,7 +149,13 @@
           .toArray()
           .find((option) => option.value === (previous || settings.player));
         if (preferred) input.val(preferred.value);
-        if (!input.children().length) $(/* HTML */ `<option></option>`).val("").text("Connect a controller").appendTo(input);
+        if (!input.children().length)
+          $(/* HTML */ `
+            <option></option>
+          `)
+            .val("")
+            .text("Connect a controller")
+            .appendTo(input);
         input.trigger("change.select2");
         $("#mapping-status").text(selectedPad() ? "Choose an output below, then record a button or move a stick. Escape cancels recording." : "Press a controller button to connect it, or choose keyboard.");
         $("#mappings .mapping-row").each((_, row) => refreshRow($(row)));
@@ -166,7 +176,9 @@
         const options = kind === "axes" ? (skin.axes || []).map((id) => [id, axisNames[id]]) : outputButtons();
         if (selected !== undefined && !options.some(([id]) => id === Number(selected))) options.push([Number(selected), `${buttonNames[selected] || `Output ${selected}`} (not shown on this skin)`]);
         options.forEach(([id, name]) =>
-          $(/* HTML */ `<option></option>`)
+          $(/* HTML */ `
+            <option></option>
+          `)
             .val(id)
             .text(name[0]?.toUpperCase() + name.slice(1))
             .appendTo(target)
@@ -197,22 +209,27 @@
         const row = $(/* HTML */ `
           <div class="mapping-row border rounded p-3 mb-3">
             <div class="d-flex flex-wrap gap-2 align-items-end mb-2">
-              <label class="form-label mb-0"
-                >Output type<select class="mapping-kind form-select">
+              <label class="form-label mb-0">
+                Output type
+                <select class="mapping-kind form-select">
                   <option value="buttons">Button</option>
                   <option value="axes">Stick axis</option>
                   <option value="dpad">D-pad hat axis</option>
-                </select></label
-              >
-              <label class="target-label form-label mb-0">Output control<select class="mapping-target form-select"></select></label>
+                </select>
+              </label>
+              <label class="target-label form-label mb-0">
+                Output control
+                <select class="mapping-target form-select"></select>
+              </label>
               <button type="button" class="mapping-remove btn btn-outline-danger btn-sm">Remove</button>
             </div>
-            <label class="source-mode-label form-label d-block"
-              >Input method<select class="mapping-source-mode form-select w-auto">
+            <label class="source-mode-label form-label d-block">
+              Input method
+              <select class="mapping-source-mode form-select w-auto">
                 <option value="axis">One analog axis</option>
                 <option value="buttons">Two buttons or axis halves</option>
-              </select></label
-            >
+              </select>
+            </label>
             <div class="d-flex flex-wrap gap-3 align-items-end">
               <div>
                 <p class="positive-caption small mb-1"></p>
@@ -222,21 +239,34 @@
                 <p class="small mb-1">Left / up input</p>
                 <button type="button" class="mapping-record btn btn-outline-secondary" data-slot="negative">Record input</button>
               </div>
-              <label class="form-check form-switch mb-1"><input type="checkbox" class="mapping-disabled form-check-input" role="switch" /> Disable this output</label>
+              <label class="form-check form-switch mb-1">
+                <input type="checkbox" class="mapping-disabled form-check-input" role="switch" />
+                Disable this output
+              </label>
             </div>
             <details class="calibration mt-3">
               <summary>Axis range calibration</summary>
               <p class="small mt-2">For unusual adapters. Leave this off for standard buttons and sticks.</p>
-              <label class="form-check form-switch"><input type="checkbox" class="calibration-enabled form-check-input" role="switch" /> Use a custom range</label>
+              <label class="form-check form-switch">
+                <input type="checkbox" class="calibration-enabled form-check-input" role="switch" />
+                Use a custom range
+              </label>
               <div class="d-flex flex-wrap gap-2 mt-2">
-                <label class="form-label"
-                  >Output range<select class="range-type form-select">
+                <label class="form-label">
+                  Output range
+                  <select class="range-type form-select">
                     <option value="trigger">Button (0 to 1)</option>
                     <option value="stick">Stick (-1 to 1)</option>
-                  </select></label
-                >
-                <label class="form-label">Lowest value<input class="range-low form-control" type="number" step="any" value="-1" /></label>
-                <label class="form-label">Highest value<input class="range-high form-control" type="number" step="any" value="1" /></label>
+                  </select>
+                </label>
+                <label class="form-label">
+                  Lowest value
+                  <input class="range-low form-control" type="number" step="any" value="-1" />
+                </label>
+                <label class="form-label">
+                  Highest value
+                  <input class="range-high form-control" type="number" step="any" value="1" />
+                </label>
               </div>
             </details>
             <div class="hat-positions row g-2 mt-2"></div>
@@ -258,8 +288,12 @@
           row.find(".range-type").val(binding.axesConfig.type);
         }
         for (const direction of directions) {
-          const group = $(/* HTML */ `<div class="col-6 col-lg-3"></div>`);
-          $(/* HTML */ `<label class="form-label small"></label>`)
+          const group = $(/* HTML */ `
+            <div class="col-6 col-lg-3"></div>
+          `);
+          $(/* HTML */ `
+            <label class="form-label small"></label>
+          `)
             .text(direction.replace("right", " right").replace("left", " left"))
             .append(
               $(`<input class="form-control" type="number" step="any" />`)
@@ -267,7 +301,11 @@
                 .val(binding.positions?.[direction] ?? "")
             )
             .appendTo(group);
-          $(/* HTML */ `<button type="button" class="mapping-record btn btn-outline-secondary btn-sm" data-slot="direction">Record</button>`).attr("data-direction", direction).appendTo(group);
+          $(/* HTML */ `
+            <button type="button" class="mapping-record btn btn-outline-secondary btn-sm" data-slot="direction">Record</button>
+          `)
+            .attr("data-direction", direction)
+            .appendTo(group);
           row.find(".hat-positions").append(group);
         }
         row.appendTo("#mappings");
@@ -534,10 +572,19 @@
         initResourceHelp(help, titles) {
           dialog = help;
           titles.remap = "Custom Mapping";
-          $(/* HTML */ `<section data-panel="remap" hidden></section>`).append(section.find("article").contents()).appendTo($(help).find("article"));
+          $(/* HTML */ `
+            <section data-panel="remap" hidden></section>
+          `)
+            .append(section.find("article").contents())
+            .appendTo($(help).find("article"));
           section.remove();
           window.byConfigurator.appendControllerCredits(help);
-          $(/* HTML */ `<button type="button" data-section="remap" class="btn btn-sm btn-outline-light border-0"><i class="fa-solid fa-gamepad me-2" aria-hidden="true"></i>Custom Mapping</button>`).insertBefore($(help).find(".help-close"));
+          $(/* HTML */ `
+            <button type="button" data-section="remap" class="btn btn-sm btn-outline-light border-0">
+              <i class="fa-solid fa-gamepad me-2" aria-hidden="true"></i>
+              Custom Mapping
+            </button>
+          `).insertBefore($(help).find(".help-close"));
           initSelect2($("#player-base"));
           $("#mappings select").each((_, select) => initSelect2(select));
           $(help).on("close hidden.bs.modal", () => cancelCapture());

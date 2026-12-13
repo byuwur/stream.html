@@ -296,9 +296,11 @@ test("PHP upload disables Catbox and supports developer-configured image hosts",
         [
           {
             status: 500,
-            body: /* HTML */ `<html>
-              Provider failure
-            </html>`
+            body: /* HTML */ `
+              <html>
+                Provider failure
+              </html>
+            `
           },
           500,
           "transport=0; upstream=500"
@@ -307,9 +309,11 @@ test("PHP upload disables Catbox and supports developer-configured image hosts",
         [
           {
             status: 403,
-            body: /* HTML */ `<script>
-              window.providerExecuted = true;
-            </script>`
+            body: /* HTML */ `
+              <script>
+                window.providerExecuted = true;
+              </script>
+            `
           },
           403,
           "transport=0; upstream=403"
@@ -324,9 +328,11 @@ test("PHP upload disables Catbox and supports developer-configured image hosts",
         [{ status: 302, body: hostedURL }, 502, "transport=0; upstream=302"],
         [{ errno: 23, body: "x".repeat(65537) }, 502, "transport=23; upstream=200"],
         ...[
-          /* HTML */ `<html>
-            Provider error
-          </html>`,
+          /* HTML */ `
+            <html>
+              Provider error
+            </html>
+          `,
           "",
           ...["http://images.example.test/image.png", "https://user@images.example.test/image.png", "https://user:password@images.example.test/image.png", "javascript:alert(1)", "/relative/image.png"].map((url) => JSON.stringify({ url }))
         ].map((body) => [{ body }, 502, "transport=0; upstream=200; response=invalid"])
@@ -365,9 +371,11 @@ test("PHP upload disables Catbox and supports developer-configured image hosts",
         [
           {
             status: 500,
-            body: /* HTML */ `<html>
-              private-provider-detail
-            </html>`
+            body: /* HTML */ `
+              <html>
+                private-provider-detail
+              </html>
+            `
           },
           500
         ],

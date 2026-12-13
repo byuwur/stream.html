@@ -661,13 +661,15 @@
       const endScript = "</" + "script>";
       document.body.insertAdjacentHTML(
         "beforeend",
-        /* HTML */ ` <template id="site-analytics-frame">
-          <meta name="referrer" content="no-referrer" />
-          ${`<script>
+        /* HTML */ `
+          <template id="site-analytics-frame">
+            <meta name="referrer" content="no-referrer" />
+            ${`<script>
             window.dataLayer = [];
             function gtag() { window.dataLayer.push(arguments); }
           ${endScript}`}
-        </template>`
+          </template>
+        `
       );
       initSiteAnalytics();
     }
@@ -730,7 +732,7 @@
                 © ${new Date().getFullYear()}, Made with
                 <i class="fa-solid fa-heart text-danger align-middle" role="img" aria-label="love"></i>
                 by
-                <a href="https://byuwur.co" target="_blank" rel="noopener" class="text-white link-body-emphasis"> BONYUR @byUwUr </a>
+                <a href="https://byuwur.co" target="_blank" rel="noopener" class="text-white link-body-emphasis">BONYUR @byUwUr</a>
               </p>
               <nav class="config-menu d-flex align-items-center gap-2 flex-shrink-0 ms-auto ms-lg-0" aria-label="Configurator menu">
                 <a class="btn btn-sm btn-outline-light text-nowrap" href="https://github.com/byuwur/stream.html" target="_blank" rel="noopener" title="Source code">
@@ -798,16 +800,25 @@
                         <i class="fa-solid fa-angles-up" aria-hidden="true"></i>
                       </button>
                     </div>
-                    <button id="copy-json" class="motion-layer btn btn-sm btn-outline-secondary" type="button" hidden><i class="fa-solid fa-copy me-2" aria-hidden="true"></i>Copy</button>
+                    <button id="copy-json" class="motion-layer btn btn-sm btn-outline-secondary" type="button" hidden>
+                      <i class="fa-solid fa-copy me-2" aria-hidden="true"></i>
+                      Copy
+                    </button>
                   </div>
                 </div>
                 <label id="json-options" class="form-switch d-flex align-items-center justify-content-between gap-3 ps-0 mt-3 mb-0" hidden>
-                  <span><i class="fa-solid fa-list-check text-primary me-2" aria-hidden="true"></i>Show all fields</span>
+                  <span>
+                    <i class="fa-solid fa-list-check text-primary me-2" aria-hidden="true"></i>
+                    Show all fields
+                  </span>
                   <input id="json-all-fields" class="form-check-input fs-4 m-0 flex-shrink-0" type="checkbox" role="switch" />
                 </label>
               </div>
               <div class="settings-content d-flex flex-column flex-grow-1 p-3">
-                <h1 class="h4 flex-shrink-0 mb-1"><i class="fa-solid fa-sliders me-2" aria-hidden="true"></i>This is the form.</h1>
+                <h1 class="h4 flex-shrink-0 mb-1">
+                  <i class="fa-solid fa-sliders me-2" aria-hidden="true"></i>
+                  This is the form.
+                </h1>
                 <p class="setup-intro flex-shrink-0 text-body-secondary">Your next overlay starts here. Edit a field and watch the demo preview change.</p>
                 <div class="settings-editors d-grid flex-grow-1 position-relative">
                   <form id="overlay-form" data-configurator="" class="settings-editor accordion"></form>
@@ -834,36 +845,58 @@
                     <span class="theme-dark" aria-hidden="true">☾︎</span>
                   </button>
                   <button type="button" class="accordion-button collapsed px-3 py-2" data-by-submenu="flyout" data-bs-toggle="collapse" data-bs-target="#config-navigation" aria-expanded="false" aria-controls="config-navigation">
-                    <i class="fa-solid fa-circle-question me-2" aria-hidden="true"></i>Help &amp; navigation
+                    <i class="fa-solid fa-circle-question me-2" aria-hidden="true"></i>
+                    Help &amp; navigation
                   </button>
                 </div>
                 <nav id="config-navigation" class="footer-links accordion-collapse collapse" aria-label="Page navigation"></nav>
               </div>
               <footer class="project-links flex-shrink-0 border-top px-3 py-2">
-                <span>© ${new Date().getFullYear()} · <a class="link-body-emphasis" href="https://byuwur.co" target="_blank" rel="noopener noreferrer">BONYUR @byUwUr</a></span>
+                <span>
+                  © ${new Date().getFullYear()} ·
+                  <a class="link-body-emphasis" href="https://byuwur.co" target="_blank" rel="noopener noreferrer">BONYUR @byUwUr</a>
+                </span>
                 <ul class="list-unstyled d-flex flex-wrap column-gap-3 mb-0" aria-label="Project information">
                   <li><a class="link-body-emphasis" href="https://byuwur.co/privacy/stream.html" target="_blank" rel="noopener noreferrer">Privacy</a></li>
                   <li><a class="link-body-emphasis" href="https://byuwur.co/cookies/stream.html" target="_blank" rel="noopener noreferrer">Cookies</a></li>
                   <li><a class="link-body-emphasis" href="https://github.com/byuwur/stream.html/blob/main/LICENSE.md" target="_blank" rel="noopener noreferrer">MIT</a></li>
                   <li>
-                    <a class="link-body-emphasis" href="https://github.com/byuwur/stream.html" target="_blank" rel="noopener noreferrer">Source <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                    <a class="link-body-emphasis" href="https://github.com/byuwur/stream.html" target="_blank" rel="noopener noreferrer">
+                      Source
+                      <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                    </a>
                   </li>
                 </ul>
                 <ul class="list-unstyled d-flex flex-wrap column-gap-3 mb-0 mt-1 pt-1 border-top" aria-label="Support">
                   <li>
-                    <a class="link-body-emphasis" href="https://streamlabs.com/byuwur" target="_blank" rel="noopener noreferrer">Tip <i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i></a>
+                    <a class="link-body-emphasis" href="https://streamlabs.com/byuwur" target="_blank" rel="noopener noreferrer">
+                      Tip
+                      <i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i>
+                    </a>
                   </li>
                   <li>
-                    <a class="link-body-emphasis" href="https://github.com/sponsors/byuwur" target="_blank" rel="noopener noreferrer">Sponsor <i class="fa-brands fa-github" aria-hidden="true"></i></a>
+                    <a class="link-body-emphasis" href="https://github.com/sponsors/byuwur" target="_blank" rel="noopener noreferrer">
+                      Sponsor
+                      <i class="fa-brands fa-github" aria-hidden="true"></i>
+                    </a>
                   </li>
                   <li>
-                    <a class="link-body-emphasis" href="https://twitch.tv/byuwur" target="_blank" rel="noopener noreferrer">Subscribe <i class="fa-brands fa-twitch" aria-hidden="true"></i></a>
+                    <a class="link-body-emphasis" href="https://twitch.tv/byuwur" target="_blank" rel="noopener noreferrer">
+                      Subscribe
+                      <i class="fa-brands fa-twitch" aria-hidden="true"></i>
+                    </a>
                   </li>
                   <li>
-                    <a class="link-body-emphasis" href="https://paypal.me/byuwur" target="_blank" rel="noopener noreferrer">Donate <i class="fa-brands fa-paypal" aria-hidden="true"></i></a>
+                    <a class="link-body-emphasis" href="https://paypal.me/byuwur" target="_blank" rel="noopener noreferrer">
+                      Donate
+                      <i class="fa-brands fa-paypal" aria-hidden="true"></i>
+                    </a>
                   </li>
                   <li>
-                    <a class="link-body-emphasis" href="https://ko-fi.com/byuwur" target="_blank" rel="noopener noreferrer">Buy me a pandebono <i class="fa-solid fa-mug-hot" aria-hidden="true"></i></a>
+                    <a class="link-body-emphasis" href="https://ko-fi.com/byuwur" target="_blank" rel="noopener noreferrer">
+                      Buy me a pandebono
+                      <i class="fa-solid fa-mug-hot" aria-hidden="true"></i>
+                    </a>
                   </li>
                 </ul>
               </footer>
@@ -871,7 +904,10 @@
             <!-- Scaled view of the actual overlay. -->
             <section class="preview-panel h-100 order-first order-md-last col-12 col-md bg-body p-3 d-flex flex-column gap-2" aria-label="Overlay preview">
               <header class="preview-toolbar d-flex justify-content-between align-items-center small">
-                <strong><i class="fa-solid fa-eye me-2" aria-hidden="true"></i>Live preview</strong>
+                <strong>
+                  <i class="fa-solid fa-eye me-2" aria-hidden="true"></i>
+                  Live preview
+                </strong>
                 <button id="preview-visibility" type="button" class="btn btn-sm btn-outline-secondary" aria-controls="overlay-preview">Hide overlay</button>
                 <a id="preview-url" target="_blank" rel="noopener" class="link-body-emphasis" aria-keyshortcuts="Alt+Shift+O">
                   <i class="fa-solid fa-arrow-up-right-from-square me-2" aria-hidden="true"></i>
@@ -952,12 +988,21 @@
         .find("h1")
         .empty()
         .append(
-          $(/* HTML */ `<i></i>`)
+          $(/* HTML */ `
+            <i></i>
+          `)
             .addClass(`fa-solid ${tool?.icon || "fa-sliders"} me-2`)
             .attr("aria-hidden", "true"),
-          $(/* HTML */ `<span></span>`).text(resource.title)
+          $(/* HTML */ `
+            <span></span>
+          `).text(resource.title)
         );
-      if (tool?.status) jqHost.find("h1").append($(/* HTML */ `<span class="resource-status badge rounded-pill border fw-normal align-middle ms-2"></span>`).text(tool.status));
+      if (tool?.status)
+        jqHost.find("h1").append(
+          $(/* HTML */ `
+            <span class="resource-status badge rounded-pill border fw-normal align-middle ms-2"></span>
+          `).text(tool.status)
+        );
       jqHost.find(".setup-intro").text(resource.description);
       jqHost.find("#preview-viewport").attr("viewBox", `0 0 ${resource.preview.join(" ")}`);
       jqHost.find("#overlay-preview").attr({ title: `${resource.title} preview`, allow: resource.previewAllow || "" });
@@ -986,23 +1031,42 @@
           const id = `section-${groups.size}`;
           const collapsed = savedPreferences.collapsed.includes(section);
           const icon = section === "Appearance" && tool ? tool.icon : fieldIcon(section);
-          const group = $(/* HTML */ `<section class="accordion-item mb-3 border border-secondary-subtle bg-body"></section>`).attr("aria-labelledby", `${id}-toggle`).appendTo(jqForm);
-          const heading = $(/* HTML */ `<button class="accordion-button p-3 fs-6 fw-semibold text-primary bg-transparent" type="button" data-bs-toggle="collapse" aria-expanded="true"></button>`)
+          const group = $(/* HTML */ `
+            <section class="accordion-item mb-3 border border-secondary-subtle bg-body"></section>
+          `)
+            .attr("aria-labelledby", `${id}-toggle`)
+            .appendTo(jqForm);
+          const heading = $(/* HTML */ `
+            <button class="accordion-button p-3 fs-6 fw-semibold text-primary bg-transparent" type="button" data-bs-toggle="collapse" aria-expanded="true"></button>
+          `)
             .attr({ id: `${id}-toggle`, "data-bs-target": `#${id}`, "aria-controls": id, "aria-expanded": String(!collapsed) })
             .toggleClass("collapsed", collapsed)
             .text(section);
           heading.prepend(
-            $(/* HTML */ `<i></i>`)
+            $(/* HTML */ `
+              <i></i>
+            `)
               .addClass(`${resource.sectionIcons?.[section] || `fa-solid ${icon}`} me-2`)
               .attr("aria-hidden", "true")
           );
-          $(/* HTML */ `<h2 class="accordion-header fs-6 m-0"></h2>`).append(heading).appendTo(group);
-          const content = $(/* HTML */ `<div class="accordion-collapse collapse show"></div>`)
+          $(/* HTML */ `
+            <h2 class="accordion-header fs-6 m-0"></h2>
+          `)
+            .append(heading)
+            .appendTo(group);
+          const content = $(/* HTML */ `
+            <div class="accordion-collapse collapse show"></div>
+          `)
             .attr({ id, "aria-labelledby": `${id}-toggle`, "data-config-section": section })
             .toggleClass("show", !collapsed)
             .appendTo(group);
           // Padding belongs inside the collapsing element so its closed height can reach zero.
-          groups.set(section, $(/* HTML */ `<div class="accordion-body p-3"></div>`).appendTo(content));
+          groups.set(
+            section,
+            $(/* HTML */ `
+              <div class="accordion-body p-3"></div>
+            `).appendTo(content)
+          );
         }
         let container = groups.get(section);
         const path = [section];
@@ -1011,12 +1075,20 @@
           const key = JSON.stringify(path);
           if (!subsections.has(key)) {
             const id = `subsection-${subsections.size}`;
-            const subsection = $(/* HTML */ `<section class="field-subsection my-3"></section>`).attr("aria-labelledby", `${id}-toggle`).appendTo(container);
-            const heading = $(/* HTML */ `<button class="accordion-button collapsed px-3 py-2 fs-6 fw-semibold text-primary bg-transparent" type="button" data-bs-toggle="collapse" aria-expanded="false"></button>`)
+            const subsection = $(/* HTML */ `
+              <section class="field-subsection my-3"></section>
+            `)
+              .attr("aria-labelledby", `${id}-toggle`)
+              .appendTo(container);
+            const heading = $(/* HTML */ `
+              <button class="accordion-button collapsed px-3 py-2 fs-6 fw-semibold text-primary bg-transparent" type="button" data-bs-toggle="collapse" aria-expanded="false"></button>
+            `)
               .attr({ id: `${id}-toggle`, "data-bs-target": `#${id}`, "aria-controls": id })
               .text(title)
               .prepend(
-                $(/* HTML */ `<i></i>`)
+                $(/* HTML */ `
+                  <i></i>
+                `)
                   .addClass(`fa-solid ${fieldIcon(title)} fa-fw me-2`)
                   .attr("aria-hidden", "true")
               );
@@ -1024,36 +1096,66 @@
               .addClass("accordion-header fs-6 m-0")
               .append(heading)
               .appendTo(subsection);
-            const content = $(/* HTML */ `<div class="subsection-collapse collapse"></div>`)
+            const content = $(/* HTML */ `
+              <div class="subsection-collapse collapse"></div>
+            `)
               .attr({ id, "aria-labelledby": `${id}-toggle`, "data-config-subsection": title })
               .appendTo(subsection);
-            subsections.set(key, $(/* HTML */ `<div class="px-3 pt-3 pb-1"></div>`).appendTo(content));
+            subsections.set(
+              key,
+              $(/* HTML */ `
+                <div class="px-3 pt-3 pb-1"></div>
+              `).appendTo(content)
+            );
           }
           container = subsections.get(key);
         }
         if (field.compact) {
           let grid = container.children(".spacing-grid");
-          if (!grid.length) grid = $(/* HTML */ `<div class="spacing-grid"></div>`).appendTo(container);
+          if (!grid.length)
+            grid = $(/* HTML */ `
+              <div class="spacing-grid"></div>
+            `).appendTo(container);
           container = grid;
         }
         const widget = !["switch", "select", "entries", "mapping"].includes(field.type) || (field.type === "select" && (field.choiceButtons || Object.keys(field.options).length <= 3));
         const label = $(
-          field.image || widget ? /* HTML */ `<div class="config-field form-label d-flex flex-column gap-1 w-100 mb-3"></div>` : /* HTML */ `<label class="config-field form-label d-flex flex-column gap-1 w-100 mb-3"></label>`
+          field.image || widget
+            ? /* HTML */ `
+                <div class="config-field form-label d-flex flex-column gap-1 w-100 mb-3"></div>
+              `
+            : /* HTML */ `
+                <label class="config-field form-label d-flex flex-column gap-1 w-100 mb-3"></label>
+              `
         ).appendTo(container);
-        const caption = $(field.image || widget ? /* HTML */ `<label class="field-caption small"></label>` : /* HTML */ `<span class="field-caption small"></span>`)
+        const caption = $(
+          field.image || widget
+            ? /* HTML */ `
+                <label class="field-caption small"></label>
+              `
+            : /* HTML */ `
+                <span class="field-caption small"></span>
+              `
+        )
           .text(field.label || name)
           .appendTo(label);
         caption.prepend(
-          $(/* HTML */ `<i></i>`)
+          $(/* HTML */ `
+            <i></i>
+          `)
             .addClass(`fa-solid ${fieldIcon(name, field)} fa-fw text-primary me-2`)
             .attr("aria-hidden", "true")
         );
         let control;
         if (field.type === "select") {
-          control = $(/* HTML */ `<select class="form-select"></select>`);
+          control = $(/* HTML */ `
+            <select class="form-select"></select>
+          `);
           for (const [value, title] of Object.entries(field.options)) control[0].add(new Option(title, value));
         } else if (["textarea", "timezones"].includes(field.type)) {
-          control = $(/* HTML */ `<textarea class="form-control"></textarea>`).attr("rows", field.rows || 3);
+          control = $(/* HTML */ `
+            <textarea class="form-control"></textarea>
+          `).attr("rows", field.rows || 3);
         } else {
           control = $(`<input class="form-control" />`).attr("type", field.type === "number" ? "number" : field.type === "switch" ? "checkbox" : ["entries", "mapping"].includes(field.type) ? "hidden" : "text");
           if (field.type === "number") control.attr("step", field.step || "any");
@@ -1078,19 +1180,43 @@
         if (field.optional && !field.placeholder) control.attr("placeholder", field.default === "" ? "Off" : String(field.default));
         if (field.image || widget) caption.attr("for", control.attr("id"));
         control.appendTo(label);
-        if (field.type === "switch") caption.add(control).wrapAll(/* HTML */ `<span class="d-flex align-items-center justify-content-between gap-3"></span>`);
-        if (field.description) $(/* HTML */ `<small class="text-body-secondary"></small>`).text(field.description).appendTo(label);
+        if (field.type === "switch")
+          caption.add(control).wrapAll(/* HTML */ `
+            <span class="d-flex align-items-center justify-content-between gap-3"></span>
+          `);
+        if (field.description)
+          $(/* HTML */ `
+            <small class="text-body-secondary"></small>
+          `)
+            .text(field.description)
+            .appendTo(label);
         if (field.type === "entries") {
-          const editor = $(/* HTML */ `<div class="config-field entry-editor mb-3"></div>`).appendTo(container);
+          const editor = $(/* HTML */ `
+            <div class="config-field entry-editor mb-3"></div>
+          `).appendTo(container);
           label.removeClass("config-field").appendTo(editor);
-          $(/* HTML */ `<div class="entry-list"></div>`).appendTo(editor);
-          $(/* HTML */ `<button type="button" class="add-entry btn btn-sm btn-outline-primary w-100"></button>`)
+          $(/* HTML */ `
+            <div class="entry-list"></div>
+          `).appendTo(editor);
+          $(/* HTML */ `
+            <button type="button" class="add-entry btn btn-sm btn-outline-primary w-100"></button>
+          `)
             .text(field.addLabel || "Add entry")
-            .prepend(/* HTML */ `<i class="fa-solid fa-plus me-2" aria-hidden="true"></i>`)
+            .prepend(/* HTML */ `
+              <i class="fa-solid fa-plus me-2" aria-hidden="true"></i>
+            `)
             .appendTo(editor);
         }
-        if (field.type === "mapping") $(/* HTML */ `<a href="#remap"></a>`).text("Configure input mapping").appendTo(label);
-        if (field.when) (field.type === "entries" ? label.closest(".entry-editor") : label).wrap(/* HTML */ `<div class="conditional-field"></div>`);
+        if (field.type === "mapping")
+          $(/* HTML */ `
+            <a href="#remap"></a>
+          `)
+            .text("Configure input mapping")
+            .appendTo(label);
+        if (field.when)
+          (field.type === "entries" ? label.closest(".entry-editor") : label).wrap(/* HTML */ `
+            <div class="conditional-field"></div>
+          `);
       }
     }
 
@@ -1410,7 +1536,9 @@
       const min = Math.max(rule.min ?? -Infinity, rule.sliderMin ?? (degrees ? 0 : -100));
       const max = Math.min(rule.max ?? Infinity, rule.sliderMax ?? (seconds ? 60 : degrees ? 360 : Math.max(100, Math.abs(Number(rule.default) || 0) * 2)));
       const jqInput = $(input);
-      const row = $(/* HTML */ `<div class="number-range d-flex align-items-center gap-2"></div>`).insertBefore(jqInput);
+      const row = $(/* HTML */ `
+        <div class="number-range d-flex align-items-center gap-2"></div>
+      `).insertBefore(jqInput);
       const slider = $(`<input type="range" class="form-range m-0 flex-grow-1" />`)
         .attr({ min, max: Math.max(min, max), step: rule.step === "any" ? 1 : rule.step || 1, "aria-label": `${rule.label} slider`, "aria-controls": input.id, "data-number-field": input.name })
         .appendTo(row);
@@ -1448,7 +1576,9 @@
       const jqInput = $(input);
       let row = jqInput.closest(".number-range");
       if (!row.length) {
-        row = $(/* HTML */ `<div class="field-value d-flex align-items-start gap-2"></div>`);
+        row = $(/* HTML */ `
+          <div class="field-value d-flex align-items-start gap-2"></div>
+        `);
         const component = jqInput.closest(".image-input, .input-group");
         const timestamp = jqInput.siblings(".timestamp-picker");
         if (component.length) row.insertBefore(component).append(component);
@@ -1460,7 +1590,9 @@
           row.insertBefore(jqInput).append(jqInput.add(regional).add(enhanced));
         }
       }
-      const button = $(/* HTML */ `<button type="button" class="field-restore btn btn-outline-secondary rounded-0 flex-shrink-0"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button>`)
+      const button = $(/* HTML */ `
+        <button type="button" class="field-restore btn btn-outline-secondary rounded-0 flex-shrink-0"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button>
+      `)
         .attr({ "data-restore-field": input.name, "aria-label": `Restore ${rule.label} to default`, title: "Restore resource default" })
         .appendTo(row);
       button.on("click", () => {
@@ -1476,8 +1608,12 @@
 
     /** Record a chord on its first key release. The text field still owns typing, restore, and URL edits. */
     function initKeyBinding(input, rule) {
-      const jqInput = $(input).wrap(/* HTML */ `<div class="input-group"></div>`);
-      const button = $(/* HTML */ `<button type="button" class="btn btn-outline-secondary"></button>`).insertAfter(jqInput);
+      const jqInput = $(input).wrap(/* HTML */ `
+        <div class="input-group"></div>
+      `);
+      const button = $(/* HTML */ `
+        <button type="button" class="btn btn-outline-secondary"></button>
+      `).insertAfter(jqInput);
       const keys = new Set();
       let recording = false;
       function setRecording(active) {
@@ -1517,8 +1653,18 @@
     function initChoiceButtons(select, rule) {
       if ((!rule.choiceButtons && select.options.length > 3) || !select.options.length) return;
       const jqSelect = $(select).addClass("visually-hidden").attr({ tabindex: -1, "aria-hidden": "true", "data-choice-buttons": "" });
-      const group = $(/* HTML */ `<div class="choice-buttons btn-group w-100" role="group"></div>`).attr("aria-label", rule.label).insertAfter(jqSelect);
-      for (const option of select.options) $(/* HTML */ `<button type="button" class="btn btn-outline-primary"></button>`).text(option.text).attr("data-value", option.value).appendTo(group);
+      const group = $(/* HTML */ `
+        <div class="choice-buttons btn-group w-100" role="group"></div>
+      `)
+        .attr("aria-label", rule.label)
+        .insertAfter(jqSelect);
+      for (const option of select.options)
+        $(/* HTML */ `
+          <button type="button" class="btn btn-outline-primary"></button>
+        `)
+          .text(option.text)
+          .attr("data-value", option.value)
+          .appendTo(group);
       /** Reflect imports, Reset, and conditional availability from the original select. */
       function sync() {
         group.find("button").each(function () {
@@ -1644,7 +1790,12 @@
       if (!state) return;
       const icon = state === "loading" ? "fa-spinner fa-spin" : state === "success" ? "fa-check" : "fa-triangle-exclamation";
       status.addClass(state === "error" ? "text-danger" : state === "success" ? "text-success" : "text-body-secondary");
-      status.append($(/* HTML */ `<i aria-hidden="true"></i>`).addClass(`fa-solid ${icon} me-1`), document.createTextNode(message));
+      status.append(
+        $(/* HTML */ `
+          <i aria-hidden="true"></i>
+        `).addClass(`fa-solid ${icon} me-1`),
+        document.createTextNode(message)
+      );
       if (state !== "loading")
         status.data(
           "dismissTimer",
@@ -1667,18 +1818,36 @@
     function initImageInput(input, enabled = () => true) {
       if (imageInputs.has(input)) return;
       const jqInput = $(input);
-      jqInput.removeClass("rounded-0").addClass("image-url").wrap(/* HTML */ `<div class="image-input" role="group"></div>`);
+      jqInput
+        .removeClass("rounded-0")
+        .addClass("image-url")
+        .wrap(/* HTML */ `
+          <div class="image-input" role="group"></div>
+        `);
       const component = jqInput.parent();
       const title = $(input).attr("aria-label") || input.dataset.title || "Image";
       component.attr("aria-label", title);
-      const actions = $(/* HTML */ `<div class="image-actions d-flex"></div>`).appendTo(component);
-      const provider = $(/* HTML */ `<select class="image-provider form-select bg-body-secondary border-secondary-subtle"></select>`).attr("aria-label", `${title} provider`).appendTo(actions);
+      const actions = $(/* HTML */ `
+        <div class="image-actions d-flex"></div>
+      `).appendTo(component);
+      const provider = $(/* HTML */ `
+        <select class="image-provider form-select bg-body-secondary border-secondary-subtle"></select>
+      `)
+        .attr("aria-label", `${title} provider`)
+        .appendTo(actions);
       for (const [value, text] of [["manual", "Manual"], ...imageOptions.providers.map((host) => [host.id, host.name]), ["base64", "Base64"]]) provider.append(new Option(text, value));
-      const browse = $(/* HTML */ `<button type="button" class="image-browse btn bg-body-secondary text-body border border-secondary-subtle"><i class="fa-solid fa-folder-open me-1" aria-hidden="true"></i>Browse...</button>`)
+      const browse = $(/* HTML */ `
+        <button type="button" class="image-browse btn bg-body-secondary text-body border border-secondary-subtle">
+          <i class="fa-solid fa-folder-open me-1" aria-hidden="true"></i>
+          Browse...
+        </button>
+      `)
         .attr("aria-label", `Browse ${title}`)
         .appendTo(actions);
       const picker = $(`<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />`).appendTo(component);
-      const status = $(/* HTML */ `<small class="image-status" role="status" aria-live="polite" aria-atomic="true" hidden></small>`).appendTo(component);
+      const status = $(/* HTML */ `
+        <small class="image-status" role="status" aria-live="polite" aria-atomic="true" hidden></small>
+      `).appendTo(component);
       let revision = 0;
       let controller;
       let requestTimer;
@@ -1907,7 +2076,9 @@
      */
     function platformIcon(platform) {
       if (platformIcons.has(platform)) return platformIcons.get(platform);
-      const jqIcon = $(/* HTML */ `<i></i>`)
+      const jqIcon = $(/* HTML */ `
+        <i></i>
+      `)
         .addClass(Object.hasOwn(byStream.platforms, platform) ? `fa-brands fa-${platform}` : "fa-solid fa-globe")
         .prop("hidden", true)
         .appendTo(form);
@@ -1922,9 +2093,20 @@
 
     function platformOption(option) {
       if (!option.id) return option.text;
-      const jqLabel = $(/* HTML */ `<span class="platform-option"></span>`);
-      $(/* HTML */ `<i></i>`, { class: `${platformIcon(option.id)} fa-fw me-2`, "aria-hidden": "true" }).appendTo(jqLabel);
-      jqLabel.append($(/* HTML */ `<span></span>`).text(option.text));
+      const jqLabel = $(/* HTML */ `
+        <span class="platform-option"></span>
+      `);
+      $(
+        /* HTML */ `
+          <i></i>
+        `,
+        { class: `${platformIcon(option.id)} fa-fw me-2`, "aria-hidden": "true" }
+      ).appendTo(jqLabel);
+      jqLabel.append(
+        $(/* HTML */ `
+          <span></span>
+        `).text(option.text)
+      );
       return jqLabel;
     }
 
@@ -1963,16 +2145,35 @@
       }
 
       function addKeyList(row, keys) {
-        const group = $(/* HTML */ `<div class="mb-2" role="group" aria-label="Shortcut keys"></div>`).appendTo(row);
-        const list = $(/* HTML */ `<div class="entry-keys"></div>`).appendTo(group);
-        const add = $(/* HTML */ `<button type="button" class="btn btn-sm btn-outline-primary w-100"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Add key</button>`).appendTo(group);
-        const select = $(/* HTML */ `<select class="form-select rounded-0 bg-body-secondary border-secondary-subtle"></select>`).append(new Option("Choose a key...", ""));
+        const group = $(/* HTML */ `
+          <div class="mb-2" role="group" aria-label="Shortcut keys"></div>
+        `).appendTo(row);
+        const list = $(/* HTML */ `
+          <div class="entry-keys"></div>
+        `).appendTo(group);
+        const add = $(/* HTML */ `
+          <button type="button" class="btn btn-sm btn-outline-primary w-100">
+            <i class="fa-solid fa-plus me-1" aria-hidden="true"></i>
+            Add key
+          </button>
+        `).appendTo(group);
+        const select = $(/* HTML */ `
+          <select class="form-select rounded-0 bg-body-secondary border-secondary-subtle"></select>
+        `).append(new Option("Choose a key...", ""));
         for (const key of keyChoices) select.append(new Option(key, key));
 
         function appendKey(value) {
-          const item = $(/* HTML */ `<div class="entry-key d-flex gap-1 mb-1"></div>`).appendTo(list);
-          const input = select.clone().appendTo($(/* HTML */ `<div class="flex-grow-1 overflow-hidden"></div>`).appendTo(item));
-          const buttons = $(/* HTML */ `<div class="btn-group flex-shrink-0" role="group" aria-label="Key controls"></div>`).appendTo(item);
+          const item = $(/* HTML */ `
+            <div class="entry-key d-flex gap-1 mb-1"></div>
+          `).appendTo(list);
+          const input = select.clone().appendTo(
+            $(/* HTML */ `
+              <div class="flex-grow-1 overflow-hidden"></div>
+            `).appendTo(item)
+          );
+          const buttons = $(/* HTML */ `
+            <div class="btn-group flex-shrink-0" role="group" aria-label="Key controls"></div>
+          `).appendTo(item);
           if (value && !keyChoices.includes(value)) input.append(new Option(value, value));
           input.val(value);
           for (const [action, label, icon] of [
@@ -1980,9 +2181,15 @@
             ["down", "Move key down", "arrow-down"],
             ["remove", "Remove key", "xmark"]
           ]) {
-            $(/* HTML */ `<button type="button" class="btn btn-sm btn-outline-primary"></button>`)
+            $(/* HTML */ `
+              <button type="button" class="btn btn-sm btn-outline-primary"></button>
+            `)
               .attr({ "data-key-action": action, "aria-label": label, title: label })
-              .append($(/* HTML */ `<i class="fa-solid" aria-hidden="true"></i>`).addClass("fa-" + icon))
+              .append(
+                $(/* HTML */ `
+                  <i class="fa-solid" aria-hidden="true"></i>
+                `).addClass("fa-" + icon)
+              )
               .appendTo(buttons);
           }
           return item;
@@ -2027,7 +2234,9 @@
        * @returns {jQuery} The appended editor row.
        */
       function addRow(entry) {
-        const jqRow = $(/* HTML */ `<div class="entry-row p-2 mb-2 border border-secondary-subtle bg-body-tertiary"></div>`).html(/* HTML */ `
+        const jqRow = $(/* HTML */ `
+          <div class="entry-row p-2 mb-2 border border-secondary-subtle bg-body-tertiary"></div>
+        `).html(/* HTML */ `
           <div class="d-flex align-items-center gap-1 mb-1">
             <i class="entry-icon text-primary fa-fw fa-solid fa-calendar-days" aria-hidden="true"></i>
             <select class="form-select rounded-0 bg-body-secondary border-secondary-subtle flex-grow-1" aria-label="${choiceLabel}"></select>
@@ -2046,31 +2255,47 @@
         `);
         const controls = jqRow.find(".btn-group");
         if (duplicate)
-          $(/* HTML */ `<button type="button" class="btn btn-sm btn-outline-primary" data-action="duplicate" aria-label="Duplicate panel" title="Duplicate panel"><i class="fa-solid fa-copy" aria-hidden="true"></i></button>`).prependTo(
-            controls
-          );
+          $(/* HTML */ `
+            <button type="button" class="btn btn-sm btn-outline-primary" data-action="duplicate" aria-label="Duplicate panel" title="Duplicate panel"><i class="fa-solid fa-copy" aria-hidden="true"></i></button>
+          `).prependTo(controls);
         if (byConfigurator.initImageExport && resource.imageExport?.field === name)
-          $(/* HTML */ `<button type="button" class="btn btn-sm btn-outline-primary" data-export-row aria-label="Download panel" title="Download panel"><i class="fa-solid fa-download" aria-hidden="true"></i></button>`).prependTo(controls);
+          $(/* HTML */ `
+            <button type="button" class="btn btn-sm btn-outline-primary" data-export-row aria-label="Download panel" title="Download panel"><i class="fa-solid fa-download" aria-hidden="true"></i></button>
+          `).prependTo(controls);
         const jqSelect = jqRow.find("select");
         if (!choices) jqRow.find("select, .entry-icon").remove();
         if (choiceKey === "platform") jqRow.find(".entry-icon").remove();
         if (strings && choices) jqRow.find(".entry-icon").remove();
         if (choiceKey === "artwork") jqRow.find(".entry-icon").removeClass("fa-calendar-days").addClass("fa-icons");
-        Object.entries(choices || {}).forEach(([value, title]) => $(/* HTML */ `<option></option>`).val(value).text(title).appendTo(jqSelect));
+        Object.entries(choices || {}).forEach(([value, title]) =>
+          $(/* HTML */ `
+            <option></option>
+          `)
+            .val(value)
+            .text(title)
+            .appendTo(jqSelect)
+        );
         jqSelect.val(map ? entry[0] : strings ? entry : entry[choiceKey]);
         if (keyChoices) addKeyList(jqRow, entry.keys);
         textFields.forEach(([key, title, type = "text", whenChoice], index) => {
           const value = map ? entry[choices ? 1 : index] : strings ? entry : entry[key];
-          const input = $(type === "textarea" ? /* HTML */ `<textarea></textarea>` : `<input />`, {
-            type: type === "textarea" ? undefined : type === "image" ? "text" : type,
-            rows: type === "textarea" ? 3 : undefined,
-            step: type === "datetime-local" ? "1" : undefined,
-            maxlength: type === "image" ? 65536 : 160,
-            "data-field": key,
-            "aria-label": title,
-            placeholder: title,
-            class: "form-control rounded-0 bg-body-secondary border-secondary-subtle"
-          })
+          const input = $(
+            type === "textarea"
+              ? /* HTML */ `
+                  <textarea></textarea>
+                `
+              : `<input />`,
+            {
+              type: type === "textarea" ? undefined : type === "image" ? "text" : type,
+              rows: type === "textarea" ? 3 : undefined,
+              step: type === "datetime-local" ? "1" : undefined,
+              maxlength: type === "image" ? 65536 : 160,
+              "data-field": key,
+              "aria-label": title,
+              placeholder: title,
+              class: "form-control rounded-0 bg-body-secondary border-secondary-subtle"
+            }
+          )
             .val(type === "datetime-local" ? localTimestamp(value) : value)
             .appendTo(jqRow);
           if (whenChoice) {
@@ -2087,10 +2312,16 @@
             input.parent().addClass("mb-1");
             return;
           }
-          input.wrap(/* HTML */ `<span class="input-group mb-1"></span>`);
-          $(/* HTML */ `<span class="input-group-text"></span>`)
+          input.wrap(/* HTML */ `
+            <span class="input-group mb-1"></span>
+          `);
+          $(/* HTML */ `
+            <span class="input-group-text"></span>
+          `)
             .append(
-              $(/* HTML */ `<i></i>`)
+              $(/* HTML */ `
+                <i></i>
+              `)
                 .addClass(`fa-solid ${fieldIcon(key, { type })} fa-fw`)
                 .attr("aria-hidden", "true")
             )
@@ -2225,9 +2456,22 @@
      * @returns {void}
      */
     function initAppearancePresets() {
-      const jqLabel = $(/* HTML */ `<label class="config-field form-label d-flex flex-column gap-1 w-100 mb-3"></label>`).prependTo(jqForm.find('[data-config-section="Appearance"]').children(".accordion-body"));
-      $(/* HTML */ `<span class="field-caption small"></span>`).text("Appearance preset").prepend($(/* HTML */ `<i class="fa-solid fa-palette fa-fw text-primary me-2" aria-hidden="true"></i>`)).appendTo(jqLabel);
-      const jqSelect = $(/* HTML */ `<select class="form-select rounded-0 bg-body-secondary border-secondary-subtle"></select>`).appendTo(jqLabel);
+      const jqLabel = $(/* HTML */ `
+        <label class="config-field form-label d-flex flex-column gap-1 w-100 mb-3"></label>
+      `).prependTo(jqForm.find('[data-config-section="Appearance"]').children(".accordion-body"));
+      $(/* HTML */ `
+        <span class="field-caption small"></span>
+      `)
+        .text("Appearance preset")
+        .prepend(
+          $(/* HTML */ `
+            <i class="fa-solid fa-palette fa-fw text-primary me-2" aria-hidden="true"></i>
+          `)
+        )
+        .appendTo(jqLabel);
+      const jqSelect = $(/* HTML */ `
+        <select class="form-select rounded-0 bg-body-secondary border-secondary-subtle"></select>
+      `).appendTo(jqLabel);
       for (const [value, title] of [
         ["bonyur", "BONYUR"],
         ["studio", "Studio"],
@@ -2235,7 +2479,12 @@
         ["light", "Light ink"],
         ["", "Custom..."]
       ])
-        $(/* HTML */ `<option></option>`).val(value).text(title).appendTo(jqSelect);
+        $(/* HTML */ `
+          <option></option>
+        `)
+          .val(value)
+          .text(title)
+          .appendTo(jqSelect);
       const defaults = Object.fromEntries(Object.entries(parameterRules).map(([name, rule]) => [name, rule.default]));
       const colors = ["backgroundColor", "textColor", "accentColor"].filter((name) => parameterRules[name]?.type === "color");
       const presets = {
@@ -2284,10 +2533,20 @@
         const jqPicker = $(`<input type="datetime-local" step="1" required />`)
           .attr({ class: `${jqField.attr("class")} timestamp-picker`, "aria-label": title })
           .insertBefore(jqField);
-        const jqNote = $(/* HTML */ `<small class="text-body-secondary"></small>`).text("Choose in this computer's time zone. The URL stores an absolute time.").insertAfter(jqPicker);
-        const jqNow = $(/* HTML */ `<button type="button" class="btn btn-sm btn-outline-primary align-self-start"></button>`)
+        const jqNote = $(/* HTML */ `
+          <small class="text-body-secondary"></small>
+        `)
+          .text("Choose in this computer's time zone. The URL stores an absolute time.")
+          .insertAfter(jqPicker);
+        const jqNow = $(/* HTML */ `
+          <button type="button" class="btn btn-sm btn-outline-primary align-self-start"></button>
+        `)
           .text("Use current time")
-          .prepend($(/* HTML */ `<i class="fa-solid fa-clock me-2" aria-hidden="true"></i>`))
+          .prepend(
+            $(/* HTML */ `
+              <i class="fa-solid fa-clock me-2" aria-hidden="true"></i>
+            `)
+          )
           .attr("aria-label", `Use current time for ${title}`)
           .insertAfter(jqNote);
         const sync = () => jqPicker.val(localTimestamp(jqField.val()));
@@ -2362,7 +2621,9 @@
           [...new Set(codes)].sort().map((value) => [value, regionalLabel(value, locale)])
         );
       }
-      const jqSelect = $(/* HTML */ `<select class="form-select rounded-0 bg-body-secondary border-secondary-subtle"></select>`)
+      const jqSelect = $(/* HTML */ `
+        <select class="form-select rounded-0 bg-body-secondary border-secondary-subtle"></select>
+      `)
         .attr({ id: `${jqField.attr("id")}-picker`, "data-regional-picker": name, "aria-label": parameterRules[name].label })
         .prop("multiple", multiple)
         .insertAfter(jqField);
@@ -2452,8 +2713,14 @@
         if (parameterRules[input.name]?.type !== "color") continue;
         const jqInput = $(input);
         const title = `${jqInput.closest(".config-field").find(".field-caption").first().text().trim() || input.name} picker`;
-        const jqSwatch = $(/* HTML */ `<span class="input-group-text p-1"><span></span></span>`);
-        jqInput.wrap(/* HTML */ `<span class="input-group"></span>`).before(jqSwatch);
+        const jqSwatch = $(/* HTML */ `
+          <span class="input-group-text p-1"><span></span></span>
+        `);
+        jqInput
+          .wrap(/* HTML */ `
+            <span class="input-group"></span>
+          `)
+          .before(jqSwatch);
         const optional = parameterRules[input.name].optional;
         jqInput.addClass("font-monospace").attr("placeholder", optional && !parameterRules[input.name].default ? "Off" : parameterRules[input.name].default);
         const picker = Pickr.create({
@@ -2594,16 +2861,30 @@
      * @returns {void}
      */
     function initHelpDialog(initResourceHelp) {
-      const jqDialog = $(/* HTML */ `<div id="config-help" class="config-help modal fade" tabindex="-1" aria-labelledby="help-title"></div>`)
+      const jqDialog = $(/* HTML */ `
+        <div id="config-help" class="config-help modal fade" tabindex="-1" aria-labelledby="help-title"></div>
+      `)
         .html(/* HTML */ `
           <div class="modal-dialog modal-lg modal-dialog-scrollable">
             <div class="modal-content rounded-0">
               <nav class="d-flex flex-wrap align-items-center gap-2 p-3 bg-dark text-white modal-header flex-shrink-0" aria-label="Configurator sections">
                 <a href="https://byuwur.github.io/" target="_blank" rel="noopener" aria-label="[Mateus] byUwUr"><img src="https://byuwur.github.io/img/logo.png" alt="" /></a>
-                <button class="btn btn-sm btn-outline-light border-0" type="button" data-section="info" aria-keyshortcuts="F1"><i class="fa-solid fa-circle-info me-1" aria-hidden="true"></i>About</button>
-                <button class="btn btn-sm btn-outline-light border-0" type="button" data-section="obs"><i class="fa-solid fa-desktop me-1" aria-hidden="true"></i>Use with OBS</button>
-                <button class="btn btn-sm btn-outline-light border-0" type="button" data-section="params" aria-keyshortcuts="Alt+Shift+P"><i class="fa-solid fa-file-lines me-1" aria-hidden="true"></i>Parameters</button>
-                <button class="btn btn-sm btn-outline-light border-0" type="button" data-section="advanced" aria-keyshortcuts="Alt+Shift+A"><i class="fa-solid fa-gear me-1" aria-hidden="true"></i>Advanced</button>
+                <button class="btn btn-sm btn-outline-light border-0" type="button" data-section="info" aria-keyshortcuts="F1">
+                  <i class="fa-solid fa-circle-info me-1" aria-hidden="true"></i>
+                  About
+                </button>
+                <button class="btn btn-sm btn-outline-light border-0" type="button" data-section="obs">
+                  <i class="fa-solid fa-desktop me-1" aria-hidden="true"></i>
+                  Use with OBS
+                </button>
+                <button class="btn btn-sm btn-outline-light border-0" type="button" data-section="params" aria-keyshortcuts="Alt+Shift+P">
+                  <i class="fa-solid fa-file-lines me-1" aria-hidden="true"></i>
+                  Parameters
+                </button>
+                <button class="btn btn-sm btn-outline-light border-0" type="button" data-section="advanced" aria-keyshortcuts="Alt+Shift+A">
+                  <i class="fa-solid fa-gear me-1" aria-hidden="true"></i>
+                  Advanced
+                </button>
                 <button type="button" class="help-close btn btn-sm btn-outline-light border-0 ms-auto fs-4" aria-label="Close dialog">&times;</button>
               </nav>
               <header class="help-heading bg-primary px-3 px-md-4 py-3 text-white flex-shrink-0"><h2 class="h2 m-0" id="help-title"></h2></header>
@@ -2611,22 +2892,53 @@
                 <section data-panel="info">
                   <p>
                     Made by
-                    <a href="https://byuwur.github.io/" target="_blank" rel="noopener"><img class="inline-logo" src="https://byuwur.github.io/img/favicon.png" alt="" />[Mateus] byUwUr</a>. Free. Forever.
+                    <a href="https://byuwur.github.io/" target="_blank" rel="noopener">
+                      <img class="inline-logo" src="https://byuwur.github.io/img/favicon.png" alt="" />
+                      [Mateus] byUwUr
+                    </a>
+                    . Free. Forever.
                   </p>
                   <p>
-                    You can <a href="https://streamlabs.com/byuwur" target="_blank" rel="noopener"><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i>tip</a>,
-                    <a href="https://github.com/sponsors/byuwur" target="_blank" rel="noopener"><i class="fa-brands fa-github" aria-hidden="true"></i>sponsor</a>,
-                    <a href="https://twitch.tv/byuwur" target="_blank" rel="noopener"><i class="fa-brands fa-twitch" aria-hidden="true"></i>subscribe</a>,
-                    <a href="https://paypal.me/byuwur" target="_blank" rel="noopener"><i class="fa-brands fa-paypal" aria-hidden="true"></i>donate</a> or
-                    <a href="https://ko-fi.com/byuwur" target="_blank" rel="noopener"><i class="fa-brands fa-ko-fi" aria-hidden="true"></i>buy me a pandebono</a>.
+                    You can
+                    <a href="https://streamlabs.com/byuwur" target="_blank" rel="noopener">
+                      <i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i>
+                      tip
+                    </a>
+                    ,
+                    <a href="https://github.com/sponsors/byuwur" target="_blank" rel="noopener">
+                      <i class="fa-brands fa-github" aria-hidden="true"></i>
+                      sponsor
+                    </a>
+                    ,
+                    <a href="https://twitch.tv/byuwur" target="_blank" rel="noopener">
+                      <i class="fa-brands fa-twitch" aria-hidden="true"></i>
+                      subscribe
+                    </a>
+                    ,
+                    <a href="https://paypal.me/byuwur" target="_blank" rel="noopener">
+                      <i class="fa-brands fa-paypal" aria-hidden="true"></i>
+                      donate
+                    </a>
+                    or
+                    <a href="https://ko-fi.com/byuwur" target="_blank" rel="noopener">
+                      <i class="fa-brands fa-ko-fi" aria-hidden="true"></i>
+                      buy me a pandebono
+                    </a>
+                    .
                   </p>
                   <p>
                     Download the
-                    <a href="https://github.com/byuwur/stream.html" target="_blank" rel="noopener"><i class="fa-brands fa-github" aria-hidden="true"></i>source code</a>
+                    <a href="https://github.com/byuwur/stream.html" target="_blank" rel="noopener">
+                      <i class="fa-brands fa-github" aria-hidden="true"></i>
+                      source code
+                    </a>
                     to use the overlays locally. Keep each tool's assets together. Libraries and configurator styling load from jsDelivr and require internet access.
                   </p>
                   <section class="mt-4 pt-3 border-top border-secondary-subtle" aria-labelledby="keyboard-shortcuts-title">
-                    <h3 id="keyboard-shortcuts-title" class="h5 mb-3"><i class="fa-solid fa-keyboard me-2" aria-hidden="true"></i>Keyboard shortcuts</h3>
+                    <h3 id="keyboard-shortcuts-title" class="h5 mb-3">
+                      <i class="fa-solid fa-keyboard me-2" aria-hidden="true"></i>
+                      Keyboard shortcuts
+                    </h3>
                     <div class="table-responsive">
                       <table class="table table-sm align-middle mb-2" aria-labelledby="keyboard-shortcuts-title">
                         <thead>
@@ -2645,27 +2957,63 @@
                             <td>Switch between configurator and overlay mode</td>
                           </tr>
                           <tr>
-                            <th scope="row" class="fw-normal text-nowrap"><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd></th>
+                            <th scope="row" class="fw-normal text-nowrap">
+                              <kbd>Alt</kbd>
+                              +
+                              <kbd>Shift</kbd>
+                              +
+                              <kbd>P</kbd>
+                            </th>
                             <td>Open Parameters</td>
                           </tr>
                           <tr>
-                            <th scope="row" class="fw-normal text-nowrap"><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>A</kbd></th>
+                            <th scope="row" class="fw-normal text-nowrap">
+                              <kbd>Alt</kbd>
+                              +
+                              <kbd>Shift</kbd>
+                              +
+                              <kbd>A</kbd>
+                            </th>
                             <td>Open Advanced options</td>
                           </tr>
                           <tr>
-                            <th scope="row" class="fw-normal text-nowrap"><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>O</kbd></th>
+                            <th scope="row" class="fw-normal text-nowrap">
+                              <kbd>Alt</kbd>
+                              +
+                              <kbd>Shift</kbd>
+                              +
+                              <kbd>O</kbd>
+                            </th>
                             <td>Open the current overlay in a new tab</td>
                           </tr>
                           <tr>
-                            <th scope="row" class="fw-normal text-nowrap"><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd></th>
+                            <th scope="row" class="fw-normal text-nowrap">
+                              <kbd>Alt</kbd>
+                              +
+                              <kbd>Shift</kbd>
+                              +
+                              <kbd>C</kbd>
+                            </th>
                             <td>Copy the overlay URL</td>
                           </tr>
                           <tr>
-                            <th scope="row" class="fw-normal text-nowrap"><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>U</kbd></th>
+                            <th scope="row" class="fw-normal text-nowrap">
+                              <kbd>Alt</kbd>
+                              +
+                              <kbd>Shift</kbd>
+                              +
+                              <kbd>U</kbd>
+                            </th>
                             <td>Focus and select the overlay URL</td>
                           </tr>
                           <tr>
-                            <th scope="row" class="fw-normal text-nowrap"><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>M</kbd></th>
+                            <th scope="row" class="fw-normal text-nowrap">
+                              <kbd>Alt</kbd>
+                              +
+                              <kbd>Shift</kbd>
+                              +
+                              <kbd>M</kbd>
+                            </th>
                             <td>Open the tool picker</td>
                           </tr>
                           <tr>
@@ -2673,7 +3021,13 @@
                             <td>Close the current dialog, popover, or dropdown</td>
                           </tr>
                           <tr>
-                            <th scope="row" class="fw-normal text-nowrap"><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd></th>
+                            <th scope="row" class="fw-normal text-nowrap">
+                              <kbd>Tab</kbd>
+                              /
+                              <kbd>Shift</kbd>
+                              +
+                              <kbd>Tab</kbd>
+                            </th>
                             <td>Move between controls</td>
                           </tr>
                         </tbody>
@@ -2685,16 +3039,42 @@
                 <section data-panel="obs" hidden>
                   <ol class="ps-4">
                     <li class="mb-3">Adjust the parameters and check the live preview.</li>
-                    <li class="mb-3">Click <strong>Copy URL</strong>.</li>
-                    <li class="mb-3">In OBS, add a <strong>Browser</strong> source and paste the link into its <strong>URL</strong> field.</li>
+                    <li class="mb-3">
+                      Click
+                      <strong>Copy URL</strong>
+                      .
+                    </li>
+                    <li class="mb-3">
+                      In OBS, add a
+                      <strong>Browser</strong>
+                      source and paste the link into its
+                      <strong>URL</strong>
+                      field.
+                    </li>
                   </ol>
                   <p class="help-dimensions"></p>
-                  <p>For a downloaded overlay, paste the complete <code>file:///</code> URL with <strong>Local file</strong> unchecked. Keep the folder at that location.</p>
-                  <p>To edit settings later, focus the overlay and press <kbd>F2</kbd>, or append <code>#configure</code> to its URL.</p>
+                  <p>
+                    For a downloaded overlay, paste the complete
+                    <code>file:///</code>
+                    URL with
+                    <strong>Local file</strong>
+                    unchecked. Keep the folder at that location.
+                  </p>
+                  <p>
+                    To edit settings later, focus the overlay and press
+                    <kbd>F2</kbd>
+                    , or append
+                    <code>#configure</code>
+                    to its URL.
+                  </p>
                 </section>
                 <section data-panel="params" hidden>
                   <p>Settings are stored in the generated URL. Use the documented values below; missing values use the tool's defaults. Use public display information only.</p>
-                  <p>Colors use 3, 4, 6, or 8 hex digits without <code>#</code>; malformed colors are left to the browser.</p>
+                  <p>
+                    Colors use 3, 4, 6, or 8 hex digits without
+                    <code>#</code>
+                    ; malformed colors are left to the browser.
+                  </p>
                   <div class="help-parameters"></div>
                 </section>
                 <section data-panel="advanced" hidden>
@@ -2702,7 +3082,10 @@
                   <h3 class="h5 mb-3">URL options</h3>
                   <div class="form-check form-switch d-flex align-items-center gap-3 p-0 mb-2">
                     <input id="short-url" class="form-check-input fs-4 float-none m-0 flex-shrink-0" type="checkbox" role="switch" aria-describedby="short-url-help url-summary" />
-                    <label class="form-check-label fw-semibold" for="short-url"><i class="fa-solid fa-compress fa-fw me-2" aria-hidden="true"></i>Shorter URL</label>
+                    <label class="form-check-label fw-semibold" for="short-url">
+                      <i class="fa-solid fa-compress fa-fw me-2" aria-hidden="true"></i>
+                      Shorter URL
+                    </label>
                   </div>
                   <fieldset id="compression-options" class="border-0 p-0 m-0 mb-4" hidden>
                     <legend class="fs-6 fw-semibold mb-2">
@@ -2720,14 +3103,21 @@
                       </button>
                     </legend>
                     <div class="d-flex flex-wrap gap-3 mb-3">
-                      <label class="d-flex align-items-center gap-2"><input class="form-check-input m-0" type="radio" name="compression-scope" value="all" /><i class="fa-solid fa-compress" aria-hidden="true"></i>All settings</label>
-                      <label class="d-flex align-items-center gap-2"
-                        ><input class="form-check-input m-0" type="radio" name="compression-scope" value="selected" /><i class="fa-solid fa-list-check" aria-hidden="true"></i>Selected fields</label
-                      >
+                      <label class="d-flex align-items-center gap-2">
+                        <input class="form-check-input m-0" type="radio" name="compression-scope" value="all" />
+                        <i class="fa-solid fa-compress" aria-hidden="true"></i>
+                        All settings
+                      </label>
+                      <label class="d-flex align-items-center gap-2">
+                        <input class="form-check-input m-0" type="radio" name="compression-scope" value="selected" />
+                        <i class="fa-solid fa-list-check" aria-hidden="true"></i>
+                        Selected fields
+                      </label>
                     </div>
                     <div id="compression-selection" hidden>
-                      <label class="form-label w-100" for="compression-search"
-                        ><i class="fa-solid fa-magnifying-glass fa-fw me-2" aria-hidden="true"></i>Find a field
+                      <label class="form-label w-100" for="compression-search">
+                        <i class="fa-solid fa-magnifying-glass fa-fw me-2" aria-hidden="true"></i>
+                        Find a field
                         <input id="compression-search" type="search" class="form-control mt-1" placeholder="Search by label or parameter" />
                       </label>
                       <div id="compression-field-list" class="compression-fields overflow-auto border p-3"></div>
@@ -2736,14 +3126,26 @@
                   </fieldset>
                   <p id="url-summary" class="fw-semibold mb-3" role="status" aria-live="polite"></p>
                   <aside class="p-3 bg-body-tertiary border-start border-3 border-primary" aria-label="Edit a saved overlay">
-                    <p class="fw-semibold mb-1"><i class="fa-solid fa-keyboard me-2" aria-hidden="true"></i>Edit a saved overlay</p>
-                    <p class="mb-0">Focus the overlay and press <kbd>F2</kbd>, or append <code>#configure</code> to its URL.</p>
+                    <p class="fw-semibold mb-1">
+                      <i class="fa-solid fa-keyboard me-2" aria-hidden="true"></i>
+                      Edit a saved overlay
+                    </p>
+                    <p class="mb-0">
+                      Focus the overlay and press
+                      <kbd>F2</kbd>
+                      , or append
+                      <code>#configure</code>
+                      to its URL.
+                    </p>
                   </aside>
                   <p id="url-load-error" class="text-danger mt-3 mb-0" role="alert" hidden></p>
                   <div class="border-top mt-4 pt-4">
                     <h3 class="h5 mb-2">Resource defaults</h3>
                     <p>Restore every setting for this resource and clear its saved configuration.</p>
-                    <button id="restore-defaults" class="btn btn-outline-danger" type="button"><i class="fa-solid fa-rotate-left me-2" aria-hidden="true"></i>Restore resource defaults</button>
+                    <button id="restore-defaults" class="btn btn-outline-danger" type="button">
+                      <i class="fa-solid fa-rotate-left me-2" aria-hidden="true"></i>
+                      Restore resource defaults
+                    </button>
                   </div>
                 </section>
               </article>
@@ -2774,23 +3176,37 @@
       Object.entries(parameterRules).forEach(([name, rule], index) => {
         const section = rule.section || "Settings";
         if (!groups.has(section)) {
-          const group = $(/* HTML */ `<fieldset class="border-0 p-0 m-0 mb-3"></fieldset>`).appendTo("#compression-field-list");
-          $(/* HTML */ `<legend class="fs-6 fw-semibold mb-2"></legend>`).text(section).appendTo(group);
+          const group = $(/* HTML */ `
+            <fieldset class="border-0 p-0 m-0 mb-3"></fieldset>
+          `).appendTo("#compression-field-list");
+          $(/* HTML */ `
+            <legend class="fs-6 fw-semibold mb-2"></legend>
+          `)
+            .text(section)
+            .appendTo(group);
           groups.set(section, group);
         }
-        const label = $(/* HTML */ `<label class="compression-field d-flex align-items-start gap-2 mb-2"></label>`).appendTo(groups.get(section));
+        const label = $(/* HTML */ `
+          <label class="compression-field d-flex align-items-start gap-2 mb-2"></label>
+        `).appendTo(groups.get(section));
         $(`<input class="form-check-input float-none m-0 mt-1 flex-shrink-0" type="checkbox" data-compress-field />`)
           .attr({ id: `compress-field-${index}`, value: name })
           .appendTo(label);
-        const caption = $(/* HTML */ `<span class="text-break"></span>`)
+        const caption = $(/* HTML */ `
+          <span class="text-break"></span>
+        `)
           .text(rule.label || name)
           .prepend(
-            $(/* HTML */ `<i></i>`)
+            $(/* HTML */ `
+              <i></i>
+            `)
               .addClass(`fa-solid ${fieldIcon(name, rule)} fa-fw me-2`)
               .attr("aria-hidden", "true")
           )
           .appendTo(label);
-        $(/* HTML */ `<code class="d-block small"></code>`)
+        $(/* HTML */ `
+          <code class="d-block small"></code>
+        `)
           .text(rule.parameter || name)
           .appendTo(caption);
       });
@@ -2877,26 +3293,51 @@
             (rule.options && Object.keys(rule.options).join(", ")) || (rule.min !== undefined ? `${rule.min} to ${rule.max}` : acceptedTypes[rule.type] || "Text"),
             rule.type === "color" ? String($(form.elements.namedItem(name)).val()).replace(/^#/, "") : ($(form.elements.namedItem(name)).val() ?? "")
           ];
-          const jqDefinition = $(/* HTML */ `<section class="definition border mb-3 p-3 bg-body-tertiary"></section>`).appendTo(jqParameters);
-          $(/* HTML */ `<h3 class="h5 mb-2 d-flex flex-wrap align-items-center gap-2"></h3>`)
+          const jqDefinition = $(/* HTML */ `
+            <section class="definition border mb-3 p-3 bg-body-tertiary"></section>
+          `).appendTo(jqParameters);
+          $(/* HTML */ `
+            <h3 class="h5 mb-2 d-flex flex-wrap align-items-center gap-2"></h3>
+          `)
             .text(title)
             .prepend(
-              $(/* HTML */ `<i></i>`)
+              $(/* HTML */ `
+                <i></i>
+              `)
                 .addClass(`fa-solid ${fieldIcon(name, rule)} fa-fw`)
                 .attr("aria-hidden", "true")
             )
-            .append($(/* HTML */ `<code class="d-inline-block bg-secondary-subtle text-primary border p-1"></code>`).text(`${rule.parameter || name}=`))
+            .append(
+              $(/* HTML */ `
+                <code class="d-inline-block bg-secondary-subtle text-primary border p-1"></code>
+              `).text(`${rule.parameter || name}=`)
+            )
             .appendTo(jqDefinition);
-          $(/* HTML */ `<div class="codeblock bg-black text-white border p-2 mb-3 font-monospace text-break lh-lg"></div>`)
+          $(/* HTML */ `
+            <div class="codeblock bg-black text-white border p-2 mb-3 font-monospace text-break lh-lg"></div>
+          `)
             .text(`${location.pathname.split("/").pop() || "index.html"}?${new URLSearchParams({ [rule.parameter || name]: example })}`)
             .appendTo(jqDefinition);
-          const jqList = $(/* HTML */ `<ul class="list-unstyled mb-0"></ul>`).appendTo(jqDefinition);
+          const jqList = $(/* HTML */ `
+            <ul class="list-unstyled mb-0"></ul>
+          `).appendTo(jqDefinition);
           for (const [label, value] of [
             ["Default: ", defaultValue],
             ["Accepted: ", values],
             ["", rule.description]
           ]) {
-            $(/* HTML */ `<li class="mb-2 text-break"></li>`).append($(/* HTML */ `<strong></strong>`).text(label), $(/* HTML */ `<span></span>`).text(value)).appendTo(jqList);
+            $(/* HTML */ `
+              <li class="mb-2 text-break"></li>
+            `)
+              .append(
+                $(/* HTML */ `
+                  <strong></strong>
+                `).text(label),
+                $(/* HTML */ `
+                  <span></span>
+                `).text(value)
+              )
+              .appendTo(jqList);
           }
         }
       }
@@ -2910,15 +3351,26 @@
       initResourceHelp?.(jqDialog[0], titles, closeHelp);
       jqDialog.find('[data-panel="info"]').append(/* HTML */ `
         <section class="small mt-4 pt-3 border-top border-secondary-subtle" aria-labelledby="release-contributions-title">
-          <h3 id="release-contributions-title" class="h6 mb-3"><i class="fa-brands fa-github me-2" aria-hidden="true"></i>Early access &amp; contributions</h3>
+          <h3 id="release-contributions-title" class="h6 mb-3">
+            <i class="fa-brands fa-github me-2" aria-hidden="true"></i>
+            Early access &amp; contributions
+          </h3>
           <p>
             <i class="fa-solid fa-triangle-exclamation me-1" aria-hidden="true"></i>
             TBD resources include working demos while their live integrations are being defined. Alpha means early testing and Beta means broader testing. Try your setup before going live.
           </p>
           <p class="mb-0">
             Help improve stream.HTML on GitHub:
-            <a href="https://github.com/byuwur/stream.html/pulls" target="_blank" rel="noopener"><i class="fa-solid fa-code-pull-request me-1" aria-hidden="true"></i>contribute a pull request</a> or
-            <a href="https://github.com/byuwur/stream.html/issues" target="_blank" rel="noopener"><i class="fa-solid fa-bug me-1" aria-hidden="true"></i>report an issue</a>. Bug reports, ideas, and fixes are welcome.
+            <a href="https://github.com/byuwur/stream.html/pulls" target="_blank" rel="noopener">
+              <i class="fa-solid fa-code-pull-request me-1" aria-hidden="true"></i>
+              contribute a pull request
+            </a>
+            or
+            <a href="https://github.com/byuwur/stream.html/issues" target="_blank" rel="noopener">
+              <i class="fa-solid fa-bug me-1" aria-hidden="true"></i>
+              report an issue
+            </a>
+            . Bug reports, ideas, and fixes are welcome.
           </p>
         </section>
       `);
@@ -3064,9 +3516,16 @@
       const jqSelect = $("#tool-picker").empty();
       if (!jqSelect.length) return;
       const placeholder = jqSelect.attr("aria-label");
-      $(/* HTML */ `<option></option>`).val("").text(placeholder).appendTo(jqSelect);
+      $(/* HTML */ `
+        <option></option>
+      `)
+        .val("")
+        .text(placeholder)
+        .appendTo(jqSelect);
       byConfigurator.catalog.availableTools.forEach((tool) => {
-        $(/* HTML */ `<option></option>`)
+        $(/* HTML */ `
+          <option></option>
+        `)
           .val(tool.id)
           .text(`${tool.name} (${tool.status})`)
           .attr({ "data-name": tool.name, "data-status": tool.status, "data-icon": tool.icon, "data-category": byConfigurator.catalog.categories.find((category) => category.id === tool.category).name })
@@ -3077,12 +3536,28 @@
 
       function toolOption(option) {
         if (!option.id) return option.text;
-        const label = $(/* HTML */ `<span></span>`);
-        const title = $(/* HTML */ `<span class="d-inline-flex align-items-center mw-100"></span>`).appendTo(label);
-        $(/* HTML */ `<i></i>`, { class: `fa-solid ${$(option.element).attr("data-icon")} fa-fw flex-shrink-0 me-2`, "aria-hidden": "true" }).appendTo(title);
+        const label = $(/* HTML */ `
+          <span></span>
+        `);
+        const title = $(/* HTML */ `
+          <span class="d-inline-flex align-items-center mw-100"></span>
+        `).appendTo(label);
+        $(
+          /* HTML */ `
+            <i></i>
+          `,
+          { class: `fa-solid ${$(option.element).attr("data-icon")} fa-fw flex-shrink-0 me-2`, "aria-hidden": "true" }
+        ).appendTo(title);
         title.append(
-          $(/* HTML */ `<span></span>`, { class: "tool-name text-truncate", text: $(option.element).attr("data-name") }),
-          $(/* HTML */ `<span class="resource-status badge rounded-pill border fw-normal align-middle flex-shrink-0 ms-2"></span>`).text($(option.element).attr("data-status"))
+          $(
+            /* HTML */ `
+              <span></span>
+            `,
+            { class: "tool-name text-truncate", text: $(option.element).attr("data-name") }
+          ),
+          $(/* HTML */ `
+            <span class="resource-status badge rounded-pill border fw-normal align-middle flex-shrink-0 ms-2"></span>
+          `).text($(option.element).attr("data-status"))
         );
         return label;
       }
@@ -3093,7 +3568,13 @@
        */
       function toolResult(option) {
         const label = toolOption(option);
-        if (option.id) $(/* HTML */ `<small></small>`, { class: "tool-category", text: $(option.element).attr("data-category") }).appendTo(label);
+        if (option.id)
+          $(
+            /* HTML */ `
+              <small></small>
+            `,
+            { class: "tool-category", text: $(option.element).attr("data-category") }
+          ).appendTo(label);
         return label;
       }
       initSelect2(jqSelect, {
@@ -3703,7 +4184,10 @@
             // GA4 needs an HTTPS document. Drop the parent URL parameters before running the tag.
             doc.open();
             owner.contentWindow.history.replaceState(null, "", "/");
-            doc.write(/* HTML */ `<!doctype html>${frameTemplate.innerHTML}`);
+            doc.write(/* HTML */ `
+              <!doctype html>
+              ${frameTemplate.innerHTML}
+            `);
             doc.close();
           } catch {
             stop(false);
@@ -3724,7 +4208,9 @@
           script.src = "https://www.googletagmanager.com/gtag/js?id=" + measurement;
           owner.contentDocument.head.append(script);
         };
-        owner.srcdoc = /* HTML */ `<!doctype html>`;
+        owner.srcdoc = /* HTML */ `
+          <!doctype html>
+        `;
         document.body.append(owner);
       }
       if (frameReady) frame.contentWindow[disable] = false;
