@@ -333,7 +333,7 @@ function validateHTML(html, format, id) {
   assert.deepEqual(errors, [], `${id}: HTML parse errors`);
   const favicon = all.find((node) => node.tagName === "link" && attr(node, "rel") === "icon");
   const faviconURL = attr(favicon, "href");
-  assert.match(faviconURL, /^data:image\/png;base64,/, `${id}: favicon must be embedded`);
+  assert.ok(faviconURL.startsWith("data:image/png;base64,"), `${id}: favicon must be embedded`);
   const faviconBytes = Buffer.from(faviconURL.split(",")[1], "base64");
   assert.deepEqual([faviconBytes.readUInt32BE(16), faviconBytes.readUInt32BE(20)], [32, 32], `${id}: favicon dimensions`);
   const scripts = all.filter((node) => node.tagName === "script" && (!attr(node, "type") || attr(node, "type") === "text/javascript"));
@@ -369,7 +369,7 @@ function validateHTML(html, format, id) {
     assert.ok(!/@import\s/i.test(css), `${id}: unresolved CSS import`);
     for (const match of css.matchAll(/url\(([^)]*)\)/gi)) {
       const value = match[1].trim().replace(/^["']|["']$/g, "");
-      assert.match(value, /^(?:data:|#)/, `${id}: unresolved CSS asset`);
+      assert.ok(value.startsWith("data:") || value.startsWith("#"), `${id}: unresolved CSS asset`);
     }
     assert.ok(!css.includes("Font Awesome"), `${id}: Font Awesome embedded`);
   }
@@ -395,7 +395,7 @@ test("online, bundled, and packaged HTML has a complete dependency graph", async
     await t.test(asset.file, async () => validateHTML(await fs.readFile(path.join(assetDir, asset.file), "utf8"), asset.format, asset.file));
   }
   for (const asset of manifest.assets.filter((item) => item.file.endsWith(".zip"))) {
-    assert.equal(asset.file, `${config.repository.split("/")[1]}.${asset.resource}.${asset.format.replace(/-zip$/, "")}.zip`);
+    assert.equal(asset.file, `${config.repository.split("/")[1]}.${asset.resource}.${asset.format.endsWith("-zip") ? asset.format.slice(0, -4) : asset.format}.zip`);
     const entries = unzipSync(await fs.readFile(path.join(assetDir, asset.file)));
     const registration = config.dynamicDependencies[`${asset.resource}/${asset.resource}.js`];
     const artwork = (await fs.readdir(path.join(root, registration.directory))).filter((file) => file.endsWith(registration.extension)).sort();

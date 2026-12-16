@@ -19,7 +19,7 @@ import { SPA_HOST, config, dependencyReader, dist, hosted, root } from "../scrip
 const assetDir = path.join(dist, "assets");
 const manifest = JSON.parse(await fs.readFile(path.join(assetDir, "manifest.json"), "utf8"));
 const dependencies = await dependencyReader();
-const contentTypes = {
+const CONTENT_TYPES = {
   ".html": "text/html",
   ".js": "text/javascript",
   ".css": "text/css",
@@ -48,7 +48,7 @@ test("generated distributions initialize with application networks blocked", { t
         if (path.dirname(file) === path.resolve(assetDir)) body = await fs.readFile(file);
       }
       response.writeHead(body ? 200 : 404, {
-        "content-type": contentTypes[path.extname(pathname)] || "application/octet-stream"
+        "content-type": CONTENT_TYPES[path.extname(pathname)] || "application/octet-stream"
       });
       response.end(body || "Not found");
     } catch {
@@ -87,7 +87,7 @@ test("generated distributions initialize with application networks blocked", { t
           if (format === "online")
             return route.fulfill({
               body: await fs.readFile(path.join(root, relative)),
-              contentType: contentTypes[path.extname(relative)]
+              contentType: CONTENT_TYPES[path.extname(relative)]
             });
         }
         if (format === "online" && url.href.startsWith(`${SPA_HOST}/`) && !config.externalStyles.includes(url.href)) {

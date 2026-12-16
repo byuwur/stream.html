@@ -72,9 +72,9 @@ export const sha256 = (body) => createHash("sha256").update(body).digest("hex");
  */
 export function validateTag(tag) {
   // SemVer numeric prerelease identifiers cannot have leading zeroes.
-  const number = "(?:0|[1-9][0-9]*)";
-  const identifier = `(?:${number}|[0-9]*[A-Za-z-][0-9A-Za-z-]*)`;
-  assert.ok(!/\s/.test(tag) && new RegExp(`^v${number}(?:\\.${number}){0,2}(?:-${identifier}(?:\\.${identifier})*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$`).test(tag), `Invalid release tag: ${tag}`);
+  const NUMBER = "(?:0|[1-9][0-9]*)";
+  const IDENTIFIER = `(?:${NUMBER}|[0-9]*[A-Za-z-][0-9A-Za-z-]*)`;
+  assert.ok(!/\s/.test(tag) && new RegExp(`^v${NUMBER}(?:\\.${NUMBER}){0,2}(?:-${IDENTIFIER}(?:\\.${IDENTIFIER})*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$`).test(tag), `Invalid release tag: ${tag}`);
   return tag;
 }
 
@@ -505,7 +505,7 @@ export function releaseChangelog(tag, directory = root) {
  * @returns {string} Markdown used by RELEASE_NOTES.md and the GitHub Release description.
  */
 export function releaseNotes(manifest) {
-  const formats = ["original", "online", "standalone", "bundle", "standalone-zip", "full-zip", "embedded", "full-embedded"];
+  const FORMATS = ["original", "online", "standalone", "bundle", "standalone-zip", "full-zip", "embedded", "full-embedded"];
   const lines = [`# stream.HTML ${manifest.tag}`, "", "Configurable browser overlays for OBS, generated from the tagged source."];
   if (manifest.changelog) {
     const { previousTag, ref, commits } = manifest.changelog;
@@ -551,7 +551,7 @@ export function releaseNotes(manifest) {
   const catalogOrder = new Map(tools.map((tool, index) => [tool.properties.find((property) => property.key?.name === "id").value.value, index]));
   const rank = (resource) => catalogOrder.get(resource.id) ?? catalogOrder.size;
   for (const resource of manifest.resources.toSorted((a, b) => rank(a) - rank(b) || a.id.localeCompare(b.id, "en"))) {
-    const cells = formats.map((format) => {
+    const cells = FORMATS.map((format) => {
       const asset = manifest.assets.find((item) => item.resource === resource.id && item.format === format);
       return asset ? `[Download](${downloadURL(asset.file)})` : "-";
     });
@@ -584,8 +584,8 @@ function findScriptNodes(source, matchesNode) {
 export function findScriptExpressions(source, expression) {
   const expected = parsers.babel.parse(expression, {}).program.body[0].expression;
   // Formatting, comments and parser locations do not affect the expression being packaged.
-  const metadata = new Set(["start", "end", "loc", "extra", "leadingComments", "innerComments", "trailingComments"]);
-  const signature = (node) => JSON.stringify(node, (key, value) => (metadata.has(key) ? undefined : value));
+  const METADATA = new Set(["start", "end", "loc", "extra", "leadingComments", "innerComments", "trailingComments"]);
+  const signature = (node) => JSON.stringify(node, (key, value) => (METADATA.has(key) ? undefined : value));
   const expectedSignature = signature(expected);
   return findScriptNodes(source, (node) => node.type === expected.type && signature(node) === expectedSignature);
 }
