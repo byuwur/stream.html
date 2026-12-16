@@ -9,7 +9,7 @@
 
 const controllerResourceURL = document.currentScript.src;
 // These authored plastic surfaces exclude independent sockets, controls, and screen openings.
-const controllerShellSelector = '[id$="shell-surfaces"] :is(.shell-base, .shell-panel, .stock-center):not(.socket-base):not(.analog-socket)';
+const CONTROLLER_SHELL_SELECTOR = '[id$="shell-surfaces"] :is(.shell-base, .shell-panel, .stock-center):not(.socket-base):not(.analog-socket)';
 
 document.addEventListener("DOMContentLoaded", () => {
   byStream.ready = initControllerResource();
@@ -848,6 +848,7 @@ async function initControllerResource() {
   function bindingSettings(value) {
     const finiteNumber = (value) => ["number", "string"].includes(typeof value) && String(value).trim() !== "" && Number.isFinite(Number(value));
     const validIndex = (value, limit) => finiteNumber(value) && Number.isInteger(Number(value)) && Number(value) >= 0 && Number(value) < limit;
+    // Keyboard bindings use a short physical key code. Gamepads use a numeric button or axis index.
     const validSource = (binding) =>
       binding &&
       (binding.choiceType === "keys"
@@ -929,7 +930,7 @@ async function initControllerResource() {
       if (!binding || !["buttons", "axes", "dpad"].includes(binding.targetType)) continue;
       if (binding.targetType === "dpad") {
         const value = sourceValue(binding, pad, true);
-        const positions = {
+        const POSITIONS = {
           up: [12],
           down: [13],
           left: [14],
@@ -941,7 +942,7 @@ async function initControllerResource() {
         };
         for (const id of [12, 13, 14, 15]) result.buttons[id] = { value: 0, pressed: false };
         if (!binding.disabled) {
-          for (const [direction, ids] of Object.entries(positions)) {
+          for (const [direction, ids] of Object.entries(POSITIONS)) {
             if (binding.positions?.[direction] === undefined || Math.abs(value - Number(binding.positions[direction])) > 0.001) continue;
             for (const id of ids) result.buttons[id] = { value: 1, pressed: true };
           }
@@ -1146,7 +1147,7 @@ async function initControllerResource() {
       "keyboard",
       (state) => {
         // Bridge physical codes to the existing editable numeric browser defaults. Custom bindings use codes directly.
-        const legacy = {
+        const LEGACY = {
           Tab: 9,
           Escape: 27,
           Space: 32,
@@ -1158,8 +1159,9 @@ async function initControllerResource() {
         tester.keyCodes = new Set(state?.keys);
         tester.keys.clear();
         for (const code of tester.keyCodes) {
+          // Only letter and number codes can be converted directly to their final character.
           if (/^Key[A-Z]$|^Digit[0-9]$/.test(code)) tester.keys.add(code.charCodeAt(code.length - 1));
-          else if (Object.hasOwn(legacy, code)) tester.keys.add(legacy[code]);
+          else if (Object.hasOwn(LEGACY, code)) tester.keys.add(LEGACY[code]);
         }
         gamepadSupport.kb = !!state;
         tester.updateKeyboardState();
@@ -1244,8 +1246,8 @@ function tintControllerControls(controller, color) {
  * @returns {SVGFilterElement} Unmounted definition; the caller owns its SVG and lifetime.
  */
 function controllerTintFilter(id, color, strength, mode) {
-  const ns = "http://www.w3.org/2000/svg";
-  const filter = document.createElementNS(ns, "filter");
+  const NS = "http://www.w3.org/2000/svg";
+  const filter = document.createElementNS(NS, "filter");
   filter.id = id;
   filter.setAttribute("x", "0");
   filter.setAttribute("y", "0");
@@ -1254,23 +1256,23 @@ function controllerTintFilter(id, color, strength, mode) {
   filter.setAttribute("color-interpolation-filters", "sRGB");
   // Blend against an opaque copy, then restore source alpha once so partial tint
   // preserves translucent pixels without including the shell or page background.
-  const opaque = document.createElementNS(ns, "feComponentTransfer");
+  const opaque = document.createElementNS(NS, "feComponentTransfer");
   opaque.setAttribute("in", "SourceGraphic");
   opaque.setAttribute("result", "opaque-image");
-  const opacity = document.createElementNS(ns, "feFuncA");
+  const opacity = document.createElementNS(NS, "feFuncA");
   opacity.setAttribute("type", "linear");
   opacity.setAttribute("slope", "0");
   opacity.setAttribute("intercept", "1");
   opaque.append(opacity);
-  const flood = document.createElementNS(ns, "feFlood");
+  const flood = document.createElementNS(NS, "feFlood");
   flood.setAttribute("flood-color", color);
   flood.setAttribute("flood-opacity", strength / 100);
   flood.setAttribute("result", "tint");
-  const blend = document.createElementNS(ns, "feBlend");
+  const blend = document.createElementNS(NS, "feBlend");
   blend.setAttribute("in", "tint");
   blend.setAttribute("in2", "opaque-image");
   blend.setAttribute("mode", mode === "fill" ? "normal" : CSS.supports("mix-blend-mode", mode) ? mode : "multiply");
-  const alpha = document.createElementNS(ns, "feComposite");
+  const alpha = document.createElementNS(NS, "feComposite");
   alpha.setAttribute("in2", "SourceAlpha");
   alpha.setAttribute("operator", "in");
   filter.append(opaque, flood, blend, alpha);
@@ -1313,8 +1315,8 @@ function customizeControllerAppearance(controller, settings) {
   const [x, y, width, height] = slot.dataset.logoBounds.split(" ").map(Number);
   const cx = x + width / 2 + (width * settings.guideOffsetX) / 100;
   const cy = y + height / 2 + (height * settings.guideOffsetY) / 100;
-  const ns = "http://www.w3.org/2000/svg";
-  const content = document.createElementNS(ns, "g");
+  const NS = "http://www.w3.org/2000/svg";
+  const content = document.createElementNS(NS, "g");
   content.classList.add("guide-logo-custom");
   content.setAttribute("clip-path", `url(${slot.dataset.guideClip})`);
   if (settings.guideColorMode === "tint" && settings.guideTintStrength > 0) {
@@ -1332,7 +1334,7 @@ function customizeControllerAppearance(controller, settings) {
   };
   if (settings.guideSource === "image") {
     if (!settings.guideImage || !byStream.safeImage(settings.guideImage)) return;
-    const image = document.createElementNS(ns, "image");
+    const image = document.createElementNS(NS, "image");
     const scale = settings.guideScale / 100;
     image.setAttribute("x", String(cx - (width * scale) / 2));
     image.setAttribute("y", String(cy - (height * scale) / 2));
@@ -1345,11 +1347,11 @@ function customizeControllerAppearance(controller, settings) {
     content.append(image);
     slot.append(content);
     if (settings.guideColorMode === "custom") {
-      const filter = document.createElementNS(ns, "filter");
+      const filter = document.createElementNS(NS, "filter");
       filter.id = `${slot.id}-image-tint`;
-      const flood = document.createElementNS(ns, "feFlood");
+      const flood = document.createElementNS(NS, "feFlood");
       flood.setAttribute("flood-color", settings.guideColor);
-      const alpha = document.createElementNS(ns, "feComposite");
+      const alpha = document.createElementNS(NS, "feComposite");
       alpha.setAttribute("in2", "SourceAlpha");
       alpha.setAttribute("operator", "in");
       filter.append(flood, alpha);
@@ -1394,7 +1396,7 @@ function customizeControllerShell(controller, settings, signal) {
   if (!solid && (!settings.shellImage || !byStream.safeImage(settings.shellImage))) return;
   const svg = controller.querySelector(".controller-background");
   if (svg.dataset.layout === "minimal" || svg.querySelector(".shell-texture-definitions")) return;
-  const surfaces = [...svg.querySelectorAll(controllerShellSelector)];
+  const surfaces = [...svg.querySelectorAll(CONTROLLER_SHELL_SELECTOR)];
   if (!surfaces.length) return;
   const ns = svg.namespaceURI;
   const definitions = document.createElementNS(ns, "defs");
@@ -1512,7 +1514,7 @@ function customizeControllerShell(controller, settings, signal) {
 // ===== ARTWORK LOADING =====
 async function loadControllerArtwork(requiredSkin, fixedSkin) {
   // Discovery/order only. Names, bindings, geometry, and layouts belong to the SVGs.
-  const families = [
+  const FAMILIES = [
     "nes",
     "famicom",
     "snes",
@@ -1546,7 +1548,7 @@ async function loadControllerArtwork(requiredSkin, fixedSkin) {
     "playdate",
     "fgc"
   ];
-  const names = [
+  const NAMES = [
     "button-1",
     "button-2",
     "button-3",
@@ -1592,9 +1594,9 @@ async function loadControllerArtwork(requiredSkin, fixedSkin) {
     skins = {},
     guideSymbols = {},
     failures = {};
-  const selected = families.includes(requiredSkin) || ["fgc6", "fgc4"].includes(requiredSkin) ? requiredSkin : "xseries";
+  const selected = FAMILIES.includes(requiredSkin) || ["fgc6", "fgc4"].includes(requiredSkin) ? requiredSkin : "xseries";
   const required = ["fgc6", "fgc4"].includes(selected) ? "fgc" : selected;
-  await loadFamilies(fixedSkin ? [required] : families);
+  await loadFamilies(fixedSkin ? [required] : FAMILIES);
   if (!skins[selected])
     throw new Error(`Unable to load controller model ${required}.svg.`, {
       cause: failures[required]
@@ -1671,7 +1673,7 @@ async function loadControllerArtwork(requiredSkin, fixedSkin) {
       screen: !!svg.querySelector(".screen-surface"),
       guide: !!svg.querySelector(".guide-logo-slot"),
       defaultSymbol: svg.querySelector(".guide-logo-slot")?.dataset.defaultSymbol,
-      shell: !!svg.querySelector(controllerShellSelector),
+      shell: !!svg.querySelector(CONTROLLER_SHELL_SELECTOR),
       highlights: !!svg.querySelector(".shell-highlight"),
       shadows: !!svg.querySelector(".shell-shadow"),
       variants: Object.fromEntries([...svg.querySelectorAll("style[data-variant-id]")].map((node) => [node.dataset.variantId, node.dataset.variantName])),
@@ -1829,7 +1831,7 @@ async function loadControllerArtwork(requiredSkin, fixedSkin) {
       markup: [...mount.children].map((node) => serializer.serializeToString(node)).join("")
     };
   }
-  return { skins, names, render, setLayout, sources, guideSymbols, loadGuideSymbol };
+  return { skins, names: NAMES, render, setLayout, sources, guideSymbols, loadGuideSymbol };
 }
 
 /** Embedded ephemeral input history; capture and teardown belong to this resource. */
@@ -1850,14 +1852,14 @@ async function loadControllerArtwork(requiredSkin, fixedSkin) {
 
   /** Return ordinary resource fields; no input content enters the settings schema. */
   function fields() {
-    const section = "Input History";
-    const active = { section, when: ["showHistory", "yes"], retainInactive: true };
+    const SECTION = "Input History";
+    const ACTIVE = { section: SECTION, when: ["showHistory", "yes"], retainInactive: true };
     const result = {
       showHistory: {
         type: "switch",
         default: "no",
         label: "Show Input History",
-        section,
+        section: SECTION,
         description: "Available while exactly one controller is displayed.",
         checkedValue: "yes",
         uncheckedValue: "no",
@@ -1865,13 +1867,13 @@ async function loadControllerArtwork(requiredSkin, fixedSkin) {
         when: (settings) => !["all-gamepads", "all-inputs"].includes(settings.player),
         retainInactive: true
       },
-      historyStyle: { ...active, type: "select", default: "svg", label: "Prompts", options: { svg: "SVG artwork", text: "Plain text" } },
-      historyOrientation: { ...active, type: "select", default: "vertical", label: "Orientation", options: { vertical: "Vertical", horizontal: "Horizontal" } },
-      historyOrder: { ...active, type: "select", default: "first", label: "Newest entry", options: { first: "First (top / left)", last: "Last (bottom / right)" } },
-      historyGroupWindow: { ...active, type: "number", default: 60, label: "Combination window (ms)", min: 0, max: 250, step: 1 },
-      historyAggregate: { ...active, type: "switch", default: "yes", label: "Count consecutive presses", checkedValue: "yes", uncheckedValue: "no", options: { yes: "On", no: "Off" } },
+      historyStyle: { ...ACTIVE, type: "select", default: "svg", label: "Prompts", options: { svg: "SVG artwork", text: "Plain text" } },
+      historyOrientation: { ...ACTIVE, type: "select", default: "vertical", label: "Orientation", options: { vertical: "Vertical", horizontal: "Horizontal" } },
+      historyOrder: { ...ACTIVE, type: "select", default: "first", label: "Newest entry", options: { first: "First (top / left)", last: "Last (bottom / right)" } },
+      historyGroupWindow: { ...ACTIVE, type: "number", default: 60, label: "Combination window (ms)", min: 0, max: 250, step: 1 },
+      historyAggregate: { ...ACTIVE, type: "switch", default: "yes", label: "Count consecutive presses", checkedValue: "yes", uncheckedValue: "no", options: { yes: "On", no: "Off" } },
       historyPosition: {
-        ...active,
+        ...ACTIVE,
         type: "select",
         default: "bottom-left",
         label: "Position",
@@ -1892,7 +1894,7 @@ async function loadControllerArtwork(requiredSkin, fixedSkin) {
     ]) {
       const id = `history${name}`;
       result[id] = {
-        ...active,
+        ...ACTIVE,
         type: "number",
         default: value,
         label,
@@ -1905,7 +1907,7 @@ async function loadControllerArtwork(requiredSkin, fixedSkin) {
         const fillOrientation = name === "Width" ? "horizontal" : "vertical";
         result[id].description = `0 fills the parent in ${fillOrientation} history and otherwise fits the entries.`;
         result[`${id}Mode`] = {
-          ...active,
+          ...ACTIVE,
           type: "switch",
           default: "auto",
           label: "Fill parent",
@@ -1924,7 +1926,7 @@ async function loadControllerArtwork(requiredSkin, fixedSkin) {
       ["BorderColor", "Entry outline", "#EEEEEE33"]
     ]) {
       result[`history${name}`] = {
-        ...active,
+        ...ACTIVE,
         type: "color",
         default: value,
         label,

@@ -41,8 +41,8 @@
         if (!platforms.has(platform)) platforms.set(platform, $("<optgroup>", { label: platform }).appendTo(skin));
         platforms.get(platform).append(option);
       });
-      const directions = ["up", "down", "left", "right", "upright", "upleft", "downright", "downleft"];
-      const buttonNames = [
+      const DIRECTIONS = ["up", "down", "left", "right", "upright", "upleft", "downright", "downleft"];
+      const BUTTON_NAMES = [
         "A / Cross",
         "B / Circle",
         "X / Square",
@@ -67,7 +67,7 @@
         "C right",
         "Microphone mute"
       ];
-      const axisNames = ["Left stick - horizontal", "Left stick - vertical", "Right stick - horizontal", "Right stick - vertical"];
+      const AXIS_NAMES = ["Left stick - horizontal", "Left stick - vertical", "Right stick - horizontal", "Right stick - vertical"];
       const section = $(/* HTML */ `
         <section id="remap" hidden>
           <article>
@@ -112,7 +112,10 @@
         value?.choiceType ? { choiceType: value.choiceType, choice: value.choiceType === "keys" ? value.choice : Number(value.choice), ...(value.choiceOperand ? { choiceOperand: value.choiceOperand } : {}) } : null;
       function describe(source) {
         if (!source) return "Record input";
-        if (source.choiceType === "keys") return `Key ${source.choice.replace(/^(Key|Digit)/, "")}`;
+        if (source.choiceType === "keys") {
+          const prefix = ["Key", "Digit"].find((name) => source.choice.startsWith(name));
+          return "Key " + (prefix ? source.choice.slice(prefix.length) : source.choice);
+        }
         return `${source.choiceType === "buttons" ? "Button" : "Axis"} ${source.choice}${source.choiceOperand ? ` ${source.choiceOperand}` : ""}`;
       }
       function message(row, text, error = false) {
@@ -165,16 +168,16 @@
         const id = String($("#skin-input").val() || settings.skin),
           skin = byControllerArtwork.skins[id];
         const labels = new Map(skin.buttons.map((button) => [button.id, button.icon || button.letter]));
-        if (skin.dpad) for (const i of [12, 13, 14, 15]) labels.set(i, buttonNames[i]);
-        for (const i of skin.sticks.flat()) labels.set(i, buttonNames[i]);
+        if (skin.dpad) for (const i of [12, 13, 14, 15]) labels.set(i, BUTTON_NAMES[i]);
+        for (const i of skin.sticks.flat()) labels.set(i, BUTTON_NAMES[i]);
         return [...labels].sort(([a], [b]) => a - b);
       }
       function fillTargets(row, selected) {
         const kind = row.find(".mapping-kind").val(),
           target = row.find(".mapping-target").empty();
         const skin = byControllerArtwork.skins[String($("#skin-input").val() || settings.skin)];
-        const options = kind === "axes" ? (skin.axes || []).map((id) => [id, axisNames[id]]) : outputButtons();
-        if (selected !== undefined && !options.some(([id]) => id === Number(selected))) options.push([Number(selected), `${buttonNames[selected] || `Output ${selected}`} (not shown on this skin)`]);
+        const options = kind === "axes" ? (skin.axes || []).map((id) => [id, AXIS_NAMES[id]]) : outputButtons();
+        if (selected !== undefined && !options.some(([id]) => id === Number(selected))) options.push([Number(selected), `${BUTTON_NAMES[selected] || `Output ${selected}`} (not shown on this skin)`]);
         options.forEach(([id, name]) =>
           $(/* HTML */ `
             <option></option>
@@ -287,7 +290,7 @@
           row.find(".range-high").val(binding.axesConfig.highValue);
           row.find(".range-type").val(binding.axesConfig.type);
         }
-        for (const direction of directions) {
+        for (const direction of DIRECTIONS) {
           const group = $(/* HTML */ `
             <div class="col-6 col-lg-3"></div>
           `);
@@ -359,11 +362,11 @@
       function sample(type, value, id) {
         if (!capture) return;
         const state = capture,
-          threshold = 0.25;
+          THRESHOLD = 0.25;
         if (state.kind !== "buttons" && !state.pair && type !== "axes") return;
         const previous = type === "buttons" ? buttonValue(state.snapshot.buttons[id]) : (state.snapshot.axes[id] ?? 0);
-        if (type === "buttons" && previous > threshold) {
-          if (value <= threshold) state.snapshot.buttons[id] = { value: 0, pressed: false };
+        if (type === "buttons" && previous > THRESHOLD) {
+          if (value <= THRESHOLD) state.snapshot.buttons[id] = { value: 0, pressed: false };
           return;
         }
         if (state.slot === "direction") {
@@ -374,10 +377,10 @@
             state.snapshot.axes[id] = value;
             return;
           }
-          if (Math.abs(value - previous) <= threshold) return;
+          if (Math.abs(value - previous) <= THRESHOLD) return;
           state.row.find(`input[data-direction="${state.direction}"]`).val(value);
         } else {
-          if (Math.abs(value) <= threshold || Math.abs(value - previous) <= threshold) return;
+          if (Math.abs(value) <= THRESHOLD || Math.abs(value - previous) <= THRESHOLD) return;
           const source = { choiceType: type, choice: id };
           if (type === "axes" && (state.kind === "buttons" || state.pair)) source.choiceOperand = value > 0 ? "+" : "-";
           state.row.data(state.slot, source);
@@ -421,7 +424,7 @@
             } else Object.assign(binding, primary);
             if (targetType === "dpad") {
               binding.positions = {};
-              for (const direction of directions) {
+              for (const direction of DIRECTIONS) {
                 const raw = row.find(`input[data-direction="${direction}"]`).val(),
                   value = Number(raw);
                 if (raw === "" || !Number.isFinite(value)) {

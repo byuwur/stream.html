@@ -541,7 +541,7 @@
   // ============================================================
   // PHYSICAL KEY BINDINGS
   // ============================================================
-  const keyModifiers = [
+  const KEY_MODIFIERS = [
     ["Ctrl", "Control", "ctrlKey"],
     ["Alt", "Alt", "altKey"],
     ["Shift", "Shift", "shiftKey"],
@@ -554,12 +554,14 @@
       const codes = value.split("+").map((part) => {
         const code = part.trim();
         if (code === "Control") return "Ctrl";
+        // Expand single ASCII letters and digits to the physical key codes used by the renderer.
         if (/^[a-z]$/i.test(code)) return "Key" + code.toUpperCase();
         if (/^[0-9]$/.test(code)) return "Digit" + code;
         return code;
       });
+      // Allow only bounded key names and reject reserved or repeated keys within the shortcut.
       if (codes.some((code) => !/^[A-Za-z][A-Za-z0-9]{0,39}$/.test(code) || ["Off", "F1", "F2", "Unidentified"].includes(code)) || new Set(codes).size !== codes.length) return null;
-      const modifiers = keyModifiers.filter(([alias]) => codes.includes(alias));
+      const modifiers = KEY_MODIFIERS.filter(([alias]) => codes.includes(alias));
       const keys = codes.filter((key) => !modifiers.some(([alias, code]) => key === alias || key === code + "Left" || key === code + "Right"));
       const binding = [...modifiers.map(([alias]) => alias), ...keys].join("+");
       return binding.length <= 160 ? binding : null;
@@ -567,7 +569,7 @@
     // Browser flags also cover modifiers that were held before the overlay gained focus.
     keys(codes, event) {
       const keys = new Set(codes);
-      for (const [alias, code, flag] of keyModifiers) {
+      for (const [alias, code, flag] of KEY_MODIFIERS) {
         if (event ? event[flag] : keys.has(code + "Left") || keys.has(code + "Right")) keys.add(alias);
         else {
           keys.delete(alias);
@@ -580,7 +582,7 @@
     pressed(binding, before, after) {
       if (binding === "Off") return false;
       const keys = binding.split("+");
-      return keys.every((key) => after.has(key)) && keys.some((key) => !before.has(key)) && keyModifiers.every(([alias, code]) => !after.has(alias) || keys.includes(alias) || keys.includes(code + "Left") || keys.includes(code + "Right"));
+      return keys.every((key) => after.has(key)) && keys.some((key) => !before.has(key)) && KEY_MODIFIERS.every(([alias, code]) => !after.has(alias) || keys.includes(alias) || keys.includes(code + "Left") || keys.includes(code + "Right"));
     }
   };
 
@@ -3338,7 +3340,7 @@
   function subscribeNative(channel, render, signal) {
     if (signal.aborted) return;
     if (nativeChannels.has(channel)) throw new Error("Native channel already subscribed: " + channel);
-    const staleAfter = 5000;
+    const STALE_AFTER = 5000;
     let timer,
       deadline = 0,
       sequence = -1;
@@ -3361,8 +3363,8 @@
       const first = sequence === -1;
       sequence = packet.seq;
       clearTimeout(timer);
-      deadline = performance.now() + staleAfter;
-      timer = setTimeout(release, staleAfter);
+      deadline = performance.now() + STALE_AFTER;
+      timer = setTimeout(release, STALE_AFTER);
       render(state, first);
       return true;
     }

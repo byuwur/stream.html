@@ -16,33 +16,33 @@ document.addEventListener("DOMContentLoaded", () => {
 async function initKeyboardResource() {
   await byStream.assetsReady;
   const layouts = byKeyboardLayouts;
-  const keyOptions = Object.fromEntries(Object.entries(layouts.keys).map(([code, value]) => [code, `${code} · ${value.label}`]));
+  const KEY_OPTIONS = Object.fromEntries(Object.entries(layouts.keys).map(([code, value]) => [code, `${code} · ${value.label}`]));
   // ===== KEYBOARD CONFIGURATION =====
-  const toggle = {
+  const TOGGLE = {
     type: "switch",
     checkedValue: "yes",
     uncheckedValue: "no",
     options: { yes: "On", no: "Off" }
   };
-  const keyboardFields = {
+  const KEYBOARD_FIELDS = {
     section: "Input",
     when: (settings) => ["keyboard", "both"].includes(settings.mode),
     retainInactive: true
   };
-  const physicalKeyList = {
-    ...keyboardFields,
+  const PHYSICAL_KEY_LIST = {
+    ...KEYBOARD_FIELDS,
     type: "entries",
     default: [],
     validate: parseKeys,
     maxlength: 8000,
-    entries: { choices: keyOptions, choiceLabel: "Physical key", textFields: [], newEntry: "KeyW", limit: Object.keys(layouts.keys).length }
+    entries: { choices: KEY_OPTIONS, choiceLabel: "Physical key", textFields: [], newEntry: "KeyW", limit: Object.keys(layouts.keys).length }
   };
-  const labelFields = {
+  const LABEL_FIELDS = {
     section: "Input",
-    when: (settings) => keyboardFields.when(settings) || (settings.showHistory === "yes" && settings.historySource !== "mouse"),
+    when: (settings) => KEYBOARD_FIELDS.when(settings) || (settings.showHistory === "yes" && settings.historySource !== "mouse"),
     retainInactive: true
   };
-  const appearance = { section: "Appearance", retainInactive: true };
+  const APPEARANCE = { section: "Appearance", retainInactive: true };
   // ===== RESOURCE CONFIGURATION =====
   const resource = {
     version: "1.2", // 2026-11-20
@@ -111,37 +111,37 @@ async function initKeyboardResource() {
         description: "Hidden leaves only the optional Input History.",
         options: { keyboard: "Keyboard only", mouse: "Mouse only", both: "Keyboard + Mouse", hidden: "Hidden" }
       },
-      layout: { ...labelFields, type: "select", default: "60", label: "Layout preset", options: layouts.presets },
-      platform: { ...labelFields, type: "select", default: "windows", label: "Platform labels", options: { windows: "Windows", mac: "macOS" } },
-      standard: { ...labelFields, type: "select", default: "ansi", label: "Physical layout", options: { ansi: "ANSI", iso: "ISO" } },
-      legends: { ...labelFields, type: "select", default: "qwerty", label: "Legend layout", options: { qwerty: "QWERTY (US)", qwertz: "QWERTZ (German)", azerty: "AZERTY (French)" } },
+      layout: { ...LABEL_FIELDS, type: "select", default: "60", label: "Layout preset", options: layouts.presets },
+      platform: { ...LABEL_FIELDS, type: "select", default: "windows", label: "Platform labels", options: { windows: "Windows", mac: "macOS" } },
+      standard: { ...LABEL_FIELDS, type: "select", default: "ansi", label: "Physical layout", options: { ansi: "ANSI", iso: "ISO" } },
+      legends: { ...LABEL_FIELDS, type: "select", default: "qwerty", label: "Legend layout", options: { qwerty: "QWERTY (US)", qwertz: "QWERTZ (German)", azerty: "AZERTY (French)" } },
       displayedKeys: {
-        ...physicalKeyList,
+        ...PHYSICAL_KEY_LIST,
         label: "Selected physical keys",
         subsection: "Displayed controls",
         description: "Leave empty to start with all keys in the preset.",
         addLabel: "Add key"
       },
       excludedKeys: {
-        ...physicalKeyList,
+        ...PHYSICAL_KEY_LIST,
         label: "Excluded physical keys",
         subsection: "Excluded controls",
         description: "Hide these keys even if they are selected under Displayed controls.",
         addLabel: "Exclude key"
       },
       keyLabels: {
-        ...labelFields,
+        ...LABEL_FIELDS,
         type: "entries",
         default: {},
         label: "Key labels",
         subsection: "Labels & actions",
         validate: parseLabels,
         maxlength: 16000,
-        entries: { choices: keyOptions, choiceLabel: "Physical key", textFields: [["label", "Display label"]], newEntry: ["KeyE", "E"], limit: Object.keys(layouts.keys).length },
+        entries: { choices: KEY_OPTIONS, choiceLabel: "Physical key", textFields: [["label", "Display label"]], newEntry: ["KeyE", "E"], limit: Object.keys(layouts.keys).length },
         addLabel: "Add label"
       },
       keyActions: {
-        ...keyboardFields,
+        ...KEYBOARD_FIELDS,
         type: "entries",
         default: {},
         label: "Action descriptions",
@@ -149,10 +149,10 @@ async function initKeyboardResource() {
         description: "Gaming presets are configurable examples, not official game bindings.",
         validate: parseLabels,
         maxlength: 16000,
-        entries: { choices: keyOptions, choiceLabel: "Physical key", textFields: [["action", "Action description"]], newEntry: ["KeyE", "Interact"], limit: Object.keys(layouts.keys).length },
+        entries: { choices: KEY_OPTIONS, choiceLabel: "Physical key", textFields: [["action", "Action description"]], newEntry: ["KeyE", "Interact"], limit: Object.keys(layouts.keys).length },
         addLabel: "Add action"
       },
-      showActions: { ...keyboardFields, ...toggle, default: "no", label: "Show action descriptions", subsection: "Labels & actions" },
+      showActions: { ...KEYBOARD_FIELDS, ...TOGGLE, default: "no", label: "Show action descriptions", subsection: "Labels & actions" },
       ...Object.fromEntries(
         Object.entries({
           letters: "Letters",
@@ -165,29 +165,29 @@ async function initKeyboardResource() {
           arrows: "Arrows",
           numpad: "Numpad",
           international: "International keys"
-        }).map(([group, label]) => [`group${group}`, { ...keyboardFields, ...toggle, default: "yes", label, subsection: "Key groups" }])
+        }).map(([group, label]) => [`group${group}`, { ...KEYBOARD_FIELDS, ...TOGGLE, default: "yes", label, subsection: "Key groups" }])
       ),
-      layoutDensity: { ...appearance, type: "select", default: "compact", label: "Layout", when: keyboardFields.when, options: { regular: "Regular", compact: "Compact" } },
+      layoutDensity: { ...APPEARANCE, type: "select", default: "compact", label: "Layout", when: KEYBOARD_FIELDS.when, options: { regular: "Regular", compact: "Compact" } },
       shell: {
-        ...appearance,
+        ...APPEARANCE,
         type: "select",
         default: "minimal",
         label: "Keyboard shell",
-        when: keyboardFields.when,
+        when: KEYBOARD_FIELDS.when,
         options: { full: "Complete shell", minimal: "Minimal shell", none: "Floating keys", outline: "Outline only", gaming: "Compact gaming" }
       },
       imageTarget: {
-        ...appearance,
+        ...APPEARANCE,
         type: "select",
         default: "none",
         label: "Image surfaces",
         subsection: "Image background",
-        when: keyboardFields.when,
+        when: KEYBOARD_FIELDS.when,
         choiceButtons: true,
         options: { none: "Off", shell: "Shell", keys: "Keys", all: "All" }
       },
       imageUrl: {
-        ...appearance,
+        ...APPEARANCE,
         type: "text",
         default: "",
         label: "Image URL",
@@ -197,21 +197,21 @@ async function initKeyboardResource() {
         validate: imageValue,
         when: ["imageTarget", "shell", "keys", "all"]
       },
-      imageFit: { ...appearance, type: "select", default: "cover", label: "Image fit", subsection: "Image background", when: ["imageTarget", "shell", "keys", "all"], options: { cover: "Cover", contain: "Contain", stretch: "Stretch" } },
-      imageScale: { ...appearance, type: "number", default: 100, label: "Image scale (%)", subsection: "Image background", when: ["imageTarget", "shell", "keys", "all"], min: 25, max: 300 },
-      imageOpacity: { ...appearance, type: "number", default: 100, label: "Image opacity (%)", subsection: "Image background", when: ["imageTarget", "shell", "keys", "all"], min: 0, max: 100 },
+      imageFit: { ...APPEARANCE, type: "select", default: "cover", label: "Image fit", subsection: "Image background", when: ["imageTarget", "shell", "keys", "all"], options: { cover: "Cover", contain: "Contain", stretch: "Stretch" } },
+      imageScale: { ...APPEARANCE, type: "number", default: 100, label: "Image scale (%)", subsection: "Image background", when: ["imageTarget", "shell", "keys", "all"], min: 25, max: 300 },
+      imageOpacity: { ...APPEARANCE, type: "number", default: 100, label: "Image opacity (%)", subsection: "Image background", when: ["imageTarget", "shell", "keys", "all"], min: 0, max: 100 },
       imageTint: {
-        ...appearance,
-        ...toggle,
+        ...APPEARANCE,
+        ...TOGGLE,
         default: "no",
         label: "Image tint",
         subsection: "Image background",
         when: ["imageTarget", "shell", "keys", "all"]
       },
-      imageTintColor: { ...appearance, type: "color", default: "#ffffff", label: "Tint color", subsection: "Image background", maxlength: 9, when: ["imageTint", "yes"] },
-      imageTintStrength: { ...appearance, type: "number", default: 0, label: "Tint strength (%)", subsection: "Image background", min: 0, max: 100, when: ["imageTint", "yes"] },
+      imageTintColor: { ...APPEARANCE, type: "color", default: "#ffffff", label: "Tint color", subsection: "Image background", maxlength: 9, when: ["imageTint", "yes"] },
+      imageTintStrength: { ...APPEARANCE, type: "number", default: 0, label: "Tint strength (%)", subsection: "Image background", min: 0, max: 100, when: ["imageTint", "yes"] },
       imageBlendMode: {
-        ...appearance,
+        ...APPEARANCE,
         type: "select",
         default: "multiply",
         label: "Blend mode",
@@ -219,16 +219,16 @@ async function initKeyboardResource() {
         options: { multiply: "Multiply", overlay: "Overlay", "soft-light": "Soft-light", color: "Color", fill: "Fill" },
         when: ["imageTint", "yes"]
       },
-      keycapStyle: { ...appearance, type: "select", default: "filled", label: "Keycap surface", when: keyboardFields.when, options: { filled: "Filled", outline: "Outline only" } },
+      keycapStyle: { ...APPEARANCE, type: "select", default: "filled", label: "Keycap surface", when: KEYBOARD_FIELDS.when, options: { filled: "Filled", outline: "Outline only" } },
       variant: {
-        ...appearance,
+        ...APPEARANCE,
         type: "select",
         default: "bonyur",
         label: "Color variant",
         options: { bonyur: "BONYUR", arctic: "Arctic", sakura: "Sakura", lagoon: "Lagoon", forest: "Forest", sunset: "Sunset", royal: "Royal", sandstone: "Sandstone", cyberpunk: "Cyberpunk" },
         when: ["customColors", "no"]
       },
-      customColors: { ...appearance, ...toggle, default: "no", label: "Custom colors" },
+      customColors: { ...APPEARANCE, ...TOGGLE, default: "no", label: "Custom colors" },
       ...Object.fromEntries(
         Object.entries({
           shellColor: ["Shell", "#111111"],
@@ -239,19 +239,19 @@ async function initKeyboardResource() {
           pressedLegendColor: ["Pressed legends", "#FFFFFF"],
           highlightColor: ["Highlights", "#FFFFFF"],
           shadowColor: ["Shadows", "#000000"]
-        }).map(([name, [label, value]]) => [name, { ...appearance, type: "color", default: value, label, maxlength: 9, subsection: "Custom colors", when: ["customColors", "yes"] }])
+        }).map(([name, [label, value]]) => [name, { ...APPEARANCE, type: "color", default: value, label, maxlength: 9, subsection: "Custom colors", when: ["customColors", "yes"] }])
       ),
-      outlineWidth: { ...appearance, type: "number", default: 1, label: "Outline thickness (×)", subsection: "Vector details", min: 0, max: 3, step: 0.1 },
-      highlightIntensity: { ...appearance, type: "number", default: 12, label: "Highlights (%)", subsection: "Vector details", min: 0, max: 100 },
-      shadowIntensity: { ...appearance, type: "number", default: 16, label: "Shadows (%)", subsection: "Vector details", min: 0, max: 100 },
-      pressEffect: { ...appearance, type: "select", default: "fill", label: "Pressed effect", subsection: "Input feedback", options: { fill: "Fill", invert: "Invert", depth: "Fill + depth", glow: "Fill + glow" } },
-      releaseDuration: { ...appearance, type: "number", default: 100, label: "Smooth release (ms)", subsection: "Input feedback", min: 0, max: 500, when: (settings) => settings.animate !== "no" },
-      mouseIndependent: { ...appearance, ...toggle, default: "no", label: "Independent mouse colors", subsection: "Mouse", when: (settings) => ["mouse", "both"].includes(settings.mode) },
-      mouseColor: { ...appearance, type: "color", default: "#111111", label: "Mouse surface", subsection: "Mouse", maxlength: 9, when: ["mouseIndependent", "yes"] },
-      mouseButtonColor: { ...appearance, type: "color", default: "#282828", label: "Mouse buttons", subsection: "Mouse", maxlength: 9, when: ["mouseIndependent", "yes"] },
-      mouseOutlineColor: { ...appearance, type: "color", default: "#EEEEEE88", label: "Mouse outlines", subsection: "Mouse", maxlength: 9, when: ["mouseIndependent", "yes"] },
-      mousePressedColor: { ...appearance, type: "color", default: "#990000", label: "Pressed mouse buttons", subsection: "Mouse", maxlength: 9, when: ["mouseIndependent", "yes"] },
-      mouseMovement: { ...appearance, ...toggle, default: "yes", label: "Movement indicator", when: (settings) => ["mouse", "both"].includes(settings.mode) },
+      outlineWidth: { ...APPEARANCE, type: "number", default: 1, label: "Outline thickness (×)", subsection: "Vector details", min: 0, max: 3, step: 0.1 },
+      highlightIntensity: { ...APPEARANCE, type: "number", default: 12, label: "Highlights (%)", subsection: "Vector details", min: 0, max: 100 },
+      shadowIntensity: { ...APPEARANCE, type: "number", default: 16, label: "Shadows (%)", subsection: "Vector details", min: 0, max: 100 },
+      pressEffect: { ...APPEARANCE, type: "select", default: "fill", label: "Pressed effect", subsection: "Input feedback", options: { fill: "Fill", invert: "Invert", depth: "Fill + depth", glow: "Fill + glow" } },
+      releaseDuration: { ...APPEARANCE, type: "number", default: 100, label: "Smooth release (ms)", subsection: "Input feedback", min: 0, max: 500, when: (settings) => settings.animate !== "no" },
+      mouseIndependent: { ...APPEARANCE, ...TOGGLE, default: "no", label: "Independent mouse colors", subsection: "Mouse", when: (settings) => ["mouse", "both"].includes(settings.mode) },
+      mouseColor: { ...APPEARANCE, type: "color", default: "#111111", label: "Mouse surface", subsection: "Mouse", maxlength: 9, when: ["mouseIndependent", "yes"] },
+      mouseButtonColor: { ...APPEARANCE, type: "color", default: "#282828", label: "Mouse buttons", subsection: "Mouse", maxlength: 9, when: ["mouseIndependent", "yes"] },
+      mouseOutlineColor: { ...APPEARANCE, type: "color", default: "#EEEEEE88", label: "Mouse outlines", subsection: "Mouse", maxlength: 9, when: ["mouseIndependent", "yes"] },
+      mousePressedColor: { ...APPEARANCE, type: "color", default: "#990000", label: "Pressed mouse buttons", subsection: "Mouse", maxlength: 9, when: ["mouseIndependent", "yes"] },
+      mouseMovement: { ...APPEARANCE, ...TOGGLE, default: "yes", label: "Movement indicator", when: (settings) => ["mouse", "both"].includes(settings.mode) },
       ...byStream.inputHistory.fields(),
       historySource: {
         type: "select",
@@ -272,16 +272,16 @@ async function initKeyboardResource() {
         options: { all: "All received inputs", displayed: "Displayed controls only" },
         description: "All means physical gameplay inputs received by this browser. Editable fields and the configurator are excluded."
       },
-      keySize: { type: "number", default: 44, label: "Key size (px)", section: "Size & placement", when: keyboardFields.when, retainInactive: true, min: 16, max: 160 },
-      keySpacing: { type: "number", default: 5, label: "Key spacing (px)", description: "Compact layout uses half this spacing.", section: "Size & placement", when: keyboardFields.when, retainInactive: true, min: 0, max: 40 },
-      keyProportion: { type: "number", default: 100, label: "Key height (%)", section: "Size & placement", when: keyboardFields.when, retainInactive: true, min: 50, max: 150 },
+      keySize: { type: "number", default: 44, label: "Key size (px)", section: "Size & placement", when: KEYBOARD_FIELDS.when, retainInactive: true, min: 16, max: 160 },
+      keySpacing: { type: "number", default: 5, label: "Key spacing (px)", description: "Compact layout uses half this spacing.", section: "Size & placement", when: KEYBOARD_FIELDS.when, retainInactive: true, min: 0, max: 40 },
+      keyProportion: { type: "number", default: 100, label: "Key height (%)", section: "Size & placement", when: KEYBOARD_FIELDS.when, retainInactive: true, min: 50, max: 150 },
       componentGap: { type: "number", default: 24, label: "Keyboard / mouse gap (px)", section: "Size & placement", min: 0, max: 500, when: ["mode", "both"] },
       composition: { type: "select", default: "row", label: "Combined arrangement", section: "Size & placement", options: { row: "Side by side", column: "Stacked" }, when: ["mode", "both"] },
-      fit: { ...toggle, default: "yes", label: "Fit to viewport", section: "Size & placement" },
+      fit: { ...TOGGLE, default: "yes", label: "Fit to viewport", section: "Size & placement" },
       edgePadding: { type: "number", default: 16, label: "Viewport edge padding (px)", section: "Size & placement", min: 0, max: 1000 },
       opacity: { type: "number", default: 100, label: "Visualization opacity (%)", section: "Size & placement", min: 0, max: 100 },
       ...byStream.placementFields("#input-scene"),
-      keyboardScale: { ...keyboardFields, type: "number", section: "Size & placement", default: 100, label: "Keyboard scale (%)", min: -500, max: 500, step: "any" },
+      keyboardScale: { ...KEYBOARD_FIELDS, type: "number", section: "Size & placement", default: 100, label: "Keyboard scale (%)", min: -500, max: 500, step: "any" },
       mouseScale: { type: "number", section: "Size & placement", subsection: "Mouse", default: 100, label: "Mouse scale (%)", min: -500, max: 500, step: "any", when: ["mode", "both", "mouse"], retainInactive: true },
       ...byStream.filterFields("artworkFilter", "Artwork", "#input-scene")
     }
@@ -348,12 +348,12 @@ async function initKeyboardResource() {
     },
     { signal: events.signal }
   );
-  const ns = "http://www.w3.org/2000/svg";
+  const NS = "http://www.w3.org/2000/svg";
 
   // ===== SVG ARTWORK =====
   /** Create a native SVG element with trusted names/attributes; labels use textContent. */
   function svg(tag, attributes = {}, parent) {
-    const node = document.createElementNS(ns, tag);
+    const node = document.createElementNS(NS, tag);
     for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, String(value));
     parent?.append(node);
     return node;
@@ -731,6 +731,7 @@ async function initKeyboardResource() {
     const artwork = loaded.get("mouse");
     const drawing = svg("svg", { viewBox: "0 0 64 64", width: 160, height: 160, role: "img", "aria-label": "Mouse input" }, mouse);
     if (!artwork) return;
+    // Each SVG move command starts a separate path in the mouse artwork.
     const native = artwork.source.match(/M[^M]+/gi);
     svg("path", { d: native[0], class: "mouse-shell" }, drawing);
     // These are the original hollow button regions in mouse.svg, not replacement drawings.
@@ -790,7 +791,7 @@ async function initKeyboardResource() {
         prompt: () => keyArtwork(info, loaded.get(info.asset), 48, 48)
       };
     }
-    const prompts = {
+    const PROMPTS = {
       Mouse0: ["LMB", "lmb"],
       Mouse1: ["MMB", "wheel"],
       Mouse2: ["RMB", "rmb"],
@@ -799,7 +800,7 @@ async function initKeyboardResource() {
       WheelUp: ["Wheel up", "scrollup"],
       WheelDown: ["Wheel down", "scrolldown"]
     };
-    const prompt = prompts[code];
+    const prompt = PROMPTS[code];
     if (!prompt) return null;
     return {
       id: code,
@@ -1023,7 +1024,7 @@ async function initKeyboardResource() {
 
 /** Set coherent palette variables without coupling appearance to input state or SVG geometry. */
 function applyPalette(root, settings) {
-  const palettes = {
+  const PALETTES = {
     bonyur: ["#111111", "#282828", "#EEEEEE88", "#EEEEEE", "#990000"],
     arctic: ["#DFE9EF", "#F6FAFF", "#496378", "#183447", "#47A9D1"],
     sakura: ["#3D263A", "#F1D2E0", "#9D6A89", "#462C42", "#DB739E"],
@@ -1034,7 +1035,7 @@ function applyPalette(root, settings) {
     sandstone: ["#514432", "#D4C3A0", "#8F714E", "#362C20", "#B28049"],
     cyberpunk: ["#151429", "#25214B", "#F5E64B", "#F5E64B", "#C526B4"]
   };
-  const palette = settings.customColors === "yes" ? [settings.shellColor, settings.keyColor, settings.outlineColor, settings.legendColor, settings.pressedColor] : palettes[settings.variant];
+  const palette = settings.customColors === "yes" ? [settings.shellColor, settings.keyColor, settings.outlineColor, settings.legendColor, settings.pressedColor] : PALETTES[settings.variant];
   for (const [name, value] of Object.entries({
     shell: palette[0],
     key: palette[1],
@@ -1109,17 +1110,17 @@ function createImageTint(defs, settings, svg) {
 
   /** Return ordinary resource fields; no input content enters the settings schema. */
   function fields() {
-    const section = "Input History";
-    const active = { section, when: ["showHistory", "yes"], retainInactive: true };
+    const SECTION = "Input History";
+    const ACTIVE = { section: SECTION, when: ["showHistory", "yes"], retainInactive: true };
     const result = {
-      showHistory: { type: "switch", default: "no", label: "Show Input History", section, checkedValue: "yes", uncheckedValue: "no", options: { yes: "On", no: "Off" } },
-      historyStyle: { ...active, type: "select", default: "svg", label: "Prompts", options: { svg: "SVG artwork", text: "Plain text" } },
-      historyOrientation: { ...active, type: "select", default: "vertical", label: "Orientation", options: { vertical: "Vertical", horizontal: "Horizontal" } },
-      historyOrder: { ...active, type: "select", default: "first", label: "Newest entry", options: { first: "First (top / left)", last: "Last (bottom / right)" } },
-      historyGroupWindow: { ...active, type: "number", default: 60, label: "Combination window (ms)", min: 0, max: 250, step: 1 },
-      historyAggregate: { ...active, type: "switch", default: "yes", label: "Count consecutive presses", checkedValue: "yes", uncheckedValue: "no", options: { yes: "On", no: "Off" } },
+      showHistory: { type: "switch", default: "no", label: "Show Input History", section: SECTION, checkedValue: "yes", uncheckedValue: "no", options: { yes: "On", no: "Off" } },
+      historyStyle: { ...ACTIVE, type: "select", default: "svg", label: "Prompts", options: { svg: "SVG artwork", text: "Plain text" } },
+      historyOrientation: { ...ACTIVE, type: "select", default: "vertical", label: "Orientation", options: { vertical: "Vertical", horizontal: "Horizontal" } },
+      historyOrder: { ...ACTIVE, type: "select", default: "first", label: "Newest entry", options: { first: "First (top / left)", last: "Last (bottom / right)" } },
+      historyGroupWindow: { ...ACTIVE, type: "number", default: 60, label: "Combination window (ms)", min: 0, max: 250, step: 1 },
+      historyAggregate: { ...ACTIVE, type: "switch", default: "yes", label: "Count consecutive presses", checkedValue: "yes", uncheckedValue: "no", options: { yes: "On", no: "Off" } },
       historyPosition: {
-        ...active,
+        ...ACTIVE,
         type: "select",
         default: "bottom-left",
         label: "Position",
@@ -1140,7 +1141,7 @@ function createImageTint(defs, settings, svg) {
     ]) {
       const id = `history${name}`;
       result[id] = {
-        ...active,
+        ...ACTIVE,
         type: "number",
         default: value,
         label,
@@ -1153,7 +1154,7 @@ function createImageTint(defs, settings, svg) {
         const fillOrientation = name === "Width" ? "horizontal" : "vertical";
         result[id].description = `0 fills the parent in ${fillOrientation} history and otherwise fits the entries.`;
         result[`${id}Mode`] = {
-          ...active,
+          ...ACTIVE,
           type: "switch",
           default: "auto",
           label: "Fill parent",
@@ -1172,7 +1173,7 @@ function createImageTint(defs, settings, svg) {
       ["BorderColor", "Entry outline", "#EEEEEE33"]
     ]) {
       result[`history${name}`] = {
-        ...active,
+        ...ACTIVE,
         type: "color",
         default: value,
         label,
@@ -1504,7 +1505,7 @@ function createImageTint(defs, settings, svg) {
   ])
     keys[code] = { label, asset, group };
 
-  const presets = {
+  const PRESETS = {
     full: "Full-size (100%)",
     tkl: "Tenkeyless (TKL)",
     75: "75%",
@@ -1530,7 +1531,7 @@ function createImageTint(defs, settings, svg) {
     custom: "Custom compact"
   };
   // Gaming presets select physical keys from the same ANSI/ISO layouts.
-  const gamingKeys = {
+  const GAMING_KEYS = {
     wasd: ["KeyW", "KeyA", "KeyS", "KeyD"],
     modifiers: ["Tab", "KeyQ", "KeyW", "KeyE", "KeyR", "CapsLock", "KeyA", "KeyS", "KeyD", "KeyF", "ShiftLeft", "KeyZ", "KeyX", "KeyC", "ControlLeft", "AltLeft", "Space"],
     fps: ["Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Tab", "KeyQ", "KeyW", "KeyE", "KeyR", "CapsLock", "KeyA", "KeyS", "KeyD", "KeyF", "ShiftLeft", "KeyZ", "KeyX", "KeyC", "KeyV", "ControlLeft", "AltLeft", "Space"],
@@ -1864,7 +1865,7 @@ function createImageTint(defs, settings, svg) {
         .filter((code) => !mounted.has(code))
         .forEach((code, index) => row([code], 7.75 + Math.floor(index / 16), index % 16));
     }
-    const gaming = gamingKeys[preset] ? new Set(gamingKeys[preset]) : null;
+    const gaming = GAMING_KEYS[preset] ? new Set(GAMING_KEYS[preset]) : null;
     const selected = settings.displayedKeys?.length ? new Set(settings.displayedKeys) : null;
     const excluded = new Set(settings.excludedKeys);
     const visible = result.filter((slot) => {
@@ -1886,5 +1887,5 @@ function createImageTint(defs, settings, svg) {
     return placed.map((slot) => ({ ...slot, x: slot.x - left, y: slot.y - topEdge }));
   }
 
-  window.byKeyboardLayouts = { keys, presets, key, slots };
+  window.byKeyboardLayouts = { keys, presets: PRESETS, key, slots };
 })();

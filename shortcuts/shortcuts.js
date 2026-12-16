@@ -28,7 +28,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     for (const alias of [name, symbol, ...aliases]) legends.set(alias.toLowerCase(), legend);
   }
 
-  const keyChoices = [
+  const KEY_CHOICES = [
     ...new Set([...legends.values()].map((legend) => legend.name)),
     ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789",
     ...Array.from({ length: 24 }, (_, i) => "F" + (i + 1)),
@@ -55,7 +55,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     "NumpadDecimal",
     "NumpadEnter"
   ];
-  const keyNames = new Map(keyChoices.map((key) => [key.toLowerCase(), key]));
+  const keyNames = new Map(KEY_CHOICES.map((key) => [key.toLowerCase(), key]));
   for (const [alias, legend] of legends) keyNames.set(alias, legend.name);
 
   // Defaults, URL constraints, and the field metadata consumed by the optional editor.
@@ -95,7 +95,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         validate: parseEntries,
         maxlength: 32000,
         entries: {
-          keyChoices,
+          keyChoices: KEY_CHOICES,
           textFields: [["text", "Action"]],
           newEntry: { keys: [""], text: "" },
           limit: 40
@@ -314,7 +314,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   };
 
   // ===== FIELD DEFAULTS =====
-  const fieldDefaults = {
+  const FIELD_DEFAULTS = {
     descriptionFontSize: 16,
     keyFontSize: 16,
     titleFontSize: 16,
@@ -336,7 +336,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     boundKeyLineHeight: 14,
     keyboardKeyRadius: 5
   };
-  for (const [name, value] of Object.entries(fieldDefaults)) {
+  for (const [name, value] of Object.entries(FIELD_DEFAULTS)) {
     const field = resource.fields[name];
     field.default = value;
     delete field.styleDefault;
@@ -436,7 +436,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   if (settings.keyboard === "yes") {
     const keyboard = element("div", "visual-keyboard");
-    const rows = [
+    const ROWS = [
       ["Escape", ..."1234567890-=", ["Backspace", 2]],
       [["Tab", 1.5], ..."QWERTYUIOP[]", ["\\", 1.5]],
       [["Caps Lock", 1.75], ..."ASDFGHJKL;'", ["Enter", 2.25]],
@@ -452,7 +452,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         ["Ctrl", 1.25]
       ]
     ];
-    for (const keys of rows) {
+    for (const keys of ROWS) {
       const row = element("div", "keyboard-row", undefined, keyboard);
       for (const key of keys) {
         const [name, units] = Array.isArray(key) ? key : [key, 1];
