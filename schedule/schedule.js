@@ -289,7 +289,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   };
 
   // ===== FIELD DEFAULTS =====
-  const fieldDefaults = {
+  const FIELD_DEFAULTS = {
     statusFontSize: 16,
     timeFontSize: 18,
     panelBorderWidth: 1,
@@ -310,7 +310,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     emptyMessageFontSize: 18,
     emptyMessageLineHeight: 20
   };
-  for (const [name, value] of Object.entries(fieldDefaults)) {
+  for (const [name, value] of Object.entries(FIELD_DEFAULTS)) {
     const field = resource.fields[name];
     field.default = value;
     delete field.styleDefault;
@@ -327,16 +327,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (value.length > 8000) return null;
     try {
       const entries = JSON.parse(value);
-      const keys = ["title", "startTime", "endTime"];
+      const KEYS = ["title", "startTime", "endTime"];
       if (
         !Array.isArray(entries) ||
         entries.length > 40 ||
         !entries.every(
-          (e) => e && keys.every((k) => typeof e[k] === "string" && e[k].length <= 160) && byStream.parseTimestamp(e.startTime) !== null && byStream.parseTimestamp(e.endTime) !== null && Date.parse(e.endTime) > Date.parse(e.startTime)
+          (e) => e && KEYS.every((k) => typeof e[k] === "string" && e[k].length <= 160) && byStream.parseTimestamp(e.startTime) !== null && byStream.parseTimestamp(e.endTime) !== null && Date.parse(e.endTime) > Date.parse(e.startTime)
         )
       )
         return null;
-      return entries.map((e) => Object.fromEntries(keys.map((k) => [k, e[k]])));
+      return entries.map((e) => Object.fromEntries(KEYS.map((k) => [k, e[k]])));
     } catch {
       return null;
     }

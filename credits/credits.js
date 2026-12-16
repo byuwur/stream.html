@@ -277,7 +277,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   };
 
   // ===== FIELD DEFAULTS =====
-  const fieldDefaults = {
+  const FIELD_DEFAULTS = {
     titleFontSize: 32,
     categoryFontSize: 16,
     nameFontSize: 24,
@@ -292,7 +292,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     nameLineHeight: 27,
     closingLineHeight: 27
   };
-  for (const [name, value] of Object.entries(fieldDefaults)) {
+  for (const [name, value] of Object.entries(FIELD_DEFAULTS)) {
     const field = resource.fields[name];
     field.default = value;
     delete field.styleDefault;
@@ -308,9 +308,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   function parseEntries(value) {
     if (value.length > 8000) return null;
     try {
-      const keys = ["category", "name"];
+      const KEYS = ["category", "name"];
       const entries = JSON.parse(value);
-      if (!Array.isArray(entries) || entries.length > 40 || !entries.every((e) => e && keys.every((k) => typeof e[k] === "string" && e[k].length <= 160))) return null;
+      if (!Array.isArray(entries) || entries.length > 40 || !entries.every((e) => e && KEYS.every((k) => typeof e[k] === "string" && e[k].length <= 160))) return null;
       return entries;
     } catch {
       return null;

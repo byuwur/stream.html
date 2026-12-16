@@ -241,7 +241,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   };
 
   // ===== FIELD DEFAULTS =====
-  const fieldDefaults = {
+  const FIELD_DEFAULTS = {
     panelBorderWidth: 1,
     panelBorderStyle: "solid",
     panelBorderColor: "#EEEEEE66",
@@ -256,7 +256,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     subtitleLineHeight: 27,
     iconLineHeight: 72
   };
-  for (const [name, value] of Object.entries(fieldDefaults)) {
+  for (const [name, value] of Object.entries(FIELD_DEFAULTS)) {
     const field = resource.fields[name];
     field.default = value;
     delete field.styleDefault;
@@ -271,9 +271,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (value.length > 1048576) return null;
     try {
       const entries = JSON.parse(value);
-      const keys = ["name", "subtitle", "icon", "imageUrl"];
-      if (!Array.isArray(entries) || entries.length > 40 || !entries.every((e) => e && keys.every((k) => typeof e[k] === "string" && e[k].length <= (k === "imageUrl" ? 65536 : 160)) && byStream.safeImage(e.imageUrl))) return null;
-      return entries.map((e) => Object.fromEntries(keys.map((k) => [k, e[k]])));
+      const KEYS = ["name", "subtitle", "icon", "imageUrl"];
+      if (!Array.isArray(entries) || entries.length > 40 || !entries.every((e) => e && KEYS.every((k) => typeof e[k] === "string" && e[k].length <= (k === "imageUrl" ? 65536 : 160)) && byStream.safeImage(e.imageUrl))) return null;
+      return entries.map((e) => Object.fromEntries(KEYS.map((k) => [k, e[k]])));
     } catch {
       return null;
     }

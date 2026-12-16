@@ -7,11 +7,11 @@
 
 document.addEventListener("DOMContentLoaded", async () => {
   await byStream.assetsReady;
-  const platforms = { twitch: "Twitch", youtube: "YouTube", kick: "Kick", tiktok: "TikTok" };
-  const colors = { twitch: "#caf", youtube: "#f88", kick: "#9d6", tiktok: "#7ee" };
+  const PLATFORMS = { twitch: "Twitch", youtube: "YouTube", kick: "Kick", tiktok: "TikTok" };
+  const COLORS = { twitch: "#caf", youtube: "#f88", kick: "#9d6", tiktok: "#7ee" };
   // Embedded 64px PNGs from the Wikimedia Twitch_icon_2012, YouTube_full-color_icon_(2017),
   // Kick.com_icon_logo (K glyph) and Tiktok_icon artwork.
-  const platformLogos = {
+  const PLATFORM_LOGOS = {
     twitch:
       "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAACoUlEQVR4AeybAW6bMBSGf9McJDcp7BZbNWlTM2m36HKLSYuUVRPbMcpNmoO0eHmqkADbxQY/yzZYekpj/B7v/3g2CW4KGNr9h/p8qGqZm30v/+37ko0AIFFiBc0IQAADUsi0aQF8K+svmepVZGkBtAVulZGZdmgBwDD/JXCBbKtkDNNNC8A0/wXE5dR8blKwHXaXafmAAmBN858AKQDWNP+1AEzznwbnaEoFiJXc/7uLOQAw/pjYDcr5dQAgZ6EmbRsAE5m19AergEP5p6TPGH2zWXN0ftQ39wKN/YIBkKI4S4GBvaK1+Mpd3I79IG4exkLmvg8GYG6C3H4bAG7CscffKiD2K8Sd31YB3IRjj79VQOxXiDu/rQK4Cccef6uA2K8Qd35bBXAT7uIXEkch8bVvNyia7rjpdYfise9Df0O+Hk3jx/1T74upAb6O/2rufo/tZ/NxcveGxoz9aGfKV17BAPhK2HecbAG8CHm2gZUlgEP19wmQFo/boG6O2lCLeYyLeNKRVQVMipdtRYsqCe8sGwA24nV3jywAzBVPVZA8gCXikwewVHzSAHyIdwYgIff3Vf1sa4eyfqCT6Iz2BW3jjMfRv+/ivfv8dbXXLXi6PJzWAAHsXQyGRuJfRPvsEqs/1hD2rdtBPDk4ASCHpdaJXxpH6+8onmIEBRCb+KAAQoknUS4WpAJiFU+g2AHELJ4dgCywp9WeTuTdZix4uhxYK+D6/I7ndweexBMQVgB0Au/mUTzllhYAz+LTAsAgPh0ATOLTAMAoXg9A4gdsDWJyZwdKu/rYxmcWT6kNFkF6YHhq7o62JqR8pCD2JprT06fKNr7tV1r786sjBwDUwz573sT7jOgjViAAcYongAEAxCs+AIC4xTMDCCOeRCyx/wAAAP//KP6L1QAAAAZJREFUAwABqO8JeY9XVAAAAABJRU5ErkJggg==",
     youtube:
@@ -23,12 +23,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function platformIcon(id) {
     const icon = new Image();
-    icon.src = platformLogos[id];
-    icon.alt = platforms[id];
+    icon.src = PLATFORM_LOGOS[id];
+    icon.alt = PLATFORMS[id];
     return icon;
   }
   // ===== DEMO MESSAGES =====
-  const demo = [
+  const DEMO = [
     { platform: "twitch", name: "MossCircuit", text: "The tide pools look different at night 🌙" },
     { platform: "youtube", name: "Juniper", text: "Caught the reflection just as you turned!" },
     { platform: "kick", name: "LowOrbit", text: "One more run before sunrise?" },
@@ -39,7 +39,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     try {
       if (!bounded(raw, 65536)) return null;
       const rows = JSON.parse(raw);
-      const validRow = (row) => row && typeof row.platform === "string" && Object.hasOwn(platforms, row.platform) && bounded(row.name, 80) && bounded(row.text, 1000);
+      const validRow = (row) => row && typeof row.platform === "string" && Object.hasOwn(PLATFORMS, row.platform) && bounded(row.name, 80) && bounded(row.text, 1000);
       if (!Array.isArray(rows) || rows.length > 40 || !rows.every(validRow)) return null;
       return rows.map(({ platform, name, text }) => ({ platform, name, text }));
     } catch {
@@ -238,12 +238,12 @@ document.addEventListener("DOMContentLoaded", async () => {
         type: "entries",
         label: "Demo messages",
         section: "Demo chat",
-        default: demo,
+        default: DEMO,
         when: ["source", "demo"],
         validate: demoMessages,
         addLabel: "Add message",
         entries: {
-          choices: platforms,
+          choices: PLATFORMS,
           choiceKey: "platform",
           textFields: [
             ["name", "Display name"],
@@ -305,7 +305,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const group = document.querySelector('form [name="source"]').closest(".accordion-body");
     const connections = document.createElement("div");
     connections.className = "d-grid gap-2 mb-2";
-    for (const [id, name] of Object.entries(platforms)) {
+    for (const [id, name] of Object.entries(PLATFORMS)) {
       const row = document.createElement("div");
       row.className = "d-flex flex-wrap align-items-center gap-2 w-100 border p-2";
       row.dataset.platform = id;
@@ -355,7 +355,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   let timer;
   panel.dataset.layout = settings.layout;
   panel.dataset.flow = settings.flow;
-  const badgeLabels = { mod: "Moderator", sub: "Subscriber", vip: "VIP" };
+  const BADGE_LABELS = { mod: "Moderator", sub: "Subscriber", vip: "VIP" };
 
   function part(parent, className, value) {
     const node = document.createElement("span");
@@ -372,7 +372,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (seen.size > 256) seen.delete(seen.values().next().value);
     const row = document.createElement("article");
     row.className = "row";
-    row.style.setProperty("--platform", colors[message.platform]);
+    row.style.setProperty("--platform", COLORS[message.platform]);
     const identity = part(row, "identity", "");
     if (settings.showAvatars === "yes") {
       const avatar = part(identity, "avatar", Array.from(message.name.trim()).slice(0, 2).join("").toUpperCase());
@@ -393,9 +393,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     if (settings.showUsernames === "yes") {
       const name = part(identity, "name", message.name);
-      name.style.color = settings.nameMode === "fixed" ? settings.nameColor : settings.nameMode === "sender" && message.color ? message.color : colors[message.platform];
+      name.style.color = settings.nameMode === "fixed" ? settings.nameColor : settings.nameMode === "sender" && message.color ? message.color : COLORS[message.platform];
     }
-    if (settings.showBadges === "yes") for (const badge of message.badges || []) part(identity, "badge", badgeLabels[badge]);
+    if (settings.showBadges === "yes") for (const badge of message.badges || []) part(identity, "badge", BADGE_LABELS[badge]);
     if (!identity.childElementCount) identity.remove();
     part(row, "body", message.text);
     byStream.setElementVisible(waiting, false);
@@ -437,7 +437,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       !bounded(message.id, 128) ||
       !message.id ||
       typeof message.platform !== "string" ||
-      !Object.hasOwn(platforms, message.platform) ||
+      !Object.hasOwn(PLATFORMS, message.platform) ||
       !bounded(message.name, 80) ||
       !bounded(message.text, 1000) ||
       !message.text.trim() ||
@@ -446,7 +446,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       message.timestamp > 8640000000000000 ||
       (message.color !== undefined && !(bounded(message.color, 7) && /^#[0-9a-f]{6}$/i.test(message.color))) ||
       (message.avatar !== undefined && !(bounded(message.avatar, 65536) && byStream.safeImage(message.avatar))) ||
-      (message.badges !== undefined && !(Array.isArray(message.badges) && message.badges.length <= 3 && Array.from(message.badges).every((badge) => typeof badge === "string" && Object.hasOwn(badgeLabels, badge))))
+      (message.badges !== undefined && !(Array.isArray(message.badges) && message.badges.length <= 3 && Array.from(message.badges).every((badge) => typeof badge === "string" && Object.hasOwn(BADGE_LABELS, badge))))
     )
       return false;
     return append(message);

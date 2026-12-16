@@ -254,7 +254,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   };
 
   // ===== FIELD DEFAULTS =====
-  const fieldDefaults = {
+  const FIELD_DEFAULTS = {
     panelFilterShadow: "yes",
     panelFilterShadowColor: "#00000099",
     panelFilterShadowBlur: 0,
@@ -271,7 +271,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     crosshairFontSize: 24,
     crosshairLineHeight: 27
   };
-  for (const [name, value] of Object.entries(fieldDefaults)) resource.fields[name].default = value;
+  for (const [name, value] of Object.entries(FIELD_DEFAULTS)) resource.fields[name].default = value;
 
   // ===== OVERLAY INITIALIZATION =====
   const settings = await byStream.initResource(resource);

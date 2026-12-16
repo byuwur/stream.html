@@ -337,7 +337,7 @@
   }
 
   // Stored platform IDs stay separate from display names and Font Awesome icon lookup.
-  const platforms = {
+  const PLATFORMS = {
     "500px": "500px",
     artstation: "ArtStation",
     bandcamp: "Bandcamp",
@@ -878,7 +878,7 @@
    */
   function shadowFields(name, label, selector, property = "box-shadow", section = `${label} effects`) {
     const shared = { section, elementSelector: selector, subsection: "Shadow / glow" };
-    const toggle = {
+    const TOGGLE = {
       type: "switch",
       default: "no",
       checkedValue: "yes",
@@ -895,7 +895,7 @@
       const active = { ...shared, when: [key, "yes"] };
       fields[key] = {
         ...shared,
-        ...toggle,
+        ...TOGGLE,
         label: title,
         icon: key === name ? "fa-cloud" : "fa-wand-magic-sparkles"
       };
@@ -911,7 +911,7 @@
       if (property === "box-shadow")
         Object.assign(fields, {
           [`${key}Spread`]: { ...active, type: "number", default: 0, label: `${title} spread (px)`, icon: "fa-expand", min: -300, max: 300, step: "any" },
-          [`${key}Inset`]: { ...active, ...toggle, label: `Inner ${title.toLowerCase()}`, icon: "fa-compress" }
+          [`${key}Inset`]: { ...active, ...TOGGLE, label: `Inner ${title.toLowerCase()}`, icon: "fa-compress" }
         });
     }
     Object.assign(fields[name], {
@@ -961,7 +961,7 @@
         styleProperty: backdrop ? "backdrop-filter" : "filter"
       }
     };
-    const adjustments = {
+    const ADJUSTMENTS = {
       Blur: { label: "Blur (px)", filter: "blur", default: 0, max: 100, unit: "px", icon: "fa-cloud" },
       Brightness: { label: "Brightness (%)", filter: "brightness", default: 100, max: 500, unit: "%", icon: "fa-sun" },
       Contrast: { label: "Contrast (%)", filter: "contrast", default: 100, max: 500, unit: "%", icon: "fa-circle-half-stroke" },
@@ -971,7 +971,7 @@
       Invert: { label: "Invert (%)", filter: "invert", default: 0, max: 100, unit: "%", icon: "fa-circle-half-stroke" },
       Hue: { label: "Hue rotation (degrees)", filter: "hue-rotate", default: 0, min: -360, max: 360, unit: "deg", icon: "fa-palette" }
     };
-    for (const [key, { filter, unit, ...rule }] of Object.entries(adjustments))
+    for (const [key, { filter, unit, ...rule }] of Object.entries(ADJUSTMENTS))
       fields[`${name}${key}`] = {
         ...shared,
         when: [`${name}Mode`, "custom"],
@@ -991,7 +991,7 @@
     fields[`${name}Mode`].styleValue = (settings) => {
       const mode = settings[`${name}Mode`];
       const dropShadow = shadow?.(settings) || "";
-      const values = mode === "custom" ? Object.entries(adjustments).map(([key, { filter, unit }]) => `${filter}(${settings[`${name}${key}`]}${unit})`) : [];
+      const values = mode === "custom" ? Object.entries(ADJUSTMENTS).map(([key, { filter, unit }]) => `${filter}(${settings[`${name}${key}`]}${unit})`) : [];
       // Shadow/glow toggles remain usable even when the color and blur adjustments are Off.
       if (dropShadow && dropShadow !== "none") values.push(dropShadow);
       return values.join(" ") || (mode || dropShadow ? "none" : "");
@@ -1154,9 +1154,9 @@
 
   /** Declare a timing preset and its optional CSS cubic Bézier control. */
   function curveFields(name, label, group) {
-    const options = { linear: "Linear", ease: "Ease", "ease-in": "Ease in", "ease-out": "Ease out", "ease-in-out": "Ease in and out", custom: "Custom cubic Bézier" };
+    const OPTIONS = { linear: "Linear", ease: "Ease", "ease-in": "Ease in", "ease-out": "Ease out", "ease-in-out": "Ease in and out", custom: "Custom cubic Bézier" };
     return {
-      [name]: { ...group, type: "select", label, default: "ease", options },
+      [name]: { ...group, type: "select", label, default: "ease", options: OPTIONS },
       [name + "Bezier"]: {
         ...group,
         type: "text",
@@ -1176,8 +1176,8 @@
 
   /** Import the former whole-panel transitions into the item's two animation settings. */
   function cycleParameters(id = "overlay", modeKey = "transition", duration = 500, distance = 32) {
-    const timing = ["transitionDuration", "transitionEasing", "slideDistance"];
-    const legacyFields = [modeKey, ...timing, ...timing.map((key) => "playback." + key)];
+    const TIMING = ["transitionDuration", "transitionEasing", "slideDistance"];
+    const legacyFields = [modeKey, ...TIMING, ...TIMING.map((key) => "playback." + key)];
     return {
       legacyFields,
       normalizeParameters(values) {
@@ -1744,7 +1744,7 @@
   // ELEMENT CONTROLS
   // ==================================================
 
-  const entranceNames = [
+  const ENTRANCE_NAMES = [
     "fadeIn",
     "fadeInDown",
     "fadeInUp",
@@ -1788,12 +1788,12 @@
     "rollIn",
     "jackInTheBox"
   ];
-  const exitNames = [...entranceNames.filter((name) => name !== "jackInTheBox").map((name) => name.replace("In", "Out")), "hinge"];
+  const EXIT_NAMES = [...ENTRANCE_NAMES.filter((name) => name !== "jackInTheBox").map((name) => name.replace("In", "Out")), "hinge"];
   function effectOptions(names) {
     return { none: "Off", ...Object.fromEntries(names.map((name) => [name, name[0].toUpperCase() + name.slice(1).replace(/[A-Z]/g, (letter) => " " + letter)])) };
   }
-  const entranceOptions = effectOptions(entranceNames);
-  const exitOptions = effectOptions(exitNames);
+  const ENTRANCE_OPTIONS = effectOptions(ENTRANCE_NAMES);
+  const EXIT_OPTIONS = effectOptions(EXIT_NAMES);
 
   /** Group fields by the part they control. Explicit ownership covers renderer settings without a CSS selector. */
   function organizeElements(resource) {
@@ -2018,8 +2018,8 @@
     const fields = {};
     const match = scope + ".matchExit";
     for (const [phase, label, names, options] of [
-      ["entrance", "Animation in", entranceNames, entranceOptions],
-      ["exit", "Animation out", exitNames, exitOptions]
+      ["entrance", "Animation in", ENTRANCE_NAMES, ENTRANCE_OPTIONS],
+      ["exit", "Animation out", EXIT_NAMES, EXIT_OPTIONS]
     ]) {
       const key = scope + "." + phase;
       const group = { section, subsection: [...path, label] };
@@ -2405,10 +2405,10 @@
     const rules = Object.entries(resource.fields).filter(([name, field]) => field.overflowSelector && (settings[name] !== "layout" || field.layoutOverflow) && fieldEnabled(resource.fields, settings, name));
     if (!rules.length) return;
     const selectors = rules.map(([, field]) => field.overflowSelector).join(",");
-    const lineClass = "stream-ticker-text";
+    const LINE_CLASS = "stream-ticker-text";
     function measure(view) {
       const line = view.firstElementChild;
-      if (!line?.classList.contains(lineClass)) return;
+      if (!line?.classList.contains(LINE_CLASS)) return;
       // Both boxes can round to the same integer while the last glyph is already clipped.
       const available = parseFloat(getComputedStyle(view).width);
       const width = parseFloat(getComputedStyle(line).width);
@@ -2419,7 +2419,7 @@
     }
     const observer = new ResizeObserver((entries) => {
       for (const { target } of entries) {
-        const view = target.classList.contains(lineClass) ? target.parentElement : target;
+        const view = target.classList.contains(LINE_CLASS) ? target.parentElement : target;
         if (view?.isConnected) measure(view);
       }
     });
@@ -2435,7 +2435,7 @@
         view.className = "stream-text-window";
         if (mode === "ticker" && (selected === "ticker" || settings.animate === "yes")) {
           const line = document.createElement("span");
-          line.className = lineClass;
+          line.className = LINE_CLASS;
           if (selected === "layout") line.classList.add("stream-ticker-auto");
           line.append(...node.childNodes);
           view.append(line);
@@ -2443,7 +2443,7 @@
         node.append(view);
       }
       // Scrolling resources can clone a prepared line for their next pass.
-      if (view?.firstElementChild?.classList.contains(lineClass)) {
+      if (view?.firstElementChild?.classList.contains(LINE_CLASS)) {
         observer.observe(view);
         observer.observe(view.firstElementChild);
         measure(view);
@@ -2460,12 +2460,12 @@
       for (const { target, addedNodes, removedNodes } of records) {
         const parent = target.nodeType === Node.TEXT_NODE ? target.parentElement : target;
         if (parent?.matches(selectors)) changed.add(parent);
-        else if (parent?.classList.contains(lineClass) && parent.parentElement) measure(parent.parentElement);
+        else if (parent?.classList.contains(LINE_CLASS) && parent.parentElement) measure(parent.parentElement);
         for (const node of addedNodes) if (node.isConnected) discover(node);
         for (const node of removedNodes)
           if (node instanceof Element && !node.isConnected) {
             observer.unobserve(node);
-            node.querySelectorAll(".stream-text-window, ." + lineClass).forEach((part) => observer.unobserve(part));
+            node.querySelectorAll(".stream-text-window, ." + LINE_CLASS).forEach((part) => observer.unobserve(part));
           }
       }
       for (const node of changed) if (node.isConnected) apply(node);
@@ -2482,7 +2482,7 @@
     const observed = new Set();
     const positions = new Map();
     const inlineMoves = new Map();
-    const containers = "article,aside,blockquote,div,footer,h1,h2,h3,h4,h5,h6,header,main,nav,p,section,span";
+    const CONTAINERS = "article,aside,blockquote,div,footer,h1,h2,h3,h4,h5,h6,header,main,nav,p,section,span";
     let scheduled = 0;
 
     // The slot keeps the renderer DOM and its direct-child selectors intact. At rest it has no box.
@@ -2682,7 +2682,7 @@
         (!node.shadowRoot || slots.has(node)) &&
         !observed.has(node) &&
         node.childElementCount &&
-        node.matches(containers) &&
+        node.matches(CONTAINERS) &&
         !node.firstElementChild.matches(".stream-text-window,.stream-ticker-text") &&
         !node.closest("[aria-hidden=true], [data-stream-viewport]")
       ) {
@@ -2980,9 +2980,9 @@
       uncheckedValue: "no",
       options: { yes: "On", no: "Off" }
     };
-    const resizeGroup = { section: "Appearance", subsection: "Container resizing", when: ["animate", "yes"] };
+    const RESIZE_GROUP = { section: "Appearance", subsection: "Container resizing", when: ["animate", "yes"] };
     resource.fields.resizeDuration = {
-      ...resizeGroup,
+      ...RESIZE_GROUP,
       type: "number",
       label: "Resize duration (ms)",
       default: 300,
@@ -2991,7 +2991,7 @@
       step: "any",
       description: "Controls how panels resize and visible elements move when content changes. Set to 0 for instant layout changes."
     };
-    Object.assign(resource.fields, curveFields("resizeEasing", "Resize curve", resizeGroup));
+    Object.assign(resource.fields, curveFields("resizeEasing", "Resize curve", RESIZE_GROUP));
     if (resource.fields.width) {
       const { contentSized = true } = resource.fields.width;
       const fixedWidth = resource.fields.width.styleProperty === "width";
@@ -3128,7 +3128,7 @@
           (entry) =>
             entry &&
             typeof entry.platform === "string" &&
-            Object.hasOwn(platforms, entry.platform) &&
+            Object.hasOwn(PLATFORMS, entry.platform) &&
             typeof entry.handle === "string" &&
             entry.handle.length <= 160 &&
             (!withHeading || (typeof entry.heading === "string" && entry.heading.length <= 160))
@@ -3399,7 +3399,7 @@
     readURLParameters,
     internalParameters,
     fieldEnabled,
-    platforms,
+    platforms: PLATFORMS,
     validParameter,
     keyBinding,
     applyParameters,

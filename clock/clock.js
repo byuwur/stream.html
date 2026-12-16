@@ -371,7 +371,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   };
 
   // ===== FIELD DEFAULTS =====
-  const fieldDefaults = {
+  const FIELD_DEFAULTS = {
     panelFilterShadow: "yes",
     panelFilterShadowColor: "#00000099",
     panelFilterShadowBlur: 0,
@@ -395,7 +395,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     flapRadius: 2.56,
     zoneLineHeight: 20
   };
-  for (const [name, value] of Object.entries(fieldDefaults)) {
+  for (const [name, value] of Object.entries(FIELD_DEFAULTS)) {
     const field = resource.fields[name];
     field.default = value;
     delete field.styleDefault;

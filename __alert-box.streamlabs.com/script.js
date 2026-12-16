@@ -32,11 +32,11 @@
     const [left, right] = edges[horizontal];
     const [top, bottom] = edges[vertical];
     const closed = `polygon(${left}% ${top}%, ${right}% ${top}%, ${right}% ${bottom}%, ${left}% ${bottom}%)`;
-    const open = "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)";
+    const OPEN = "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)";
 
     // ===== ALERT ANIMATION =====
     const timing = Number("{animationSpeed}") * 0.01,
-      easingType = "Power1.easeIn",
+      EASING_TYPE = "Power1.easeIn",
       pauseTime = Number("{pauseTime}");
 
     const timeline = new TimelineMax();
@@ -44,16 +44,16 @@
 
     timeline
       .to("#alertHolder", 0, { opacity: 1, delay: 0.4 })
-      .fromTo("#main", 0.6, { clipPath: closed }, { clipPath: open, ease: easingType })
+      .fromTo("#main", 0.6, { clipPath: closed }, { clipPath: OPEN, ease: EASING_TYPE })
       .from("#mainText", 0.3, { x: textOX, y: textOY, opacity: 0 }, "-=.1")
-      .fromTo(".alt", 0.6, { clipPath: closed }, { clipPath: open, ease: easingType }, "-=.6")
+      .fromTo(".alt", 0.6, { clipPath: closed }, { clipPath: OPEN, ease: EASING_TYPE }, "-=.6")
       .from(".altText", 0.3, { x: textOX * 0.5, y: textOY * 0.5, opacity: 0 }, "-=.1")
       .from("#alert-user-message", 0.3, { x: textOX, y: textOY, opacity: 0 }, "-=.1")
       .to("#message", 0.3, { x: textOX, y: textOY, opacity: 0, delay: pauseTime })
       .to(".altText", 0.3, { x: textOX * 0.5, y: textOY * 0.5, opacity: 0 }, "-=.1")
-      .to(".alt", 0.6, { clipPath: closed, ease: easingType }, "-=.3")
+      .to(".alt", 0.6, { clipPath: closed, ease: EASING_TYPE }, "-=.3")
       .to("#mainText", 0.3, { x: textOX, y: textOY, opacity: 0 }, "-=.3")
-      .to("#main", 0.6, { clipPath: closed, ease: easingType }, "-=.3")
+      .to("#main", 0.6, { clipPath: closed, ease: EASING_TYPE }, "-=.3")
       .to("#alert-user-message", 0.3, { x: textOX, y: textOY, opacity: 0 }, "-=.5")
       .to("#alertHolder", 0.2, { opacity: 1 });
   });

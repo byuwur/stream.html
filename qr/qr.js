@@ -289,7 +289,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   };
 
   // ===== FIELD DEFAULTS =====
-  const fieldDefaults = {
+  const FIELD_DEFAULTS = {
     panelBorderWidth: 1,
     panelBorderStyle: "solid",
     panelBorderColor: "#EEEEEE1A",
@@ -302,7 +302,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     noticeFontSize: 13.44,
     noticeLineHeight: 15
   };
-  for (const [name, value] of Object.entries(fieldDefaults)) {
+  for (const [name, value] of Object.entries(FIELD_DEFAULTS)) {
     const field = resource.fields[name];
     field.default = value;
     delete field.styleDefault;
@@ -382,13 +382,13 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   const title = element("h1", "primary", settings.title);
   title.classList.toggle("gentle", settings.animation === "gentle");
-  const ecc = {
+  const ECC = {
     L: qrcodegen.QrCode.Ecc.LOW,
     M: qrcodegen.QrCode.Ecc.MEDIUM,
     Q: qrcodegen.QrCode.Ecc.QUARTILE,
     H: qrcodegen.QrCode.Ecc.HIGH
   }[settings.correction];
-  const qr = qrcodegen.QrCode.encodeSegments(qrcodegen.QrSegment.makeSegments(settings.content), ecc, 1, 40, -1, false),
+  const qr = qrcodegen.QrCode.encodeSegments(qrcodegen.QrSegment.makeSegments(settings.content), ECC, 1, 40, -1, false),
     modules = qr.size + settings.margin * 2;
   const canvas = element("canvas", "qr-code");
   const scale = Math.max(3, Math.floor(settings.size / modules));
@@ -731,9 +731,9 @@ var qrcodegen;
       for (let i = 0, k = 0; i < numBlocks; i++) {
         let dat = data.slice(k, k + shortBlockLen - blockEccLen + (i < numShortBlocks ? 0 : 1));
         k += dat.length;
-        const ecc = QrCode.reedSolomonComputeRemainder(dat, rsDiv);
+        const ECC = QrCode.reedSolomonComputeRemainder(dat, rsDiv);
         if (i < numShortBlocks) dat.push(0);
-        blocks.push(dat.concat(ecc));
+        blocks.push(dat.concat(ECC));
       }
       // Interleave (not concatenate) the bytes from every block into a single sequence
       let result = [];

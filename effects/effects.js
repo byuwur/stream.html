@@ -239,11 +239,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   };
 
   // ===== FIELD DEFAULTS =====
-  const fieldDefaults = {
+  const FIELD_DEFAULTS = {
     symbolFontSize: 10,
     symbolLineHeight: 11
   };
-  for (const [name, value] of Object.entries(fieldDefaults)) resource.fields[name].default = value;
+  for (const [name, value] of Object.entries(FIELD_DEFAULTS)) resource.fields[name].default = value;
 
   // Particle variation scales from the displayed symbol size and line height.
   resource.fields.symbolFontSize.styleValue = () => "";

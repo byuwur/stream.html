@@ -267,7 +267,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   };
 
   // ===== FIELD DEFAULTS =====
-  const fieldDefaults = {
+  const FIELD_DEFAULTS = {
     separatorFontSize: 18,
     panelBorderWidth: 0,
     panelBorderStyle: "solid",
@@ -282,7 +282,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     iconFontSize: 16,
     iconLineHeight: 18
   };
-  for (const [name, value] of Object.entries(fieldDefaults)) {
+  for (const [name, value] of Object.entries(FIELD_DEFAULTS)) {
     const field = resource.fields[name];
     field.default = value;
     delete field.styleDefault;
@@ -297,9 +297,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (value.length > 8000) return null;
     try {
       const entries = JSON.parse(value);
-      const keys = ["text", "prefix", "icon"];
-      if (!Array.isArray(entries) || entries.length > 40 || !entries.every((e) => e && keys.every((k) => typeof e[k] === "string" && e[k].length <= 160))) return null;
-      return entries.map((e) => Object.fromEntries(keys.map((k) => [k, e[k]])));
+      const KEYS = ["text", "prefix", "icon"];
+      if (!Array.isArray(entries) || entries.length > 40 || !entries.every((e) => e && KEYS.every((k) => typeof e[k] === "string" && e[k].length <= 160))) return null;
+      return entries.map((e) => Object.fromEntries(KEYS.map((k) => [k, e[k]])));
     } catch {
       return null;
     }

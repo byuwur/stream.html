@@ -240,7 +240,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   };
 
   // ===== FIELD DEFAULTS =====
-  const fieldDefaults = {
+  const FIELD_DEFAULTS = {
     panelBorderWidth: 0,
     panelBorderStyle: "solid",
     panelBorderColor: "#EEEEEE66",
@@ -254,7 +254,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     badgeIconFontSize: 20,
     badgeIconLineHeight: 23
   };
-  for (const [name, value] of Object.entries(fieldDefaults)) {
+  for (const [name, value] of Object.entries(FIELD_DEFAULTS)) {
     const field = resource.fields[name];
     field.default = value;
     delete field.styleDefault;

@@ -524,7 +524,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   };
 
   // ===== FIELD DEFAULTS =====
-  const fieldDefaults = {
+  const FIELD_DEFAULTS = {
     socialCardRadius: 4,
     socialCardBorderWidth: 0,
     socialCardBorderStyle: "solid",
@@ -573,7 +573,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     titleLineHeight: 82,
     subtitleLineHeight: 54
   };
-  for (const [name, value] of Object.entries(fieldDefaults)) {
+  for (const [name, value] of Object.entries(FIELD_DEFAULTS)) {
     const field = resource.fields[name];
     field.default = value;
     delete field.styleDefault;
@@ -581,7 +581,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   resource.fields.weekGap.zeroIsDefault = true;
 
   // ===== SCHEDULE ENTRIES =====
-  const dayLabels = {
+  const DAY_LABELS = {
     monday: "Lunes",
     tuesday: "Martes",
     wednesday: "Miércoles",
@@ -604,7 +604,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         typeof entries === "object" &&
         !Array.isArray(entries) &&
         Object.keys(entries).length <= 7 &&
-        Object.entries(entries).every(([day, text]) => Object.hasOwn(dayLabels, day) && typeof text === "string" && text.length <= 160)
+        Object.entries(entries).every(([day, text]) => Object.hasOwn(DAY_LABELS, day) && typeof text === "string" && text.length <= 160)
         ? entries
         : null;
     } catch {
@@ -690,7 +690,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         <div class="scheduleHead"></div>
         <div class="scheduleTime"></div>
       `;
-      entry.querySelector(".scheduleHead").textContent = dayLabels[day];
+      entry.querySelector(".scheduleHead").textContent = DAY_LABELS[day];
       entry.querySelector(".scheduleTime").textContent = text;
       document.getElementById("week").append(entry);
     }

@@ -383,7 +383,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   };
 
   // ===== FIELD DEFAULTS =====
-  const fieldDefaults = {
+  const FIELD_DEFAULTS = {
     remainingFontSize: 24,
     panelBorderWidth: 1,
     panelBorderStyle: "solid",
@@ -397,7 +397,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     progressLineHeight: 32,
     remainingLineHeight: 27
   };
-  for (const [name, value] of Object.entries(fieldDefaults)) {
+  for (const [name, value] of Object.entries(FIELD_DEFAULTS)) {
     const field = resource.fields[name];
     field.default = value;
     delete field.styleDefault;

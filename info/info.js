@@ -219,7 +219,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   };
 
   // ===== FIELD DEFAULTS =====
-  const fieldDefaults = {
+  const FIELD_DEFAULTS = {
     cardHeadingFontSize: 16,
     titleFontSize: 16,
     panelBorderWidth: 1,
@@ -236,7 +236,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     cardPadding: 18,
     cardRadius: 6
   };
-  for (const [name, value] of Object.entries(fieldDefaults)) {
+  for (const [name, value] of Object.entries(FIELD_DEFAULTS)) {
     const field = resource.fields[name];
     field.default = value;
     delete field.styleDefault;

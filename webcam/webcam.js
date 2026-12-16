@@ -307,7 +307,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   };
 
   // ===== FIELD DEFAULTS =====
-  const fieldDefaults = {
+  const FIELD_DEFAULTS = {
     labelSurfaceRadius: 16,
     labelSurfaceBorderWidth: 2,
     labelSurfaceBorderColor: "#ffffff66",
@@ -321,7 +321,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     labelFontSize: 24,
     labelLineHeight: 27
   };
-  for (const [name, value] of Object.entries(fieldDefaults)) {
+  for (const [name, value] of Object.entries(FIELD_DEFAULTS)) {
     const field = resource.fields[name];
     field.default = value;
     delete field.styleDefault;

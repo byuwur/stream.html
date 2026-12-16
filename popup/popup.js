@@ -221,7 +221,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   delete resource.fields.visualScale;
 
   // ===== FIELD DEFAULTS =====
-  const fieldDefaults = {
+  const FIELD_DEFAULTS = {
     iconColorMode: "auto",
     popupFilterShadow: "yes",
     popupFilterShadowColor: "#00000099",
@@ -237,7 +237,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     iconFontSize: 72,
     iconLineHeight: 100
   };
-  for (const [name, value] of Object.entries(fieldDefaults)) {
+  for (const [name, value] of Object.entries(FIELD_DEFAULTS)) {
     const field = resource.fields[name];
     field.default = value;
     delete field.styleDefault;
@@ -314,7 +314,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const nativeIn = byStream.elementMotion(settings, "overlay", "entrance").name === "default";
     const nativeOut = byStream.elementMotion(settings, "overlay", "exit").name === "default";
     const closedText = mode === "left" ? "inset(0% 100% 0% 0%)" : "inset(0% 0% 0% 100%)";
-    const openText = "inset(0% 0% 0% 0%)";
+    const OPEN_TEXT = "inset(0% 0% 0% 0%)";
     function showAccount(sequence, index, at) {
       const previous = index ? index - 1 : accounts.length - 1;
       sequence
@@ -342,7 +342,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         .to(icons, { duration: 0.1, x: () => -direction * iconNudge("x") }, "reveal")
         .to(square, { duration: 0.2, morphSVG: incoming }, "reveal")
         .to("#iconBox", { duration: 0.35, x: 0, ease: "power2.out" }, "reveal")
-        .to(textBox, { duration: 0.35, clipPath: openText, ease: "power2.out" }, "reveal")
+        .to(textBox, { duration: 0.35, clipPath: OPEN_TEXT, ease: "power2.out" }, "reveal")
         .set(textBox, { clipPath: "none" })
         .to(icons, { duration: 0.1, x: 0 }, "-=0.1")
         .to(square, { duration: 0.16, morphSVG: littleOut })
@@ -394,7 +394,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         .to(square, { duration: 0.2, morphSVG: littleIn }, "-=0.1")
         .to(icons, { duration: 0.1, x: 0 })
         .addLabel("close")
-        .set(textBox, { clipPath: openText }, "close")
+        .set(textBox, { clipPath: OPEN_TEXT }, "close")
         .to(square, { duration: 0.2, morphSVG: outgoing }, "close")
         .to("#iconBox", { duration: 0.32, x: () => direction * textWidth(), ease: "power2.in" }, "close")
         .to(textBox, { duration: 0.32, clipPath: closedText, ease: "power2.in" }, "close")
