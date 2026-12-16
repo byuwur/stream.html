@@ -238,7 +238,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   };
 
   // ===== FIELD DEFAULTS =====
-  const fieldDefaults = {
+  const FIELD_DEFAULTS = {
     panelBorderWidth: 1,
     panelBorderStyle: "solid",
     panelBorderColor: "#EEEEEE11",
@@ -250,7 +250,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     headingLineHeight: 18,
     messageLineHeight: 14.4
   };
-  for (const [name, value] of Object.entries(fieldDefaults)) {
+  for (const [name, value] of Object.entries(FIELD_DEFAULTS)) {
     const field = resource.fields[name];
     field.default = value;
     delete field.styleDefault;
@@ -271,6 +271,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
   function parseQuiet(value) {
+    // Quiet hours accept an empty field or a 24-hour HH:MM value.
     return value === "" || /^([01]\d|2[0-3]):[0-5]\d$/.test(value) ? value : null;
   }
 

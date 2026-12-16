@@ -1205,7 +1205,7 @@
   // ===== DATE, TIME, AND DURATION FORMATS =====
 
   // Keys are stored patterns; labels are examples for the editor and parameter reference.
-  const dateFormats = {
+  const DATE_FORMATS = {
     locale: "Localized date",
     "yyyy-MM-dd": "2026-10-18 (yyyy-MM-dd)",
     "yyyy/MM/dd": "2026/10/18 (yyyy/MM/dd)",
@@ -1218,7 +1218,7 @@
     "MMMM dd, yyyy": "October 18, 2026 (MMMM dd, yyyy)"
   };
 
-  const timeFormats = {
+  const TIME_FORMATS = {
     locale: "Localized time",
     "HH:mm:ss": "23:45:06 (HH:mm:ss)",
     "HH:mm": "23:45 (HH:mm)",
@@ -1228,7 +1228,7 @@
     "h:mm a": "3:45 PM (h:mm a)"
   };
 
-  const durationFormats = {
+  const DURATION_FORMATS = {
     clock: "01:02:03 (hours:minutes:seconds)",
     stopwatch: "62:03 (minutes:seconds)",
     hours: "01:02 (hours:minutes)",
@@ -1255,7 +1255,7 @@
         section: "Date & time",
         ...(dateWhen ? { when: dateWhen } : {}),
         description: "Gregorian dates; month names use the selected locale.",
-        options: dateFormats
+        options: DATE_FORMATS
       },
       timeFormat: {
         type: "select",
@@ -1263,7 +1263,7 @@
         label: "Time of day format",
         section: "Date & time",
         description: "Localized time follows the locale and hour settings.",
-        options: timeFormats
+        options: TIME_FORMATS
       }
     };
     if (locale)
@@ -1300,7 +1300,7 @@
   function dateTimeFormatter(pattern, locale, options) {
     if (pattern === "locale") return new Intl.DateTimeFormat(locale || undefined, options);
     // Intl supplies localized parts; the selected pattern controls their order and literal separators.
-    const types = {
+    const TYPES = {
       yyyy: "year",
       MMMM: "month",
       MMM: "month",
@@ -1315,13 +1315,15 @@
       a: "dayPeriod"
     };
     // Keep date fields in the split result alongside literal separators. Match longer month and hour fields before their shorter prefixes.
-    const tokens = pattern.split(/(yyyy|MMMM|MMM|MM|dd|HH|hh|H|h|mm|ss|a)/).filter(Boolean);
+    const tokens = pattern.split(new RegExp("(" + Object.keys(TYPES).join("|") + ")")).filter(Boolean);
+    const hasHour = pattern.includes("H") || pattern.includes("h");
+    const paddedHour = pattern.includes("HH") || pattern.includes("hh");
     const formatter = new Intl.DateTimeFormat(locale || undefined, {
       ...options,
       calendar: "gregory",
       numberingSystem: "latn",
       ...(pattern.includes("yyyy") ? { year: "numeric", month: pattern.includes("MMMM") ? "long" : pattern.includes("MMM") ? "short" : "2-digit", day: "2-digit" } : {}),
-      ...(/[Hh]/.test(pattern) ? { hour: /HH|hh/.test(pattern) ? "2-digit" : "numeric", minute: "2-digit", second: pattern.includes("ss") ? "2-digit" : undefined, hourCycle: pattern.includes("h") ? "h12" : "h23" } : {})
+      ...(hasHour ? { hour: paddedHour ? "2-digit" : "numeric", minute: "2-digit", second: pattern.includes("ss") ? "2-digit" : undefined, hourCycle: pattern.includes("h") ? "h12" : "h23" } : {})
     });
     /**
      * Return the locale-formatted parts used to assemble the selected date/time pattern.
@@ -1331,8 +1333,8 @@
     function formatToParts(value) {
       const parts = Object.fromEntries(formatter.formatToParts(value).map(({ type, value }) => [type, value]));
       return tokens.map((token) => {
-        const type = types[token] || "literal";
-        let value = types[token] ? parts[type] : token;
+        const type = TYPES[token] || "literal";
+        let value = TYPES[token] ? parts[type] : token;
         if (["yyyy", "MM", "dd", "HH", "hh", "mm", "ss"].includes(token)) value = value.padStart(token === "yyyy" ? 4 : 2, "0");
         if (token === "H" || token === "h") value = String(Number(value));
         return { type, value };
@@ -3194,12 +3196,11 @@
    */
   function parseTimestamp(value) {
     // Require a timezone and allow optional seconds and milliseconds so a timestamp identifies the same instant for every viewer.
-    if (value.length > 40 || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/.test(value)) return null;
-    // Date.parse can normalize impossible days; check the written calendar values before accepting it.
-    const [year, month, day, hour, minute, second = 0] = value
-      .match(/^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2})(?::([0-9]{2}))?/)
-      .slice(1)
-      .map(Number);
+    if (value.length > 40) return null;
+    const parts = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})$/.exec(value);
+    if (!parts) return null;
+    // Date.parse can normalize impossible days. Check the written calendar values first.
+    const [year, month, day, hour, minute, second] = parts.slice(1).map((part) => Number(part ?? 0));
     if (month < 1 || month > 12 || day < 1 || day > new Date(Date.UTC(year, month, 0)).getUTCDate() || hour > 23 || minute > 59 || second > 59 || !Number.isFinite(Date.parse(value))) return null;
     return value;
   }
@@ -3429,7 +3430,7 @@
     scrollItems,
     dateTimeFields,
     dateTimeFormatter,
-    durationFormats,
+    durationFormats: DURATION_FORMATS,
     formatDuration,
     initResource,
     preventOverlayInputDefaults,
