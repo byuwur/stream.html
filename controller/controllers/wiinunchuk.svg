@@ -222,7 +222,7 @@
     </g>
   </g>
   <g id="input-8" class="control stock-neutral" data-name="button-select" data-input="button:8"
-    data-label="−" data-bounds="336 223.89999 19.04001 19.04001"
+    data-label="-" data-bounds="336 223.89999 19.04001 19.04001"
     data-compact-transform="matrix(0.52521 0 0 0.52521 -86.4705 -51.59447)" data-order="4"
     data-compact-scale="0.52521">
     <g class="press-visual">
@@ -237,14 +237,14 @@
       <g class="word-label marking full-only-decoration">
         <text x="345.52000427246094" y="233.4199981689453" fill="var(--button-label-color, #85888b)"
           font-family="Arial, sans-serif" font-size="7.235203247070313" text-anchor="middle"
-          dominant-baseline="central">−
+          dominant-baseline="central">-
         </text>
       </g>
       <g class="compact-geometry word-label marking"
         transform="matrix(2.72 0 0 2.72 209.51994 56.61992)">
         <text x="50.0" y="65.0" fill="var(--button-label-color, #85888b)"
           font-family="Arial, sans-serif" font-size="3.5" text-anchor="middle"
-          dominant-baseline="central">−
+          dominant-baseline="central">-
         </text>
       </g>
     </g>
