@@ -93,7 +93,8 @@ test("generated distributions initialize with application networks blocked", { t
         if (format === "online" && url.href.startsWith(`${SPA_HOST}/`) && !config.externalStyles.includes(url.href)) {
           return route.fulfill({
             body: await dependencies.read(url),
-            contentType: contentTypes[path.extname(url.pathname)]
+            headers: { "Access-Control-Allow-Origin": "*" },
+            contentType: CONTENT_TYPES[path.extname(url.pathname)]
           });
         }
         if (["script", "stylesheet"].includes(route.request().resourceType()) && !config.externalStyles.includes(url.href) && url.hostname !== "fonts.googleapis.com") unexpected.push(url.href);
@@ -120,6 +121,7 @@ test("generated distributions initialize with application networks blocked", { t
       else {
         await page.locator("form[data-configurator] [name]").first().waitFor({ state: "attached" });
         await page.waitForFunction(() => !!document.querySelector("#overlay-url")?.value);
+        assert.ok(await page.evaluate(() => [byFont, byTransition, byAccessibility, byPrivacy, bySidebar].every((control) => control.initialized)));
         await page.frameLocator("#overlay-preview").locator("html[data-overlay]").waitFor({ state: "attached" });
         assert.ok(await page.evaluate(() => [...document.querySelectorAll("[data-editor-style]")].every((style) => style.media === "all")));
       }

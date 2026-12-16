@@ -57,6 +57,7 @@ async function loadAssets(files) {
     }
     assets.set(`${spaBase}${file}`, {
       body,
+      headers: { "Access-Control-Allow-Origin": "*" },
       contentType: file.endsWith(".css") ? "text/css" : "text/javascript"
     });
   }

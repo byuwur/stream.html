@@ -184,11 +184,12 @@ export async function formatHTML(tree) {
  * Expand declared asset arrays into ordered tags while preserving the lazy editor template.
  * @param {Object} tree Parsed resource document to update.
  * @param {string} entry Repository-relative source HTML path for local URL resolution.
- * @param {boolean} [includeLoader=true] Include the loader needed by editor distributions.
+ * @param {string} [format="online"] Online, standalone renderer, or offline bundle.
  * @returns {Object} Updated document.
  * @throws {Error} Rejects invalid groups, missing hosts, and unsupported dependency extensions.
  */
-export function expandAssets(tree, entry, includeLoader = true) {
+export function expandAssets(tree, entry, format = "online") {
+  const included = new Set();
   for (const list of nodes(tree).filter((node) => node.tagName === "script" && attr(node, "type") === "application/json" && (["shared-assets", "resource-assets"].includes(attr(node, "id")) || attr(node, "data-load") !== undefined))) {
     const shared = attr(list, "id") === "shared-assets";
     const runtime = shared || attr(list, "id") === "resource-assets";
@@ -197,9 +198,18 @@ export function expandAssets(tree, entry, includeLoader = true) {
     const host = `${source}@${SPA_VERSION || attr(list, "data-spa-version")}`;
     const files = JSON.parse(list.childNodes.map((node) => node.value || "").join(""));
     assert.ok(Array.isArray(files), `Dependency array required in ${entry}`);
-    if (shared && includeLoader) files.unshift({ path: "/_load.min.js", optional: false });
+    if (shared && format !== "standalone") files.unshift({ path: "/_load.min.js", optional: false });
+    // Offline editors have no script URL for dynamic imports. Inline missing controls before common.
+    if (format === "bundle") {
+      const common = files.findIndex((file) => (file.path ?? file) === "/_common.min.js");
+      if (common >= 0) {
+        const controls = ["fonts", "transitions", "accessibility", "privacy", "sidebar"].map((name) => `/_${name}.min.js`);
+        files.splice(common, 0, ...controls.filter((file) => !included.has(file)));
+      }
+    }
     const imports = files.map((file) => {
       const { path: filePath, attributes = {} } = typeof file === "string" ? { path: file } : file;
+      included.add(filePath);
       const url = filePath.startsWith("/") ? new URL(`${host}${filePath}`) : new URL(filePath, localURL(entry));
       const stylesheet = url.pathname.endsWith(".css");
       assert.ok(stylesheet || url.pathname.endsWith(".js"), `Unsupported dependency in ${entry}: ${filePath}`);
@@ -760,7 +770,7 @@ async function buildRelease(tag) {
      * @returns {Promise<Buffer>} Formatted HTML with the configured favicon and preserved minified payloads.
      */
     async function generate(resource, format, artworkMode = "remote", images = []) {
-      const tree = expandAssets(parse(resource.source.toString()), resource.entry, format !== "standalone");
+      const tree = expandAssets(parse(resource.source.toString()), resource.entry, format);
       const all = nodes(tree);
       const entryURL = localURL(resource.entry);
       const body = all.find((node) => node.tagName === "body");

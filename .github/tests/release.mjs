@@ -240,7 +240,9 @@ test("release expansion honors external sources and preserves explicit local edi
   assert.ok(sources.includes("../configurator.css"));
   assert.ok(sources.includes("../configurator.js"));
   assert.ok(sources.includes("./mapping.js"));
-  assert.ok(sources.indexOf("../configurator.css") > sources.indexOf(`${host}/_transitions.min.js`), "Local overrides follow the external import group");
+  const common = sources.indexOf(`${host}/_common.min.js`);
+  assert.ok(common >= 0 && sources.indexOf("../configurator.css") > common, "Local overrides follow the external import group");
+  assert.ok(!sources.includes(`${host}/_transitions.min.js`));
   assert.ok(!all.some((node) => node.tagName === "script" && attr(node, "type") === "application/json"));
 });
 

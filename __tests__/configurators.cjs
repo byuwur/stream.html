@@ -12,7 +12,12 @@ const coreOnly = process.env.STREAM_CORE_ONLY === "1";
 const EDITOR_ASSETS = [
   ...runtimeAssets,
   "_transitions.css",
-  "_transitions.min.css",
+  "_accessibility.css",
+  "_privacy.css",
+  "_sidebar.css",
+  "_accessibility.min.js",
+  "_privacy.min.js",
+  "_sidebar.min.js",
   "_transitions.min.js",
   "js/jquery.min.js",
   "js/dropzone.min.js",
@@ -71,19 +76,6 @@ test("catalog activates privacy controls and counts each selected resource until
   const page = await browser.newPage();
   page.setDefaultTimeout(8000);
   await serve(page, await loadAssets(EDITOR_ASSETS), false, "https://stream.byuwur.co/");
-  // Exercise the host contract independently of the published SPA component.
-  await page.route("**/_privacy.min.js", (route) =>
-    route.fulfill({
-      contentType: "text/javascript",
-      body: `window.byCommon.initPrivacyControls = ({ onChoice }) => {
-      const button = document.createElement("button");
-      button.textContent = "Reject";
-      button.onclick = () => onChoice("no");
-      document.body.append(button);
-      return { update(active, saved) { button.hidden = !active || !!saved; } };
-    };`
-    })
-  );
   const visits = [];
   await page.route("https://byuwur.co/usage.php", (route) => {
     visits.push(route.request().postData());
@@ -119,6 +111,11 @@ test("sidebar help uses the shared flyout and the same links in the mobile accor
   await build.waitFor();
   const versions = await page.evaluate(() => [byConfigurator.VERSION, byStream.SPA_VERSION]);
   assert.ok((await build.innerText()).startsWith(`app: v${versions[0]} · spa: ${versions[1]} · resource: v`));
+  const tools = page.locator("#accessibility-toggle");
+  await tools.click();
+  assert.equal(await tools.getAttribute("aria-expanded"), "true");
+  await tools.press("Escape");
+  assert.equal(await tools.getAttribute("aria-expanded"), "false");
   const help = page.getByRole("button", { name: "Help & navigation" });
   const links = page.locator("#config-navigation");
   await help.click();
@@ -132,6 +129,9 @@ test("sidebar help uses the shared flyout and the same links in the mobile accor
   await help.click();
   await page.locator("#config-navigation.show").waitFor();
   assert.ok(await links.getByRole("link", { name: "Parameter reference" }).isVisible());
+  await build.scrollIntoViewIfNeeded();
+  const corner = await build.boundingBox();
+  assert.ok(corner.x + corner.width <= (await tools.boundingBox()).x);
 });
 
 // ===== DEMO EXPORTS AND CONFIGURATION ROUND TRIPS =====

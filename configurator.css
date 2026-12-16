@@ -40,8 +40,8 @@ body {
   --preview-grid-b: #333;
   --about-link-color: #aab;
 }
-.bywr-configurator :is(.preview-panel, .config-footer) a:hover,
-.bywr-configurator :is(.preview-panel, .config-footer) a:hover * {
+.bywr-configurator .preview-panel a:hover,
+.bywr-configurator .preview-panel a:hover * {
   color: var(--primary-foreground) !important;
 }
 .bywr-configurator #theme-toggle {
@@ -433,11 +433,6 @@ body {
   gap: 0.25rem;
   min-height: 1.5rem;
   white-space: nowrap;
-}
-/* Keep the shared controls clear of footer content and their menu within the viewport. */
-.bywr-configurator #bywr-accessibility {
-  top: auto;
-  z-index: 1030;
 }
 @media (max-width: 48rem) {
   .bywr-configurator .settings-panel,

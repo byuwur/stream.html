@@ -931,56 +931,7 @@
               </footer>
             </section>
           </div>
-          <div id="bywr-accessibility" class="uncolor-links bottom-0 flex-column-reverse">
-            <a href="#" id="accessibility-toggle" role="button" aria-expanded="false" data-bs-toggle="tooltip" title="Accessibility tools" aria-label="Accessibility tools" aria-controls="bywr-accessibility-buttons">
-              <i class="fa-solid fa-universal-access" aria-hidden="true"></i>
-            </a>
-            <div id="bywr-accessibility-buttons" hidden>
-              <a href="javascript:byCommon.accessibilityText('plus');" role="button" data-bs-toggle="tooltip" title="Increase text" aria-label="Increase text">
-                <i class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i>
-              </a>
-              <a href="javascript:byCommon.accessibilityText();" role="button" data-bs-toggle="tooltip" title="Reset text" aria-label="Reset text">
-                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-              </a>
-              <a href="javascript:byCommon.accessibilityText('minus');" role="button" data-bs-toggle="tooltip" title="Decrease text" aria-label="Decrease text">
-                <i class="fa-solid fa-magnifying-glass-minus" aria-hidden="true"></i>
-              </a>
-              <a href="javascript:byCommon.accessibilityMotion();" role="button" data-bs-toggle="tooltip" title="Reduce motion" aria-label="Reduce motion">
-                <i class="fa-solid fa-wind" aria-hidden="true"></i>
-              </a>
-              <a href="javascript:byCommon.accessibilityDyslexia();" role="button" data-bs-toggle="tooltip" title="Dyslexia font" aria-label="Dyslexia font">
-                <i class="fa-solid fa-font" aria-hidden="true"></i>
-              </a>
-              <a href="javascript:byCommon.accessibilityWordSpacing();" role="button" data-bs-toggle="tooltip" title="Word spacing" aria-label="Word spacing">
-                <i class="fa-solid fa-text-width" aria-hidden="true"></i>
-              </a>
-              <a href="javascript:byCommon.accessibilityHighlightLinks();" role="button" data-bs-toggle="tooltip" title="Highlight links" aria-label="Highlight links">
-                <i class="fa-solid fa-link" aria-hidden="true"></i>
-              </a>
-              <a href="javascript:byCommon.accessibilityHighContrast();" role="button" data-bs-toggle="tooltip" title="High contrast" aria-label="High contrast">
-                <i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i>
-              </a>
-              <a href="javascript:byCommon.accessibilityHighContrast('invertchropia');" role="button" data-bs-toggle="tooltip" title="Invert colors" aria-label="Invert colors">
-                <i class="fa-solid fa-droplet" aria-hidden="true"></i>
-              </a>
-              <a href="javascript:byCommon.accessibilityHighContrast('monochropia');" role="button" data-bs-toggle="tooltip" title="Grayscale" aria-label="Grayscale">
-                <i class="fa-solid fa-droplet-slash" aria-hidden="true"></i>
-              </a>
-              <a href="javascript:byCommon.accessibilityHighContrast('protanopia');" role="button" data-bs-toggle="tooltip" title="Protanopia filter" aria-label="Protanopia filter">
-                <i class="fa-solid fa-eye" aria-hidden="true"></i>
-              </a>
-              <a href="javascript:byCommon.accessibilityHighContrast('deuteranopia');" role="button" data-bs-toggle="tooltip" title="Deuteranopia filter" aria-label="Deuteranopia filter">
-                <i class="fa-solid fa-eye-slash" aria-hidden="true"></i>
-              </a>
-              <a href="javascript:byCommon.accessibilityHighContrast('tritanopia');" role="button" data-bs-toggle="tooltip" title="Tritanopia filter" aria-label="Tritanopia filter">
-                <i class="fa-solid fa-eye-low-vision" aria-hidden="true"></i>
-              </a>
-            </div>
-          </div>
-          <!-- Help navigation. -->
-          <footer class="config-footer d-flex flex-column flex-lg-row align-items-center gap-2 border-top p-2 text-body-secondary flex-shrink-0">
-            <small class="config-info text-nowrap">configurator v${byConfigurator.VERSION} · resource v${resource.version}</small>
-          </footer>
+          <div id="bywr-accessibility" data-position="bottom-right"></div>
         </main>
       `);
       const toolID = $("html").attr("data-tool");
@@ -2727,6 +2678,7 @@
         const optional = parameterRules[input.name].optional;
         jqInput.addClass("font-monospace").attr("placeholder", optional && !parameterRules[input.name].default ? "Off" : parameterRules[input.name].default);
         const picker = Pickr.create({
+          i18n: byCommon.widgetLabels("pickr"),
           el: jqSwatch.children()[0],
           theme: "classic",
           position: "bottom-start",
@@ -3267,7 +3219,6 @@
         showSection("advanced");
       });
       jqHost.find('.settings-toolbar [data-bs-toggle="tooltip"]').attr({ "data-bs-placement": "bottom", "data-bs-fallback-placements": '["bottom"]' });
-      jqHost.find('#bywr-accessibility [data-bs-toggle="tooltip"]').attr({ "data-bs-placement": "left", "data-bs-fallback-placements": '["left"]' });
       if (typeof global.Popper?.createPopper === "function") byCommon.initBootstrap({ tooltipsOnly: true, root: jqHost[0] });
       else $("#advanced-options").removeAttr("data-bs-toggle");
       const previewSize = $("#preview-viewport")[0].viewBox.baseVal;
@@ -3831,13 +3782,6 @@
       jqForm.on("reset", cancelImageInputs);
       if (resource.presets) initAppearancePresets();
       initTimestampFields(Object.keys(resource.fields).filter((name) => resource.fields[name].type === "datetime"));
-      $("#accessibility-toggle").on("click", function (event) {
-        event.preventDefault();
-        const menu = $("#bywr-accessibility-buttons");
-        const visible = menu.prop("hidden") || menu.hasClass("animate__fadeOut");
-        setVisible(menu, visible);
-        $(this).attr("aria-expanded", String(visible));
-      });
       initTheme();
       initTools();
       initFontPickers();
@@ -4107,7 +4051,6 @@
       frameReady = false,
       page,
       controls,
-      loadingControls = false,
       configured = false;
     function tag(...args) {
       if (frameReady) frame.contentWindow.gtag(...frame.contentWindow.structuredClone(args));
@@ -4331,34 +4274,14 @@
       sync();
     }
     function mount() {
-      if (!page || controls || loadingControls) return;
-      const initialize = () => {
-        loadingControls = false;
-        if (!page) return;
-        controls = window.byCommon.initPrivacyControls({
-          policyURL: "https://byuwur.co/privacy/stream.html",
-          cookiesURL: "https://byuwur.co/cookies/stream.html",
-          message: "We count page views and selected actions by project and, when available, country, without browser identifiers. Accept adds Google Analytics cookies across the listed sites. Reject keeps only the basic page-view count.",
-          dismissalDomain: production ? "byuwur.co" : undefined,
-          onChoice: production ? saveChoice : undefined
-        });
-        const advanced = document.querySelector("[data-privacy-settings]");
-        if (advanced) advanced.hidden = false;
-        sync();
-      };
-      if (window.byCommon?.initPrivacyControls) {
-        initialize();
-        return;
-      }
-      loadingControls = true;
-      const script = document.createElement("script");
-      script.referrerPolicy = "no-referrer";
-      script.src = "https://cdn.jsdelivr.net/gh/byuwur/spa.js@v20.18/_privacy.min.js";
-      script.onload = initialize;
-      script.onerror = () => {
-        loadingControls = false;
-      };
-      document.head.append(script);
+      if (!page || controls || !global.byPrivacy?.initialized) return;
+      controls = global.byPrivacy.init({
+        policyURL: "https://byuwur.co/privacy/stream.html",
+        cookiesURL: "https://byuwur.co/cookies/stream.html",
+        message: "We count page views and selected actions by project and, when available, country, without browser identifiers. Accept adds Google Analytics cookies across the listed sites. Reject keeps only the basic page-view count.",
+        dismissalDomain: production ? "byuwur.co" : undefined,
+        onChoice: production ? saveChoice : undefined
+      });
     }
     // ===== NAVIGATION AND LINK CLICKS =====
     function navigate() {
@@ -4420,7 +4343,7 @@
   // ===== STARTUP =====
   async function startConfigurator() {
     // Resource handlers may still be decoding compressed settings when DOMContentLoaded reaches us.
-    await byStream.ready;
+    await Promise.all([byStream.ready, global.byCommon.ready]);
     const jqueryURL = $('script[src$="/js/jquery.min.js"]').prop("src");
     if (!global.Dropzone && jqueryURL && global.byLoad) await global.byLoad([{ path: new URL("dropzone.min.js", jqueryURL).href, optional: true }]);
     const parameters = global.byStreamResource?.urlParameters;
@@ -4430,12 +4353,13 @@
   }
   if (landing) {
     // Only the landing page loads its catalog before the deferred jQuery and Select2 scripts.
-    document.addEventListener("DOMContentLoaded", () => {
+    document.addEventListener("DOMContentLoaded", async () => {
       $ = global.jQuery;
+      await global.byCommon?.ready;
+      if (!preferenceResource && document.getElementById("site-analytics-frame")) initSiteAnalytics();
     });
   } else if (document.readyState === "loading") $(document).one("DOMContentLoaded", startConfigurator);
   else startConfigurator();
 
-  if (!preferenceResource && document.getElementById("site-analytics-frame") && !global.byStreamResource) initSiteAnalytics();
   byConfigurator.initialized = true;
 })(window);

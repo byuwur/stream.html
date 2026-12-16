@@ -45,7 +45,7 @@
 
   <body>
     <!-- ===== SHARED IMPORTS: resource and configurator ===== -->
-    <script type="application/json" id="shared-assets" data-source="https://cdn.jsdelivr.net/gh/byuwur/spa.js" data-spa-version="v20.18">
+    <script type="application/json" id="shared-assets" data-source="https://cdn.jsdelivr.net/gh/byuwur/spa.js" data-spa-version="v23">
       [
         { "path": "/css/animate.min.css", "optional": true },
         { "path": "/css/fontawesome.min.css", "optional": true },
@@ -55,7 +55,7 @@
     </script>
 
     <!-- ===== RESOURCE ===== -->
-    <script type="application/json" id="resource-assets" data-source="https://cdn.jsdelivr.net/gh/byuwur/spa.js" data-spa-version="v20.18">
+    <script type="application/json" id="resource-assets" data-source="https://cdn.jsdelivr.net/gh/byuwur/spa.js" data-spa-version="v23">
       [{ "path": "/js/gsap.min.js", "optional": false }]
     </script>
     <link rel="stylesheet" href="../resources.css" data-renderer-style />
@@ -124,7 +124,7 @@
 
     <!-- ===== CONFIGURATOR ===== -->
     <template id="configurator-assets">
-      <script type="application/json" data-load data-source="https://cdn.jsdelivr.net/gh/byuwur/spa.js" data-spa-version="v20.18">
+      <script type="application/json" data-load data-source="https://cdn.jsdelivr.net/gh/byuwur/spa.js" data-spa-version="v23">
         [
           { "path": "/css/bootstrap.min.css", "optional": false },
           { "path": "/css/pickr.min.css", "optional": false },
@@ -135,8 +135,7 @@
           { "path": "/js/popper.min.js", "optional": false },
           { "path": "/js/bootstrap.min.js", "optional": false },
           { "path": "/js/pickr.min.js", "optional": false },
-          { "path": "/_common.min.js", "optional": false },
-          { "path": "/_transitions.min.js", "optional": true }
+          { "path": "/_common.min.js", "optional": false }
         ]
       </script>
       <link rel="stylesheet" href="../configurator.css" data-editor-style media="not all" />
