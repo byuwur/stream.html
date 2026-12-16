@@ -900,6 +900,7 @@
                     </a>
                   </li>
                 </ul>
+                <small class="config-info me-5 me-md-0" data-sidebar-version>app: v${byConfigurator.VERSION} · spa: ${byStream.SPA_VERSION} · resource: v${resource.version}</small>
               </footer>
             </aside>
             <!-- Scaled view of the actual overlay. -->

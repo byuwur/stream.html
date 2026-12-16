@@ -115,6 +115,10 @@ test("sidebar help uses the shared flyout and the same links in the mobile accor
   page.setDefaultTimeout(8000);
   await serve(page, await loadAssets(EDITOR_ASSETS));
   await page.goto("https://stream.test/badge/?label=LIVE#configure");
+  const build = page.locator(".project-links [data-sidebar-version]");
+  await build.waitFor();
+  const versions = await page.evaluate(() => [byConfigurator.VERSION, byStream.SPA_VERSION]);
+  assert.ok((await build.innerText()).startsWith(`app: v${versions[0]} · spa: ${versions[1]} · resource: v`));
   const help = page.getByRole("button", { name: "Help & navigation" });
   const links = page.locator("#config-navigation");
   await help.click();
