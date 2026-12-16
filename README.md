@@ -353,7 +353,7 @@ The form opens with **General** and **Appearance**, followed by the elements in 
 
 Generated settings use dotted keys in URLs and JSON, such as `socialHeading.fontSize`, `coverImage.rotateY`, and `coverImage.marginRight`. Older URLs and JSON still load. The parameter reference in each configurator lists its available keys and defaults.
 
-Each text field has a **Text overflow** choice under **Typography**. **Wrap** uses additional lines, **No wrap (clip)** cuts off the line at its edge, and **Ellipsis** marks the cutoff with an ellipsis. Choose **Ticker scroll** to scroll overflowing text independently of other animations. Short text stays still. **Layout default** uses the resource’s formatting. The Now Playing title scrolls by default and uses an ellipsis when Animate is off or the system requests reduced motion. Its title, artist, and album can each use a different mode.
+Each text field has a **Text overflow** choice under **Typography**. **Wrap** uses additional lines, **No wrap (clip)** cuts off the line at its edge, and **Ellipsis** marks the cutoff with an ellipsis. Choose **Ticker scroll** to scroll overflowing text independently of other animations. Short text stays still. **Layout default** uses the resource's formatting. The Now Playing title scrolls by default and uses an ellipsis when Animate is off or the system requests reduced motion. Its title, artist, and album can each use a different mode.
 
 **Animation in** and **Animation out** start **Off**. In Input History they affect each entry. In Main Scene Socials they affect each account card as it rotates through. Quotes, sponsor cards, lower thirds, reminders, ticker messages, and draws animate when their content changes. Headings and controls stay in place. Scroll effects replay as each ticker item or credit line enters and leaves view. Individual parts can also have their own effect. Choose **Default** for built-in motion. [Animate.css effects](https://animate.style/) start at **300 ms** with the **Ease** curve. You can choose another curve, enter a custom cubic Bézier, or adjust the **Travel distance**, which defaults to **10%** of the moving effect's original distance.
 
@@ -394,7 +394,7 @@ byStream.receiveNative({ version: 1, channel: "reset" });
 
 - Keyboard supplies up to 256 unique case-sensitive physical codes (1–40 ASCII alphanumerics starting with a letter). Counter uses rising edges after the first snapshot, including after reset or expiry.
 - Mouse supplies unique held DOM button indices 0–4. Movement is in pixels and signed vertical wheel units indicate direction. Each delta is finite and within ±4096. Start with zero deltas and send zeros in heartbeats. A new movement or scroll belongs to exactly one sequence number.
-- Controller supplies up to eight distinct indices 0–7, a nonempty device ID of up to 128 characters, up to 64 button pressures from 0 to 1, and up to 32 axes from −1 to 1. Omitting a device disconnects it. Keyboard snapshots can drive Controller's keyboard player.
+- Controller supplies up to eight distinct indices 0–7, a nonempty device ID of up to 128 characters, up to 64 button pressures from 0 to 1, and up to 32 axes from -1 to 1. Omitting a device disconnects it. Keyboard snapshots can drive Controller's keyboard player.
 - Media accepts title, artist and album strings up to 512 characters each. Use an empty string for missing art or text. Cover URLs use the resource image rules and a 65,536-character limit. Duration and position are finite seconds from 0 to 604800. Position clamps to known duration. A duration of zero hides the timeline and times. Each snapshot replaces the track, position and state (`playing`, `paused` or `stopped`). Only playing advances. Stopped, unavailable and expired media use the configured idle display.
 - Reset releases all subscribed native channels in that document. It preserves the Counter value. Subscriptions end with their renderer.
 
@@ -428,7 +428,7 @@ The form handles encoding and list add/edit/reorder/remove. Colors use 3/4/6/8 h
 
 Timer, Timeline, Reminder and timed Randomizer start on page load. Enable **Use fixed start time** (`useStartTime=yes`) to keep the same timestamp across reloads and shared links, including older links. Timeline otherwise uses `duration` (default 3600 seconds). Timer deadline mode uses its absolute end time and Restart starts on load. Schedule uses calendar dates.
 
-Most sliders and number-field arrows step by one. Type decimals or values outside the slider’s range in the number box, within the field’s limits. Counts require integers, outline multipliers step by 0.1, and Social popup font weight steps by 100. Colors accept HEX and alpha. Fonts can use Google, system or installed families. Every overlay has a transparent canvas. The BONYUR preset restores its card palette. Backdrop blur samples the browser page only. Animate, shadow and glow are independent controls.
+Most sliders and number-field arrows step by one. Type decimals or values outside the slider's range in the number box, within the field's limits. Counts require integers, outline multipliers step by 0.1, and Social popup font weight steps by 100. Colors accept HEX and alpha. Fonts can use Google, system or installed families. Every overlay has a transparent canvas. The BONYUR preset restores its card palette. Backdrop blur samples the browser page only. Animate, shadow and glow are independent controls.
 
 #### Shorter URLs
 
@@ -526,7 +526,7 @@ Keyboard history can include every received input or just displayed controls. Co
 | `rotation` | Maximum steering-wheel rotation, `0`-`360` degrees; default `120`. |
 | `mapping` | Custom Mapping binding array; `[]` uses defaults. Legacy `{"mapping":[...]}` works. |
 | `mirror`, `fitMargin` | Mirror artwork horizontally; viewport fit margin in pixels (default `16`). |
-| `overlay.visualOffsetX`, `overlay.visualOffsetY` | Signed pixel offsets from each player’s viewport position. Both default to `0`. |
+| `overlay.visualOffsetX`, `overlay.visualOffsetY` | Signed pixel offsets from each player's viewport position. Both default to `0`. |
 
 - Nintendo: `nes`, `famicom`, `snes`, `superfamicom`, `n64`, `gcn`, `wii`, `wiinunchuk`, `wiiclassic`, `wiiupro`, `wiiu`, `joycon`, `switchpro`.
 - PlayStation: `ps`, `ds2`, `ds3`, `ds4`, `ds5`.
@@ -610,7 +610,7 @@ Declare visual parts in the resource's `elements` map, with a stable camelCase I
 2. [Add a tool](#add-a-tool)
 3. [Dependencies and local files](#dependencies-and-local-files)
 
-Define overlay fields and rendering in `resource.js` and each tool’s resource script. Use `configurator.html` as the editor template. The catalog and settings UI live in `configurator.js`. Keep jQuery, Select2 and other editor-only dependencies in the host.
+Define overlay fields and rendering in `resource.js` and each tool's resource script. Use `configurator.html` as the editor template. The catalog and settings UI live in `configurator.js`. Keep jQuery, Select2 and other editor-only dependencies in the host.
 
 ### Resource contract
 
