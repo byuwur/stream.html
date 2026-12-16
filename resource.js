@@ -163,11 +163,12 @@
         const host = assetHost(source);
         const files = [];
         for (const file of JSON.parse(source.textContent)) {
-          const entry = typeof file === "string" ? { path: file, optional: /\/fontawesome\.min\.css(?:[?#]|$)/i.test(file) } : file;
-          files.push({ ...entry, path: entry.path.startsWith("/") ? `${host}${entry.path}` : entry.path });
-        }
-        for (const file of files) {
-          if (/\.css(?:[?#]|$)/i.test(file.path)) file.attributes = { ...file.attributes, "data-editor-style": "", media: "not all" };
+          const entry = typeof file === "string" ? { path: file } : file;
+          const path = entry.path.startsWith("/") ? host + entry.path : entry.path;
+          const filename = new URL(path, document.baseURI).pathname.toLowerCase();
+          if (typeof file === "string") entry.optional = filename.endsWith("/fontawesome.min.css");
+          if (filename.endsWith(".css")) entry.attributes = { ...entry.attributes, "data-editor-style": "", media: "not all" };
+          files.push({ ...entry, path });
         }
         await global.byLoad(files);
         continue;

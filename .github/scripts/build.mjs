@@ -316,8 +316,9 @@ async function readTaggedAsset(url) {
   try {
     return readBlob(file);
   } catch (error) {
-    const source = file.replace(/\.min(?=\.(js|css)$)/, "");
-    if (source === file) throw error;
+    const { name, ext } = path.posix.parse(file);
+    if (![".js", ".css"].includes(ext) || !name.endsWith(".min")) throw error;
+    const source = file.slice(0, -(".min" + ext).length) + ext;
     const { code } = await transform(readBlob(source), { loader: path.extname(source).slice(1), minify: true, target: "es2022", legalComments: "inline" });
     return Buffer.from(code);
   }
@@ -342,7 +343,7 @@ async function readSPAAsset(url, cache) {
   try {
     const response = await fetch(url, { signal: AbortSignal.timeout(30000), redirect: "error" });
     assert.ok(response.ok, `Unable to resolve ${url}: HTTP ${response.status}`);
-    assert.ok(!/text\/html/i.test(response.headers.get("content-type") || ""), `Expected dependency, received HTML: ${url}`);
+    assert.ok(!response.headers.get("content-type")?.toLowerCase().includes("text/html"), `Expected dependency, received HTML: ${url}`);
     body = Buffer.from(await response.arrayBuffer());
     assert.ok(body.length && body.length <= 20 * 1024 * 1024, `Invalid dependency size: ${url}`);
   } catch (error) {
@@ -412,11 +413,12 @@ export async function dependencyReader() {
      */
     async minified(url, source, commit, { directory = root, request = fetch } = {}) {
       url = new URL(url);
-      if (url.protocol !== "file:" || !/\.(?:js|css)$/.test(url.pathname) || /\.min\.(?:js|css)$/.test(url.pathname)) return null;
+      const { name, ext } = path.posix.parse(url.pathname);
+      if (url.protocol !== "file:" || ![".js", ".css"].includes(ext) || name.endsWith(".min")) return null;
       assert.match(commit, /^[0-9a-f]{40}$/);
       const relative = path.relative(directory, fileURLToPath(url)).split(path.sep).join("/");
       if (relative.startsWith("../") || path.isAbsolute(relative)) return null;
-      const remote = `https://cdn.jsdelivr.net/gh/${config.repository}@${commit}/${relative.replace(/\.(js|css)$/, ".min.$1")}`;
+      const remote = `https://cdn.jsdelivr.net/gh/${config.repository}@${commit}/${relative.slice(0, -ext.length) + ".min" + ext}`;
       const key = `minified:${remote}:${sha256(source)}`;
       if (pending.has(key)) return pending.get(key);
       const result = (async () => {
@@ -444,7 +446,7 @@ export async function dependencyReader() {
           let response;
           try {
             response = await request(remote, { signal: AbortSignal.timeout(10000), redirect: "error" });
-            if (!response.ok || /text\/html/i.test(response.headers.get("content-type") || "")) return null;
+            if (!response.ok || response.headers.get("content-type")?.toLowerCase().includes("text/html")) return null;
             body = Buffer.from(await response.arrayBuffer());
           } catch {
             return null;

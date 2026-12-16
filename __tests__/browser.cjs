@@ -16,7 +16,7 @@ const { chromium, firefox, webkit } = require("playwright");
 const root = path.join(__dirname, "..");
 const spaVersion = readFileSync(path.join(root, "resource.js"), "utf8").match(/byStream\.SPA_VERSION = "([^"]+)"/)[1];
 const spaBase = `https://cdn.jsdelivr.net/gh/byuwur/spa.js@${spaVersion}/`;
-const runtimeAssets = ["css/animate.min.css", "_load.min.js", "_functions.min.js", "_fonts.min.js", "js/gsap.min.js", "js/morphSVGplugin.min.js"];
+const RUNTIME_ASSETS = ["css/animate.min.css", "_load.min.js", "_functions.min.js", "_fonts.min.js", "js/gsap.min.js", "js/morphSVGplugin.min.js"];
 const engine = process.env.BROWSER_ENGINE || "chromium";
 assert.ok(["chromium", "firefox", "webkit"].includes(engine), "Unsupported BROWSER_ENGINE");
 
@@ -51,7 +51,9 @@ async function loadAssets(files) {
       body = await fs.readFile(path.join(directory, file));
     } catch (error) {
       if (error.code !== "ENOENT") throw error;
-      body = await fs.readFile(path.join(directory, file.replace(/\.min(?=\.(?:css|js)$)/, "")));
+      const suffix = [".min.js", ".min.css"].find((ext) => file.endsWith(ext));
+      if (!suffix) throw error;
+      body = await fs.readFile(path.join(directory, file.slice(0, -suffix.length) + path.extname(file)));
     }
     assets.set(`${spaBase}${file}`, {
       body,
@@ -138,4 +140,4 @@ async function serve(page, assets, standalone = false, baseURL = "https://stream
 }
 
 // ===== SUITE FIXTURES =====
-module.exports = { root, runtimeAssets, launchBrowser, loadAssets, resourceNames, standaloneHTML, serve };
+module.exports = { root, runtimeAssets: RUNTIME_ASSETS, launchBrowser, loadAssets, resourceNames, standaloneHTML, serve };
