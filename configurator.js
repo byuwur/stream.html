@@ -701,7 +701,7 @@
     const jsonInput = $("#settings-json")[0];
     const imageInputs = new Map();
     const imageOptions = { base64MaxBytes: 16384, providers: [], ...byConfigurator.imageOptions };
-    const imageUploadEndpoint = "https://stream.byuwur.co/upload_image.php";
+    const IMAGE_UPLOAD_ENDPOINT = "https://stream.byuwur.co/upload_image.php";
 
     // ===== GENERATED FORM =====
 
@@ -1769,7 +1769,7 @@
 
     /** Enforce the separate 16 KiB embedding limit without restricting manual remote paths. */
     function imageValueAllowed(value) {
-      if (!/^data:/i.test(value)) return true;
+      if (String(value).slice(0, 5).toLowerCase() !== "data:") return true;
       const encoded = value.slice(value.indexOf(",") + 1);
       const bytes = (encoded.length * 3) / 4 - (encoded.endsWith("==") ? 2 : encoded.endsWith("=") ? 1 : 0);
       return byStream.safeImage(value) && bytes <= imageOptions.base64MaxBytes;
@@ -1891,7 +1891,7 @@
           const body = new FormData();
           body.append("provider", selected);
           body.append("fileToUpload", file);
-          const response = await fetch(imageUploadEndpoint, {
+          const response = await fetch(IMAGE_UPLOAD_ENDPOINT, {
             method: "POST",
             body,
             signal,
@@ -1899,12 +1899,12 @@
           });
           const responseText = await response.text();
           const value = responseText.trim();
-          if (!response.ok || !/^https:\/\//i.test(value) || !byStream.safeImage(value)) {
+          if (!response.ok || !value.toLowerCase().startsWith("https://") || !byStream.safeImage(value)) {
             const reason = response.ok ? `Upload endpoint returned an invalid image URL (HTTP ${response.status})` : `Upload endpoint returned HTTP ${response.status}`;
             const error = new Error(`${reason}: ${value.slice(0, 500) || "Empty response."}`);
             error.upload = {
               provider: selected,
-              endpoint: imageUploadEndpoint,
+              endpoint: IMAGE_UPLOAD_ENDPOINT,
               status: response.status,
               statusText: response.statusText,
               diagnostic: response.headers.get("X-Upload-Diagnostic"),
@@ -2003,7 +2003,7 @@
               error,
               error.upload || {
                 provider: selected,
-                endpoint: selected === "base64" ? undefined : imageUploadEndpoint
+                endpoint: selected === "base64" ? undefined : IMAGE_UPLOAD_ENDPOINT
               }
             );
             setImageStatus(status, "error", `${selected === "base64" ? "Conversion" : "Upload"} failed: ${signal.aborted ? "Request timed out. No automatic retry was made." : uploadError(error)}`);
@@ -2041,7 +2041,7 @@
       });
       if (global.Dropzone) {
         dropzone = new global.Dropzone(component[0], {
-          url: imageUploadEndpoint,
+          url: IMAGE_UPLOAD_ENDPOINT,
           clickable: false,
           autoQueue: false,
           autoProcessQueue: false,

@@ -3237,7 +3237,7 @@
    */
   function safeImage(value) {
     if (!value) return true;
-    if (/^data:/i.test(value)) {
+    if (String(value).slice(0, 5).toLowerCase() === "data:") {
       // Bound decoding independently of editor limits and the URL transport's 1 MiB cap.
       if (value.length > 65536) return false;
       // Capture the image MIME type and base64 payload separately before validating the embedded artwork.

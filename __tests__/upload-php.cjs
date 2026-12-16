@@ -13,8 +13,8 @@ const { spawn, execFileSync } = require("node:child_process");
 const test = require("node:test");
 const root = path.join(__dirname, "..");
 const php = process.env.PHP_BINARY || "php";
-const hostedURL = "https://images.example.test/view?id=sample";
-const successBody = JSON.stringify({ url: hostedURL });
+const HOSTED_URL = "https://images.example.test/view?id=sample";
+const successBody = JSON.stringify({ url: HOSTED_URL });
 
 // ===== PHP FIXTURES =====
 /** Run PHP without Xdebug logging, preserving the owning installation's extensions. */
@@ -219,7 +219,7 @@ test("PHP upload disables Catbox and supports developer-configured image hosts",
         await reset();
         const { response, text } = await upload(buffer, `image/${type}`, "untrusted.php");
         assert.equal(response.status, 200, `${type}: ${text}`);
-        assert.equal(text, hostedURL);
+        assert.equal(text, HOSTED_URL);
         assert.equal(response.headers.get("x-upload-diagnostic"), null);
         const forwarded = JSON.parse(await fs.readFile(capture));
         assert.equal(forwarded.attempts, 1, "The local HTTP helper sends each upload once");
@@ -325,7 +325,7 @@ test("PHP upload disables Catbox and supports developer-configured image hosts",
         [{ errno: 60, status: 0 }, 502, "transport=60; upstream=0"],
         [{ errno: 56, status: 0, error: "Recv failure: Connection reset by peer", body: "Partial provider reply" }, 502, "transport=56; upstream=0"],
         [{ errno: 92, status: 0 }, 502, "transport=92; upstream=0"],
-        [{ status: 302, body: hostedURL }, 502, "transport=0; upstream=302"],
+        [{ status: 302, body: HOSTED_URL }, 502, "transport=0; upstream=302"],
         [{ errno: 23, body: "x".repeat(65537) }, 502, "transport=23; upstream=200"],
         ...[
           /* HTML */ `
@@ -394,7 +394,7 @@ test("PHP upload disables Catbox and supports developer-configured image hosts",
       await reset({ privateProvider: true, body: successBody });
       const success = await upload(png);
       assert.equal(success.response.status, 200);
-      assert.equal(success.text, hostedURL, "The explicit flag does not change successful uploads");
+      assert.equal(success.text, HOSTED_URL, "The explicit flag does not change successful uploads");
     });
     await t.test("per-client limiter ignores forwarded IPs, expires, and fails closed on corruption", async () => {
       await reset();
