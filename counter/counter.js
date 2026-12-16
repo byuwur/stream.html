@@ -7,7 +7,7 @@
 
 document.addEventListener("DOMContentLoaded", async () => {
   await byStream.assetsReady;
-  const binding = { type: "keybinding", section: "Content & behavior" };
+  const BINDING = { type: "keybinding", section: "Content & behavior" };
   // ===== RESOURCE CONFIGURATION =====
   const resource = {
     version: "1.1",
@@ -19,7 +19,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     legacyFields: ["headingColor"],
     normalizeParameters(values) {
       const color = values.get("headingColor");
-      if (color && color.replace(/^#/, "").toLowerCase() !== "ffffff" && byStream.validParameter(resource.fields, "accentColor", color)) values.set("accentColor", color);
+      if (color && byStream.colorDigits(color).toLowerCase() !== "ffffff" && byStream.validParameter(resource.fields, "accentColor", color)) values.set("accentColor", color);
       values.delete("headingColor");
     },
     elements: {
@@ -65,9 +65,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         when: ["bounded", "yes"],
         description: "Reversed endpoints are sorted."
       },
-      increase: { ...binding, label: "Increase key", default: "F9" },
-      decrease: { ...binding, label: "Decrease key", default: "F10" },
-      resetKey: { ...binding, label: "Reset key", default: "Off" },
+      increase: { ...BINDING, label: "Increase key", default: "F9" },
+      decrease: { ...BINDING, label: "Decrease key", default: "F10" },
+      resetKey: { ...BINDING, label: "Reset key", default: "Off" },
       heading: { type: "text", label: "Heading", default: "Deaths?", section: "Content & behavior", maxlength: 128 },
       prefix: { type: "text", label: "Prefix", default: "", section: "Content & behavior", maxlength: 128 },
       suffix: { type: "text", label: "Suffix", default: "", section: "Content & behavior", maxlength: 128 },

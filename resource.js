@@ -445,6 +445,11 @@
    */
 
   // ===== PARAMETER VALIDATION =====
+  /** Wire values omit the leading #. Leave extra markers in place for validation. */
+  function colorDigits(value) {
+    return value.startsWith("#") ? value.slice(1) : value;
+  }
+
   /**
    * Validate a raw form/URL string without changing settings.
    * Custom validators accept by returning parsed data, including empty strings, or reject with null.
@@ -462,7 +467,7 @@
     if (rule.options && !Object.hasOwn(rule.options, value)) return false;
     if (rule.maxlength && value.length > Number(rule.maxlength)) return false;
     if (value === "" && (rule.optional || (["text", "textarea"].includes(rule.type) && !rule.styleProperty && !rule.validate))) return true;
-    if (rule.type === "color" && !CSS.supports("color", `#${value.replace(/^#/, "")}`)) return false;
+    if (rule.type === "color" && !CSS.supports("color", `#${colorDigits(value)}`)) return false;
     if (rule.styleProperty && rule.type === "text" && !CSS.supports(rule.styleProperty, value)) return false;
     if (rule.type === "number") {
       const number = Number(value);
@@ -529,7 +534,7 @@
         if (["text", "textarea"].includes(rule.type) && !rule.styleProperty && !value.trim()) parsed = "";
       }
       if (parsed === null) continue;
-      if (rule.type === "color" && !(rule.optional && parsed === "")) parsed = `#${String(parsed).replace(/^#/, "")}`;
+      if (rule.type === "color" && !(rule.optional && parsed === "")) parsed = `#${colorDigits(String(parsed))}`;
       settings[name] = parsed;
     }
     // Resolve availability after applying every parameter, regardless of its order in the URL.
@@ -1691,7 +1696,7 @@
       })
       .map(([name, value]) => {
         let text = typeof value === "object" ? JSON.stringify(value) : String(value);
-        if (parameterRules[name].type === "color") text = text.replace(/^#/, "");
+        if (parameterRules[name].type === "color") text = colorDigits(text);
         // Escape reserved prefixes so literal text survives the URL decoder.
         if (text.startsWith("dr:") || text.startsWith("raw:")) text = `raw:${text}`;
         return [parameterRules[name].parameter || name, text];
@@ -3404,6 +3409,7 @@
     fieldEnabled,
     platforms: PLATFORMS,
     validParameter,
+    colorDigits,
     keyBinding,
     applyParameters,
     settingsURL,

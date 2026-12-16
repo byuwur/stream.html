@@ -20,7 +20,7 @@
   const root = new URL(document.currentScript.dataset.root || ".", document.currentScript.src || location.href);
 
   const byStream = global.byStream;
-  const { readURLParameters, settingsURL, fieldEnabled, parseLocale, parseZone } = byStream;
+  const { readURLParameters, settingsURL, fieldEnabled, colorDigits, parseLocale, parseZone } = byStream;
   let parameterError = "";
   let compressedFields = new Set();
   // ===== SAVED PREFERENCES =====
@@ -1306,7 +1306,7 @@
       for (const [name, field] of Object.entries(parameterRules)) {
         if (field.type !== "switch" && (!field.retainInactive || fieldEnabled(parameterRules, settings, name))) continue;
         let value = typeof settings[name] === "object" ? JSON.stringify(settings[name]) : String(settings[name]);
-        if (field.type === "color") value = value.replace(/^#/, "");
+        if (field.type === "color") value = colorDigits(value);
         if (value.startsWith("dr:") || value.startsWith("raw:")) value = `raw:${value}`;
         preferenceValues.set(field.parameter || name, value);
       }
@@ -2740,7 +2740,7 @@
          */
         function syncPicker() {
           const text = jqInput.val();
-          const value = optional && !text ? null : `#${text.replace(/^#/, "")}`;
+          const value = optional && !text ? null : `#${colorDigits(text)}`;
           // Programmatic picker updates must not feed back into a new canonical input change.
           syncing = true;
           if (picker.setColor(value, true)) {
@@ -3273,7 +3273,7 @@
       const jqParameters = jqDialog.find(".help-parameters");
       function buildParameterReference() {
         if (jqParameters.children().length) return;
-        const acceptedTypes = {
+        const ACCEPTED_TYPES = {
           keybinding: "Off, a physical key code, or a combination joined by +",
           color: "Hex color: 3, 4, 6, or 8 digits; omit # in URLs",
           url: "URL or relative asset path",
@@ -3289,9 +3289,9 @@
           const rule = parameterRules[name] || {};
           const [title, defaultValue, values, example] = [
             rule.label || name,
-            rule.type === "color" ? String(rule.default).replace(/^#/, "") : typeof rule.default === "object" ? JSON.stringify(rule.default) : (rule.default ?? "Empty"),
-            (rule.options && Object.keys(rule.options).join(", ")) || (rule.min !== undefined ? `${rule.min} to ${rule.max}` : acceptedTypes[rule.type] || "Text"),
-            rule.type === "color" ? String($(form.elements.namedItem(name)).val()).replace(/^#/, "") : ($(form.elements.namedItem(name)).val() ?? "")
+            rule.type === "color" ? colorDigits(String(rule.default)) : typeof rule.default === "object" ? JSON.stringify(rule.default) : (rule.default ?? "Empty"),
+            (rule.options && Object.keys(rule.options).join(", ")) || (rule.min !== undefined ? `${rule.min} to ${rule.max}` : ACCEPTED_TYPES[rule.type] || "Text"),
+            rule.type === "color" ? colorDigits(String($(form.elements.namedItem(name)).val())) : ($(form.elements.namedItem(name)).val() ?? "")
           ];
           const jqDefinition = $(/* HTML */ `
             <section class="definition border mb-3 p-3 bg-body-tertiary"></section>
