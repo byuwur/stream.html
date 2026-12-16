@@ -249,7 +249,7 @@
    */
   function fieldIcon(name, field = {}) {
     if (field.icon) return field.icon;
-    const properties = {
+    const PROPERTIES = {
       "font-size": "fa-text-height",
       "font-family": "fa-font",
       "font-weight": "fa-bold",
@@ -287,8 +287,8 @@
       "animation-delay": "fa-hourglass-half",
       "animation-iteration-count": "fa-repeat"
     };
-    if (properties[field.styleProperty]) return properties[field.styleProperty];
-    const types = {
+    if (PROPERTIES[field.styleProperty]) return PROPERTIES[field.styleProperty];
+    const TYPES = {
       keybinding: "fa-keyboard",
       color: "fa-palette",
       font: "fa-font",
@@ -299,36 +299,37 @@
       entries: "fa-list",
       mapping: "fa-gamepad"
     };
-    if (types[field.type]) return types[field.type];
-    for (const [pattern, icon] of [
-      [/url|image|logo/i, "fa-image"],
-      [/icon|symbol|separator/i, "fa-icons"],
-      [/heading|title/i, "fa-heading"],
-      [/account|handle|platform/i, "fa-at"],
-      [/keyboard|keys|shortcut/i, "fa-keyboard"],
-      [/button/i, "fa-hand-pointer"],
-      [/date|weekday|schedule/i, "fa-calendar-days"],
-      [/time|duration|pause|delay|interval|hour|seconds|quiet/i, "fa-clock"],
-      [/color|gradient|hue|tint/i, "fa-palette"],
-      [/opacity|strength/i, "fa-circle-half-stroke"],
-      [/shadow|glow|blur/i, "fa-cloud"],
-      [/font|weight|text|label|message|content|closing/i, "fa-font"],
-      [/width|horizontal|offsetx|left|right/i, "fa-arrows-left-right"],
-      [/height|vertical|offsety|top|bottom/i, "fa-arrows-up-down"],
-      [/position|offset|placement|anchor/i, "fa-up-down-left-right"],
-      [/size|radius|padding|margin|distance|length/i, "fa-ruler"],
-      [/angle|rotate|tilt/i, "fa-rotate"],
-      [/scale|zoom/i, "fa-expand"],
-      [/speed|curve|ease/i, "fa-gauge-high"],
-      [/animation|motion|pulse|effect|transition/i, "fa-wand-magic-sparkles"],
-      [/loop|repeat|cycle/i, "fa-repeat"],
-      [/layout|composition|align|style|mode|shape/i, "fa-layer-group"],
-      [/excluded/i, "fa-eye-slash"],
-      [/show|display|visible/i, "fa-eye"],
-      [/count|number|seed|round|density/i, "fa-hashtag"],
-      [/name|player/i, "fa-user"]
+    if (TYPES[field.type]) return TYPES[field.type];
+    const key = name.toLowerCase();
+    for (const [words, icon] of [
+      [["url", "image", "logo"], "fa-image"],
+      [["icon", "symbol", "separator"], "fa-icons"],
+      [["heading", "title"], "fa-heading"],
+      [["account", "handle", "platform"], "fa-at"],
+      [["keyboard", "keys", "shortcut"], "fa-keyboard"],
+      [["button"], "fa-hand-pointer"],
+      [["date", "weekday", "schedule"], "fa-calendar-days"],
+      [["time", "duration", "pause", "delay", "interval", "hour", "seconds", "quiet"], "fa-clock"],
+      [["color", "gradient", "hue", "tint"], "fa-palette"],
+      [["opacity", "strength"], "fa-circle-half-stroke"],
+      [["shadow", "glow", "blur"], "fa-cloud"],
+      [["font", "weight", "text", "label", "message", "content", "closing"], "fa-font"],
+      [["width", "horizontal", "offsetx", "left", "right"], "fa-arrows-left-right"],
+      [["height", "vertical", "offsety", "top", "bottom"], "fa-arrows-up-down"],
+      [["position", "offset", "placement", "anchor"], "fa-up-down-left-right"],
+      [["size", "radius", "padding", "margin", "distance", "length"], "fa-ruler"],
+      [["angle", "rotate", "tilt"], "fa-rotate"],
+      [["scale", "zoom"], "fa-expand"],
+      [["speed", "curve", "ease"], "fa-gauge-high"],
+      [["animation", "motion", "pulse", "effect", "transition"], "fa-wand-magic-sparkles"],
+      [["loop", "repeat", "cycle"], "fa-repeat"],
+      [["layout", "composition", "align", "style", "mode", "shape"], "fa-layer-group"],
+      [["excluded"], "fa-eye-slash"],
+      [["show", "display", "visible"], "fa-eye"],
+      [["count", "number", "seed", "round", "density"], "fa-hashtag"],
+      [["name", "player"], "fa-user"]
     ])
-      if (pattern.test(name)) return icon;
+      if (words.some((word) => key.includes(word))) return icon;
     return (
       {
         switch: "fa-toggle-on",
@@ -658,7 +659,7 @@
     const localEditor = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
     const siteEditor = !preferenceResource && window.top === window && (localEditor || (location.protocol === "https:" && ["stream.byuwur.co", "controller.byuwur.co"].includes(location.host)));
     if (siteEditor) {
-      const endScript = "</" + "script>";
+      const END_SCRIPT = "</" + "script>";
       document.body.insertAdjacentHTML(
         "beforeend",
         /* HTML */ `
@@ -667,7 +668,7 @@
             ${`<script>
             window.dataLayer = [];
             function gtag() { window.dataLayer.push(arguments); }
-          ${endScript}`}
+          ${END_SCRIPT}`}
           </template>
         `
       );
@@ -1287,7 +1288,7 @@
             shorterURL.search = new URLSearchParams({ data: compressed }).toString();
           }
           // Restore the literal colon in dr: and raw: value prefixes after URLSearchParams encodes it.
-          shorterURL.search = shorterURL.search.replace(/=(dr|raw)%3A/g, "=$1:");
+          shorterURL.search = shorterURL.search.replaceAll("=dr%3A", "=dr:").replaceAll("=raw%3A", "=raw:");
           if (shorterURL.href.length < readableURL.href.length) {
             url = shorterURL;
             const saving = Math.round((1 - url.href.length / readableURL.href.length) * 100);
@@ -1445,7 +1446,7 @@
      * @returns {boolean} Whether the URL resolves to this resource on the current origin.
      */
     function sameResourceURL(url) {
-      const pathname = (path) => (location.protocol === "file:" ? path : path.replace(/\/index\.html$/, "/"));
+      const pathname = (path) => (location.protocol !== "file:" && path.endsWith("/index.html") ? path.slice(0, -"index.html".length) : path);
       return url.origin === location.origin && pathname(url.pathname) === pathname(location.pathname);
     }
 
@@ -1531,8 +1532,9 @@
     /** Pair the canonical number box with an unnamed slider whose travel has practical bounds. */
     function initNumberRange(input, rule) {
       // Slider travel stays practical; the canonical number box retains the resource's full limits.
-      const seconds = /seconds|\(s\)/i.test(rule.label);
-      const degrees = /degrees?|\(deg\)/i.test(rule.label) || rule.styleUnit === "deg";
+      const label = String(rule.label).toLowerCase();
+      const seconds = label.includes("seconds") || label.includes("(s)");
+      const degrees = label.includes("degree") || label.includes("(deg)") || rule.styleUnit === "deg";
       const min = Math.max(rule.min ?? -Infinity, rule.sliderMin ?? (degrees ? 0 : -100));
       const max = Math.min(rule.max ?? Infinity, rule.sliderMax ?? (seconds ? 60 : degrees ? 360 : Math.max(100, Math.abs(Number(rule.default) || 0) * 2)));
       const jqInput = $(input);
@@ -3342,13 +3344,13 @@
         }
       }
 
-      const titles = {
+      const TITLES = {
         info: "About",
         obs: "Use with OBS",
         params: "Parameters",
         advanced: "Advanced options"
       };
-      initResourceHelp?.(jqDialog[0], titles, closeHelp);
+      initResourceHelp?.(jqDialog[0], TITLES, closeHelp);
       jqDialog.find('[data-panel="info"]').append(/* HTML */ `
         <section class="small mt-4 pt-3 border-top border-secondary-subtle" aria-labelledby="release-contributions-title">
           <h3 id="release-contributions-title" class="h6 mb-3">
@@ -3388,7 +3390,7 @@
         popover?.hide();
         // Switching tabs in an open dialog must not replace the element that should regain focus.
         if (!jqDialog.hasClass("show")) helpTrigger = document.activeElement;
-        jqDialog.find("#help-title").text(titles[section]);
+        jqDialog.find("#help-title").text(TITLES[section]);
         jqDialog.find("[data-section]").removeClass("active").removeAttr("aria-current").filter(`[data-section="${section}"]`).addClass("active").attr("aria-current", "page");
         if (location.hash !== `#${section}`) location.hash = section;
         const panels = jqDialog.find("[data-panel]");
@@ -3476,14 +3478,14 @@
         .on("hide.bs.modal", () => {
           popover?.hide();
           // Keep imported URLs in editor mode when help closes and the page is reloaded.
-          if (titles[location.hash.slice(1)]) history.replaceState(null, "", `${location.pathname + location.search}${location.search.length > 1 ? "#configure" : ""}`);
+          if (TITLES[location.hash.slice(1)]) history.replaceState(null, "", `${location.pathname + location.search}${location.search.length > 1 ? "#configure" : ""}`);
         })
         .on("shown.bs.modal", () => {
-          if (!titles[location.hash.slice(1)]) closeHelp();
+          if (!TITLES[location.hash.slice(1)]) closeHelp();
         });
       function syncHelpHash() {
         const section = location.hash.slice(1);
-        if (titles[section]) showSection(section);
+        if (TITLES[section]) showSection(section);
         else closeHelp();
       }
       $(window).on("hashchange", syncHelpHash);
@@ -3497,7 +3499,7 @@
       });
       $(document).on("click", 'a[href^="#"]', function (event) {
         const section = $(this).attr("href").slice(1);
-        if (!titles[section]) return;
+        if (!TITLES[section]) return;
         event.preventDefault();
         const flyoutTrigger = $(this).closest("#config-navigation").length && jqHost.find('[aria-controls="config-navigation"]')[0];
         $(flyoutTrigger || this).trigger("focus");

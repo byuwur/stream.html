@@ -1703,7 +1703,7 @@
       });
     const url = new URL(location.href);
     // Downloaded overlays need their filename; directory URLs depend on an HTTP index document.
-    if (url.protocol !== "file:") url.pathname = url.pathname.replace(/\/index\.html$/, "/");
+    if (url.protocol !== "file:" && url.pathname.endsWith("/index.html")) url.pathname = url.pathname.slice(0, -"index.html".length);
     url.hash = "";
     url.search = new URLSearchParams(values).toString().replaceAll("=raw%3A", "=raw:");
     return url;
@@ -1731,9 +1731,9 @@
       if (field.default !== "" && field.default !== undefined && field.default !== null) continue;
       if (field.type === "number") {
         // Percent scale/opacity use 100 as neutral; clamp other zero fallbacks to the field's range.
-        const value = /(?:Opacity|Scale)$|^(?:opacity|scale)$/.test(name) ? 100 : 0;
+        const value = ["opacity", "scale"].includes(name) || name.endsWith("Opacity") || name.endsWith("Scale") ? 100 : 0;
         field.default = Math.max(Number(field.min ?? 0), Math.min(Number(field.max ?? Infinity), value));
-      } else if (field.type === "color") field.default = /background/i.test(name) || field.styleProperty === "background-color" ? "#00000000" : "#FFFFFF";
+      } else if (field.type === "color") field.default = name.toLowerCase().includes("background") || field.styleProperty === "background-color" ? "#00000000" : "#FFFFFF";
       else if (field.type === "font") field.default = "Courier New";
       else if (field.type === "timezone") field.default = Intl.DateTimeFormat().resolvedOptions().timeZone;
       else if (field.type === "timezones") field.default = "UTC";
@@ -1851,9 +1851,13 @@
         color.when = ["textContrast", "manual"];
         color.retainInactive = true;
       }
+      const COLOR_SUFFIXES = ["fontcolor", "textcolor", "namecolor", "iconcolor"];
       for (const [mode, rule] of textModes) {
         const owner = selectors.get(rule.contrastSelector);
-        const ownedColors = (elements[owner]?.fields || []).filter((name) => fields[name]?.type === "color" && /(?:font|text|name|icon)color$/i.test(name));
+        const ownedColors = (elements[owner]?.fields || []).filter((name) => {
+          const key = name.toLowerCase();
+          return fields[name]?.type === "color" && COLOR_SUFFIXES.some((suffix) => key.endsWith(suffix));
+        });
         for (const name of [...ownedColors, mode.slice(0, -4)]) {
           const color = fields[name];
           if (!color || color.type !== "color") continue;
@@ -1873,7 +1877,7 @@
       else if (section?.endsWith(" effects")) groups.push("Effects");
       else if (["Size & placement", "Composition"].includes(section)) groups.push(section === "Composition" ? "Layout" : "Placement");
       else if (section === "Animation" && name !== "animate") groups.push("Playback");
-      else if (section === "Appearance" && id && (field.type === "font" || /^(?:fontSize|fontWeight|fontColor|titleSize|subtitleSize)$/.test(name))) groups.push("Typography");
+      else if (section === "Appearance" && id && (field.type === "font" || ["fontSize", "fontWeight", "fontColor", "titleSize", "subtitleSize"].includes(name))) groups.push("Typography");
       else if (section === "Date & time" || section === "Key bindings") groups.push(section);
       const original = field.subsection;
       const appearance = ["Appearance", "Size & placement", "Details", "Composition"].includes(section) || section?.endsWith(" effects") || section?.endsWith(" surface");
@@ -2059,7 +2063,8 @@
       fields[key + "Duration"] = { ...timing, default: 300, label: "Duration (ms)" };
       fields[key + "Delay"] = { ...timing, default: 0, label: "Delay (ms)" };
       Object.assign(fields, curveFields(key + "Easing", "Curve", { ...group, when }));
-      const travelling = names.filter((name) => /(?:Left|Right|Up|Down)|^roll/.test(name) && !name.startsWith("rotate"));
+      const DIRECTIONS = ["Left", "Right", "Up", "Down"];
+      const travelling = names.filter((name) => !name.startsWith("rotate") && (name.startsWith("roll") || DIRECTIONS.some((direction) => name.includes(direction))));
       fields[key + "Travel"] = { ...timing, default: 10, max: 500, label: "Travel distance (%)", when: [key, ...travelling] };
       if (["slide", "vertical"].includes(preset)) fields[key + "Distance"] = { ...timing, default: slideDistance ?? 24, min: -1000, max: 1000, label: "Slide distance (px)", when: [key, "default"] };
     }
