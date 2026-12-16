@@ -9,7 +9,7 @@ const test = require("node:test");
 const { runtimeAssets, launchBrowser, loadAssets, serve } = require("./browser.cjs");
 const coreOnly = process.env.STREAM_CORE_ONLY === "1";
 
-const editorAssets = [
+const EDITOR_ASSETS = [
   ...runtimeAssets,
   "_transitions.css",
   "_transitions.min.css",
@@ -35,8 +35,8 @@ test("catalog links and filters work while deferred enhancements are still downl
   t.after(() => browser.close());
   const page = await browser.newPage();
   page.setDefaultTimeout(5000);
-  const base = "https://stream.test/catalog/";
-  await serve(page, await loadAssets(editorAssets), false, base);
+  const BASE = "https://stream.test/catalog/";
+  await serve(page, await loadAssets(EDITOR_ASSETS), false, BASE);
   let resume;
   const paused = new Promise((resolve) => {
     resume = resolve;
@@ -45,12 +45,12 @@ test("catalog links and filters work while deferred enhancements are still downl
     await paused;
     await route.fallback();
   });
-  await page.goto(base, { waitUntil: "commit" });
+  await page.goto(BASE, { waitUntil: "commit" });
 
   const card = page.locator(".home-tool[data-tool=controller]");
   await card.waitFor();
   assert.equal(await page.evaluate(() => typeof window.jQuery), "undefined");
-  assert.equal(await card.getAttribute("href"), base + "controller/");
+  assert.equal(await card.getAttribute("href"), BASE + "controller/");
   await page.locator("#tool-category").selectOption("interaction");
   await page.locator("#tool-search").fill("Gamepad or keyboard input");
   assert.equal(await page.locator(".home-tool:visible").count(), 1);
@@ -70,7 +70,7 @@ test("catalog activates privacy controls and counts each selected resource until
   t.after(() => browser.close());
   const page = await browser.newPage();
   page.setDefaultTimeout(8000);
-  await serve(page, await loadAssets(editorAssets), false, "https://stream.byuwur.co/");
+  await serve(page, await loadAssets(EDITOR_ASSETS), false, "https://stream.byuwur.co/");
   // Exercise the host contract independently of the published SPA component.
   await page.route("**/_privacy.min.js", (route) =>
     route.fulfill({
@@ -113,7 +113,7 @@ test("sidebar help uses the shared flyout and the same links in the mobile accor
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   page.setDefaultTimeout(8000);
-  await serve(page, await loadAssets(editorAssets));
+  await serve(page, await loadAssets(EDITOR_ASSETS));
   await page.goto("https://stream.test/badge/?label=LIVE#configure");
   const help = page.getByRole("button", { name: "Help & navigation" });
   const links = page.locator("#config-navigation");
@@ -136,7 +136,7 @@ test("a dropdown label focuses its visible control without opening a picker", as
   t.after(() => browser.close());
   const page = await browser.newPage();
   page.setDefaultTimeout(6000);
-  await serve(page, await loadAssets(editorAssets));
+  await serve(page, await loadAssets(EDITOR_ASSETS));
   await page.goto("https://stream.test/badge/?label=LIVE#configure");
   const caption = page.getByText("Appearance preset", { exact: true });
   const preset = page.locator("label").filter({ has: caption });
@@ -168,7 +168,7 @@ test("appearance presets follow saved fields, imports and resets without a prese
   t.after(() => browser.close());
   const page = await browser.newPage();
   page.setDefaultTimeout(10000);
-  await serve(page, await loadAssets(editorAssets));
+  await serve(page, await loadAssets(EDITOR_ASSETS));
   const preset = page.locator("label").filter({ hasText: "Appearance preset" }).locator("select");
   const value = (expected) => preset.locator(`option:checked[value="${expected}"]`).waitFor({ state: "attached" });
   await page.goto("https://stream.test/badge/?label=LIVE#configure");
@@ -212,7 +212,7 @@ test("selected ticker scrolls a fractionally clipped title in the live preview",
   t.after(() => browser.close());
   const page = await browser.newPage({ reducedMotion: "reduce" });
   page.setDefaultTimeout(15000);
-  await serve(page, await loadAssets(editorAssets));
+  await serve(page, await loadAssets(EDITOR_ASSETS));
   await page.goto("https://stream.test/now-playing/?layout=classic&animate=no#configure");
   const track = page.frameLocator("#overlay-preview").locator(".track");
   await track.filter({ hasText: "Girl Like Me" }).waitFor();
@@ -242,7 +242,7 @@ test("unit sliders step by one and number fields preserve typed fractions", { ti
   const browser = await launchBrowser();
   t.after(() => browser.close());
   const page = await browser.newPage();
-  await serve(page, await loadAssets(editorAssets));
+  await serve(page, await loadAssets(EDITOR_ASSETS));
   await page.goto("https://stream.test/now-playing/?layout=classic#configure");
   for (const name of ["coverSize", "duration", "opacity", "tilt", "visualScale"]) {
     const number = page.locator(`form [name="${name}"]`);
@@ -283,7 +283,7 @@ test("unit sliders step by one and number fields preserve typed fractions", { ti
 test("TBD configurators export demos, restore conditional drafts and round-trip compressed edits", { timeout: 60000 }, async (t) => {
   const browser = await launchBrowser();
   t.after(() => browser.close());
-  const assets = await loadAssets(editorAssets);
+  const assets = await loadAssets(EDITOR_ASSETS);
   const page = await browser.newPage();
   page.setDefaultTimeout(8000);
   await serve(page, assets);
@@ -372,7 +372,7 @@ test("TBD configurators export demos, restore conditional drafts and round-trip 
   await page.goto(compressed + "#configure");
   assert.equal(await title.inputValue(), long);
   await page.frameLocator("#overlay-preview").getByText(long, { exact: true }).waitFor();
-  const slowURL = "https://stream.test/now-playing/?layout=classic&title=Loading";
+  const SLOW_URL = "https://stream.test/now-playing/?layout=classic&title=Loading";
   const { promise: gate, resolve: release } = Promise.withResolvers();
   await page.route(
     "**/_load.min.js",
@@ -384,7 +384,7 @@ test("TBD configurators export demos, restore conditional drafts and round-trip 
   );
   try {
     const loading = page.waitForRequest("**/_load.min.js");
-    await url.fill(slowURL);
+    await url.fill(SLOW_URL);
     await url.press("Enter");
     await loading;
     await url.fill("https://stream.test/now-playing/?layout=vinyl&title=FromURL");
@@ -400,7 +400,7 @@ test("shortcut keys can be selected, added, reordered and removed independently 
   const browser = await launchBrowser();
   t.after(() => browser.close());
   const page = await browser.newPage();
-  await serve(page, await loadAssets(editorAssets));
+  await serve(page, await loadAssets(EDITOR_ASSETS));
   const legacy = { "control + spacebar": "Jump", Custom: "Other" };
   await page.goto("https://stream.test/shortcuts/?" + new URLSearchParams({ entries: JSON.stringify(legacy), animate: "no" }) + "#configure");
   const section = page.getByRole("button", { name: "Shortcut list", exact: true });
@@ -429,7 +429,7 @@ test("excluding a preset key updates the keyboard preview and survives reopening
   const browser = await launchBrowser();
   t.after(() => browser.close());
   const page = await browser.newPage();
-  await serve(page, await loadAssets(editorAssets));
+  await serve(page, await loadAssets(EDITOR_ASSETS));
   await page.goto("https://stream.test/keyboard/?mode=both&layout=lol#configure");
   const board = page.frameLocator("#overlay-preview").locator('#keyboard-overlay[data-ready="yes"] #keyboard');
   const keyW = board.locator('[data-code="KeyW"]');
@@ -468,7 +468,7 @@ test("key binding fields capture combinations, cancel, and round-trip through Co
   const browser = await launchBrowser();
   t.after(() => browser.close());
   const page = await browser.newPage();
-  await serve(page, await loadAssets(editorAssets));
+  await serve(page, await loadAssets(EDITOR_ASSETS));
   await page.goto("https://stream.test/counter/?animate=no#configure");
   const general = page.locator('[data-config-section="General"]');
   await general.locator('[name="increase"]').waitFor();
@@ -513,10 +513,10 @@ test("Now Playing demo buttons cycle three tracks through the preview and option
   const browser = await launchBrowser();
   t.after(() => browser.close());
   const page = await browser.newPage();
-  await serve(page, await loadAssets(editorAssets));
-  const heavenCover = "https://upload.wikimedia.org/wikipedia/en/2/20/PinkPantheress_-_Heaven_Knows.png";
-  const hellCover = "https://upload.wikimedia.org/wikipedia/en/6/6c/PinkPantheress_-_To_Hell_with_It.png";
-  for (const url of [heavenCover, hellCover]) {
+  await serve(page, await loadAssets(EDITOR_ASSETS));
+  const HEAVEN_COVER = "https://upload.wikimedia.org/wikipedia/en/2/20/PinkPantheress_-_Heaven_Knows.png";
+  const HELL_COVER = "https://upload.wikimedia.org/wikipedia/en/6/6c/PinkPantheress_-_To_Hell_with_It.png";
+  for (const url of [HEAVEN_COVER, HELL_COVER]) {
     await page.route(url, (route) => route.fulfill({ path: require.resolve("../stream.html.png"), contentType: "image/png", headers: { "Access-Control-Allow-Origin": "*" } }));
   }
   await page.goto("https://stream.test/now-playing/?title=My%20song&overlay.entrance=fadeIn&overlay.entranceDuration=1500#configure");
@@ -535,13 +535,13 @@ test("Now Playing demo buttons cycle three tracks through the preview and option
   assert.equal(await preview.locator(".artist").textContent(), "PinkPantheress");
   assert.equal(await preview.locator(".album").textContent(), "to hell with it");
   assert.equal(await preview.locator(".total").textContent(), "1:37");
-  await preview.locator(`img.cover[src="${hellCover}"]`).waitFor();
+  await preview.locator(`img.cover[src="${HELL_COVER}"]`).waitFor();
   await previous.click();
   await waitForTrack("Bury me (feat. Kelela)");
   assert.equal(await preview.locator(".artist").textContent(), "PinkPantheress");
   assert.equal(await preview.locator(".album").textContent(), "Heaven knows");
   assert.equal(await preview.locator(".total").textContent(), "2:05");
-  await preview.locator(`img.cover[src="${heavenCover}"]`).waitFor();
+  await preview.locator(`img.cover[src="${HEAVEN_COVER}"]`).waitFor();
   await previous.click();
   await waitForTrack("My song");
   await previous.click();
@@ -585,7 +585,7 @@ test("Now Playing simulates pause, resume, and stop through the media transition
   const browser = await launchBrowser();
   t.after(() => browser.close());
   const page = await browser.newPage();
-  await serve(page, await loadAssets(editorAssets));
+  await serve(page, await loadAssets(EDITOR_ASSETS));
   await page.goto("https://stream.test/now-playing/?position=43&paused=hide&waiting=yes&overlay.entrance=fadeIn&overlay.entranceDuration=300#configure");
   const preview = page.frameLocator("#overlay-preview");
   const toggle = page.getByRole("button", { name: "Play / Pause" });
@@ -633,7 +633,7 @@ test("shrinking Now Playing clears the previous card edge in the scaled preview"
   const browser = await launchBrowser();
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 1693, height: 900 } });
-  await serve(page, await loadAssets(editorAssets));
+  await serve(page, await loadAssets(EDITOR_ASSETS));
   await page.goto("https://stream.test/now-playing/?layout=classic&coverSize=70&resizeDuration=250&playback=paused#configure");
   const preview = page.frameLocator("#overlay-preview");
   await preview.locator(".background-cover").waitFor();
@@ -671,7 +671,7 @@ test("preview visibility fades the whole overlay and replays configured entrance
   const browser = await launchBrowser();
   t.after(() => browser.close());
   const page = await browser.newPage();
-  await serve(page, await loadAssets(editorAssets));
+  await serve(page, await loadAssets(EDITOR_ASSETS));
   for (const [url, selector] of [
     ["badge/?label=Live&overlay.entrance=slideInRight&overlay.entranceDuration=6000&overlay.children.entrance=zoomIn&overlay.children.entranceDuration=4000", ".panel"],
     ["counter/?animate=no", "output"]
@@ -733,7 +733,7 @@ test("color dependencies and dotted spacing round-trip through the editor", asyn
   const browser = await launchBrowser();
   t.after(() => browser.close());
   const page = await browser.newPage();
-  await serve(page, await loadAssets(editorAssets));
+  await serve(page, await loadAssets(EDITOR_ASSETS));
   await page.goto("https://stream.test/now-playing/?layout=classic&autoAccent=no&accentColor=abc123#configure");
   const auto = page.locator('form [name="autoAccent"]'),
     color = page.locator('form [name="accentColor"]');
@@ -769,7 +769,7 @@ test("color dependencies and dotted spacing round-trip through the editor", asyn
 
 // ===== CONFIGURATOR CONTROLS AND PREVIEW =====
 test("configurator smoke", { timeout: 60000 }, async (t) => {
-  const assets = await loadAssets(editorAssets);
+  const assets = await loadAssets(EDITOR_ASSETS);
   const browser = await launchBrowser();
   t.after(() => browser.close());
 
@@ -1179,7 +1179,7 @@ test("panel downloads preserve artwork, duplicate names and the shared layout", 
   const browser = await launchBrowser();
   t.after(() => browser.close());
   const page = await browser.newPage();
-  await serve(page, await loadAssets(editorAssets));
+  await serve(page, await loadAssets(EDITOR_ASSETS));
   await page.route("https://byuwur.github.io/img/logo.png", (route) => route.fulfill({ path: require.resolve("../stream.html.png"), contentType: "image/png", headers: { "Access-Control-Allow-Origin": "*" } }));
   const panels = [
     { label: "Discord", artwork: "discord" },
@@ -1260,7 +1260,7 @@ test("image export preserves the full frame, trims alpha and downloads whole QR 
   const browser = await launchBrowser();
   t.after(() => browser.close());
   const page = await browser.newPage();
-  await serve(page, await loadAssets(editorAssets));
+  await serve(page, await loadAssets(EDITOR_ASSETS));
   await page.goto("https://stream.test/qr/?content=Example&showLogo=no#configure");
   await page.locator("#export-toggle").click();
   await page.locator("#export-options.show").waitFor();
@@ -1291,7 +1291,7 @@ test("keyboard image export keeps instance colors on shared SVG key shapes", { t
   const browser = await launchBrowser();
   t.after(() => browser.close());
   const page = await browser.newPage();
-  await serve(page, await loadAssets(editorAssets));
+  await serve(page, await loadAssets(EDITOR_ASSETS));
   await page.goto("https://stream.test/keyboard/?animate=no&customColors=yes&keyColor=00AA00&legendColor=FF00FF#configure");
   await page.frameLocator("#overlay-preview").locator("use.key-legend").first().waitFor({ state: "attached" });
   await page.locator("#export-toggle").click();
