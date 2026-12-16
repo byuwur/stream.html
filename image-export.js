@@ -124,12 +124,12 @@ byConfigurator.initImageExport = function (resource, editor) {
     const rules = new Map();
     const fonts = new Set();
     const pending = [];
-    const svgNS = "http://www.w3.org/2000/svg";
-    const svg = doc.createElementNS(svgNS, "svg");
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const svg = doc.createElementNS(SVG_NS, "svg");
     $(svg).attr({ width: outputWidth, height: outputHeight, viewBox: "0 0 " + width + " " + height });
-    const foreign = doc.createElementNS(svgNS, "foreignObject");
+    const foreign = doc.createElementNS(SVG_NS, "foreignObject");
     $(foreign).attr({ width: "100%", height: "100%" });
-    const sheet = doc.createElementNS(svgNS, "style");
+    const sheet = doc.createElementNS(SVG_NS, "style");
     svg.append(sheet, foreign);
 
     function asset(url) {
@@ -154,7 +154,8 @@ byConfigurator.initImageExport = function (resource, editor) {
 
     async function inlineURLs(css, base) {
       // Capture quoted and unquoted CSS URLs in order so each downloaded asset replaces the corresponding reference.
-      const matches = [...css.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*?))\s*\)/gi)];
+      const URLS = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*?))\s*\)/gi;
+      const matches = [...css.matchAll(URLS)];
       const values = await Promise.all(
         matches.map(async (match) => {
           const value = match[1] ?? match[2] ?? match[3];
@@ -164,7 +165,7 @@ byConfigurator.initImageExport = function (resource, editor) {
         })
       );
       let i = 0;
-      return css.replace(/url\(\s*(?:"[^"]*"|'[^']*'|[^)]*?)\s*\)/gi, () => 'url("' + values[i++] + '")');
+      return css.replace(URLS, () => 'url("' + values[i++] + '")');
     }
 
     function copyStyle(el, clone, pseudo = "") {
@@ -172,11 +173,11 @@ byConfigurator.initImageExport = function (resource, editor) {
       if (pseudo && ["none", "normal", ""].includes(style.content)) return;
       const declarations = [];
       // Paint inherited by <use> belongs to the instance, not its source path in <defs>.
-      const definitionParent = el.namespaceURI === svgNS && el.closest("defs, symbol") && el.parentElement ? view.getComputedStyle(el.parentElement) : null;
+      const definitionParent = el.namespaceURI === SVG_NS && el.closest("defs, symbol") && el.parentElement ? view.getComputedStyle(el.parentElement) : null;
       for (const prop of style) {
         if (prop.startsWith("--") || prop.startsWith("animation") || prop.startsWith("transition")) continue;
         const value = style.getPropertyValue(prop);
-        if (definitionParent && /^(?:fill|stroke|color)(?:-|$)/.test(prop) && !el.hasAttribute(prop) && !el.style.getPropertyValue(prop) && value === definitionParent.getPropertyValue(prop)) continue;
+        if (definitionParent && ["fill", "stroke", "color"].includes(prop.split("-", 1)[0]) && !el.hasAttribute(prop) && !el.style.getPropertyValue(prop) && value === definitionParent.getPropertyValue(prop)) continue;
         if (value) declarations.push(prop + ":" + value);
       }
       for (const family of style.fontFamily.split(","))
@@ -205,7 +206,7 @@ byConfigurator.initImageExport = function (resource, editor) {
     function cloneNode(el) {
       if (el.nodeType === 3) return doc.createTextNode(el.data);
       if (el.nodeType !== 1 || ["SCRIPT", "STYLE", "LINK", "TEMPLATE", "IFRAME", "NOSCRIPT"].includes(el.tagName.toUpperCase())) return null;
-      if (el.namespaceURI !== svgNS && view.getComputedStyle(el).display === "none") return null;
+      if (el.namespaceURI !== SVG_NS && view.getComputedStyle(el).display === "none") return null;
       let clone;
       if (el.localName === "img" || el.localName === "canvas" || el.localName === "video") {
         clone = doc.createElement("img");
@@ -225,7 +226,7 @@ byConfigurator.initImageExport = function (resource, editor) {
         clone = el === doc.body ? doc.createElement("div") : el.cloneNode(false);
         clone.removeAttribute("style");
         for (const attr of [...clone.attributes]) if (attr.name.startsWith("on")) clone.removeAttribute(attr.name);
-        if (el.namespaceURI === svgNS && el.localName === "image") {
+        if (el.namespaceURI === SVG_NS && el.localName === "image") {
           const href = el.href.baseVal;
           if (href)
             pending.push(
@@ -241,7 +242,7 @@ byConfigurator.initImageExport = function (resource, editor) {
         }
       }
       copyStyle(el, clone);
-      if (el.namespaceURI !== svgNS) {
+      if (el.namespaceURI !== SVG_NS) {
         copyStyle(el, clone, "::before");
         copyStyle(el, clone, "::after");
       }
@@ -348,15 +349,16 @@ byConfigurator.initImageExport = function (resource, editor) {
         .toLowerCase()
         .replace(/[^\p{L}\p{N}_-]+/gu, "-")
         .replace(/^-+|-+$/g, "");
+      const filename = (row.filename.trim() || label).normalize("NFKC");
+      const sourceExtension = [".png", ".jpg", ".jpeg"].find((suffix) => filename.toLowerCase().endsWith(suffix));
+      // Strip filesystem control characters and reserved punctuation before adding the export extension.
       let base =
-        (row.filename.trim() || label)
-          .normalize("NFKC")
-          .replace(/\.(?:png|jpe?g)$/i, "")
+        (sourceExtension ? filename.slice(0, -sourceExtension.length) : filename)
           .replace(/[<>:"/\\|?*\u0000-\u001f]/g, "-")
           .slice(0, 96)
           .replace(/^[ .]+|[ .]+$/g, "") || "panel-" + (i + 1);
       // The extension is added later. Replace a Windows device basename such as CON or LPT1 before building the filename.
-      if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(base)) base = "panel-" + base;
+      if (["con", "prn", "aux", "nul"].includes(base.toLowerCase()) || /^(?:com|lpt)[1-9]$/i.test(base)) base = "panel-" + base;
       let name = base,
         suffix = 1;
       while (used.has(name.toLowerCase())) name = base + "-" + ++suffix;

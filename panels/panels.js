@@ -8,13 +8,13 @@
 // Stream Panels shares one layout across the ordered panel entries.
 document.addEventListener("DOMContentLoaded", async () => {
   await byStream.assetsReady;
-  const artwork = { none: "No artwork", image: "Custom image", icon: "Font Awesome class", ...byStream.platforms };
-  const blank = { label: "", artwork: "none", icon: "", image: "", filename: "" };
-  const limit = 24;
-  const surface = ".stream-panel";
-  const accent = ".panel-accent";
-  const graphic = ".panel-art";
-  const label = ".panel-label";
+  const ARTWORK = { none: "No artwork", image: "Custom image", icon: "Font Awesome class", ...byStream.platforms };
+  const BLANK = { label: "", artwork: "none", icon: "", image: "", filename: "" };
+  const LIMIT = 24;
+  const SURFACE = ".stream-panel";
+  const ACCENT = ".panel-accent";
+  const GRAPHIC = ".panel-art";
+  const LABEL = ".panel-label";
 
   // ============================================================
   // PANEL SETTINGS
@@ -27,17 +27,22 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (value.length > 240000) return null;
     try {
       const rows = JSON.parse(value);
-      if (!Array.isArray(rows) || rows.length > limit) return null;
+      if (!Array.isArray(rows) || rows.length > LIMIT) return null;
       const result = [];
       for (const row of rows) {
-        if (!row || typeof row.artwork !== "string" || !Object.hasOwn(artwork, row.artwork)) return null;
-        const entry = { ...blank, artwork: row.artwork };
+        if (!row || typeof row.artwork !== "string" || !Object.hasOwn(ARTWORK, row.artwork)) return null;
+        const entry = { ...BLANK, artwork: row.artwork };
         for (const key of ["label", "filename", "icon", "image"]) {
           const text = row[key] ?? "";
           if (typeof text !== "string" || text.length > (key === "image" ? 65536 : 160)) return null;
           entry[key] = text;
         }
-        if (!byStream.safeImage(entry.image) || (entry.artwork === "icon" && entry.icon && !/^(fa-(?:brands|solid|regular)) fa-[a-z0-9-]+$/.test(entry.icon))) return null;
+        if (!byStream.safeImage(entry.image)) return null;
+        if (entry.artwork === "icon" && entry.icon) {
+          // Accept exactly one Font Awesome family and one icon class.
+          const [family, icon, extra] = entry.icon.split(" ");
+          if (extra !== undefined || !["fa-brands", "fa-solid", "fa-regular"].includes(family) || !/^fa-[a-z0-9-]+$/.test(icon)) return null;
+        }
         result.push(entry);
       }
       return result;
@@ -59,10 +64,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     elements: {
       panels: { label: "Panels", fields: ["panels"] },
       overlay: { label: "Layout", selector: ".panel-list", box: false, groups: ["Layout"] },
-      panel: { label: "Panel", selector: surface, box: false },
-      accent: { label: "Artwork block", selector: accent, box: false, fields: ["side", "blockWidth"] },
-      artwork: { label: "Artwork", selector: graphic, box: false, groups: ["Artwork"], fields: ["artSize", "imageFit"] },
-      label: { label: "Text", selector: label, box: false, groups: ["Text"] }
+      panel: { label: "Panel", selector: SURFACE, box: false },
+      accent: { label: "Artwork block", selector: ACCENT, box: false, fields: ["side", "blockWidth"] },
+      artwork: { label: "Artwork", selector: GRAPHIC, box: false, groups: ["Artwork"], fields: ["artSize", "imageFit"] },
+      label: { label: "Text", selector: LABEL, box: false, groups: ["Text"] }
     },
     fields: {
       panels: {
@@ -71,24 +76,24 @@ document.addEventListener("DOMContentLoaded", async () => {
         section: "Panels",
         addLabel: "Add panel",
         default: [
-          { ...blank, label: "byuwur.co", artwork: "image", icon: "fa-solid fa-briefcase", image: "https://byuwur.github.io/img/logo.png" },
-          { ...blank, label: "Discord", artwork: "discord" },
-          { ...blank, label: "/byuwur", artwork: "youtube" },
-          { ...blank, label: "@byuwur", artwork: "instagram" },
-          { ...blank, label: "Sponsor", artwork: "github" },
-          { ...blank, label: "Subscribe", artwork: "twitch" },
-          { ...blank, label: "Buy me a Pandebono", artwork: "ko-fi" },
-          { ...blank, label: "Donate", artwork: "icon", icon: "fa-brands fa-paypal" },
-          { ...blank, label: "Tips", artwork: "icon", icon: "fa-solid fa-hand-holding-heart" }
+          { ...BLANK, label: "byuwur.co", artwork: "image", icon: "fa-solid fa-briefcase", image: "https://byuwur.github.io/img/logo.png" },
+          { ...BLANK, label: "Discord", artwork: "discord" },
+          { ...BLANK, label: "/byuwur", artwork: "youtube" },
+          { ...BLANK, label: "@byuwur", artwork: "instagram" },
+          { ...BLANK, label: "Sponsor", artwork: "github" },
+          { ...BLANK, label: "Subscribe", artwork: "twitch" },
+          { ...BLANK, label: "Buy me a Pandebono", artwork: "ko-fi" },
+          { ...BLANK, label: "Donate", artwork: "icon", icon: "fa-brands fa-paypal" },
+          { ...BLANK, label: "Tips", artwork: "icon", icon: "fa-solid fa-hand-holding-heart" }
         ],
         maxlength: 240000,
         validate: parsePanels,
         entries: {
-          choices: artwork,
+          choices: ARTWORK,
           choiceKey: "artwork",
           choiceLabel: "Artwork",
-          newEntry: blank,
-          limit,
+          newEntry: BLANK,
+          limit: LIMIT,
           duplicate: true,
           textFields: [
             ["label", "Panel text"],
@@ -114,9 +119,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       tracking: pixels("Letter spacing", 0, 100, "Text", -20),
       textCase: { type: "select", label: "Letter case", section: "Text", default: "uppercase", options: { none: "As written", uppercase: "Uppercase", lowercase: "Lowercase" } },
       textColor: { type: "color", label: "Text color", section: "Text", default: "#FFFFFF" },
-      ...byStream.surfaceFields({ panel: ["Panel", surface, ["background", "border", "radius", "shadow"]], accent: ["Artwork block", accent, ["background"]] }),
-      ...byStream.shadowFields("artShadow", "Artwork", graphic, "filter", "Artwork"),
-      ...byStream.shadowFields("labelShadow", "Text", label, "text-shadow", "Text")
+      ...byStream.surfaceFields({ panel: ["Panel", SURFACE, ["background", "border", "radius", "shadow"]], accent: ["Artwork block", ACCENT, ["background"]] }),
+      ...byStream.shadowFields("artShadow", "Artwork", GRAPHIC, "filter", "Artwork"),
+      ...byStream.shadowFields("labelShadow", "Text", LABEL, "text-shadow", "Text")
     },
     fieldDefaults: {
       panelBackground: "#001",
