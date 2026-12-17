@@ -4012,14 +4012,51 @@
     }
 
     const PORTFOLIO_PATHS = [
-      "/en", "/es", "/ja", "/v1", "/v1/en", "/v1/es", "/v1/ja",
-      "/privacy", "/privacy/dotview", "/privacy/stream.html", "/privacy/stream.fgc", "/privacy/files.host",
-      "/cookies", "/cookies/dotview", "/cookies/stream.html", "/cookies/stream.fgc", "/cookies/files.host"
+      "/en",
+      "/es",
+      "/ja",
+      "/v1",
+      "/v1/en",
+      "/v1/es",
+      "/v1/ja",
+      "/privacy",
+      "/privacy/dotview",
+      "/privacy/stream.html",
+      "/privacy/stream.fgc",
+      "/privacy/files.host",
+      "/cookies",
+      "/cookies/dotview",
+      "/cookies/stream.html",
+      "/cookies/stream.fgc",
+      "/cookies/files.host"
     ];
     const STREAM_PATHS = [
-      "/main", "/controller", "/keyboard", "/popup", "/clock", "/timer", "/webcam", "/ticker", "/watermark",
-      "/lower-thirds", "/qr", "/reminder", "/badge", "/credits", "/schedule", "/sponsors", "/info", "/effects",
-      "/hud", "/timeline", "/randomizer", "/quotes", "/shortcuts", "/chat", "/counter", "/now-playing"
+      "/main",
+      "/controller",
+      "/keyboard",
+      "/popup",
+      "/clock",
+      "/timer",
+      "/webcam",
+      "/ticker",
+      "/watermark",
+      "/lower-thirds",
+      "/qr",
+      "/reminder",
+      "/badge",
+      "/credits",
+      "/schedule",
+      "/sponsors",
+      "/info",
+      "/effects",
+      "/hud",
+      "/timeline",
+      "/randomizer",
+      "/quotes",
+      "/shortcuts",
+      "/chat",
+      "/counter",
+      "/now-playing"
     ];
 
     function safeReferrer(value) {
