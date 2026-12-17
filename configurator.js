@@ -2675,7 +2675,6 @@
           theme: "classic",
           position: "bottom-start",
           default: parameterRules[input.name].default || "#FFFFFF",
-          defaultRepresentation: "HEX",
           components: { preview: true, opacity: true, hue: true, interaction: { input: true, save: true, clear: !!optional } }
         });
         $(picker.getRoot().button).attr({ "aria-label": title, title });
@@ -2691,7 +2690,8 @@
           // Programmatic picker updates must not feed back into a new canonical input change.
           syncing = true;
           if (picker.setColor(value, true)) {
-            picker.setColorRepresentation("HEX");
+            // Pickr selects HEX when it parses the color. An empty optional field has no format.
+            if (!value) picker.setColorRepresentation("HEX");
             picker.applyColor(true);
           }
           syncing = false;
@@ -3780,11 +3780,15 @@
       initHelpDialog(initResourceHelp);
       initColorPickers();
       byConfigurator.initImageExport?.(resource, editor);
+      // Build Select2 and restore controls off the page so each widget avoids a full form layout.
+      const nextPanel = jqForm.next();
       jqForm
+        .detach()
         .find("select")
         .not(".image-provider, .entry-key select")
         .each((_, select) => initSelect2(select));
       for (const input of fields) initFieldRestore(input, parameterRules[input.name]);
+      jqForm.insertBefore(nextPanel);
       // View requests also supersede earlier clicks while asynchronous validation is pending.
       let settingsViewGeneration = 0;
       // All editing surfaces share a revision so queued work cannot overwrite a newer draft.

@@ -871,7 +871,7 @@ test("configurator smoke", { timeout: 60000 }, async (t) => {
     page.setDefaultTimeout(5000);
     try {
       await serve(page, assets);
-      await page.goto("https://stream.test/controller/?player=9&shellAppearance=image&shellImage=../stream.html.png#configure");
+      await page.goto("https://stream.test/controller/?player=9&shellAppearance=image&shellImage=../stream.html.png&backgroundColor=ABCDEF88#configure");
       await page.waitForFunction(() => !!document.getElementById("overlay-url")?.value);
       const outline = page.locator('[name="outlineWidth"]');
       assert.equal(await page.locator('[name="customColors"]').count(), 0);
@@ -895,6 +895,7 @@ test("configurator smoke", { timeout: 60000 }, async (t) => {
       const color = page.locator('[name="backgroundColor"]');
       await color.click();
       await page.locator(".pcr-app.visible").waitFor();
+      assert.equal(await page.locator(".pcr-app.visible .pcr-result").inputValue(), "#ABCDEF88");
       await color.fill("#12345678");
       await page.waitForFunction(() => new URL(document.getElementById("overlay-url").value).searchParams.get("backgroundColor") === "12345678");
 
