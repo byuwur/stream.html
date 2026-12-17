@@ -111,6 +111,14 @@ test("sidebar help uses the shared flyout and the same links in the mobile accor
   await build.waitFor();
   const versions = await page.evaluate(() => [byConfigurator.VERSION, byStream.SPA_VERSION]);
   assert.ok((await build.innerText()).startsWith(`app: v${versions[0]} · spa: ${versions[1]} · resource: v`));
+  const theme = page.locator("#theme-toggle");
+  const light = await theme.getAttribute("aria-label");
+  assert.ok(light);
+  await theme.click();
+  assert.equal(await page.locator("html").getAttribute("data-bs-theme"), "light");
+  assert.equal(await page.evaluate(() => localStorage.getItem("stream.html.theme")), "light");
+  assert.notEqual(await theme.getAttribute("aria-label"), light);
+  await theme.click();
   const tools = page.locator("#accessibility-toggle");
   await tools.click();
   assert.equal(await tools.getAttribute("aria-expanded"), "true");

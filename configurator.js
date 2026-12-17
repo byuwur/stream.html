@@ -839,9 +839,7 @@
                     type="button"
                     disabled
                     title="Loading theme controls"
-                    aria-labelledby="theme-toggle-label"
                     aria-pressed="true">
-                    <span id="theme-toggle-label" class="visually-hidden">Dark theme</span>
                     <span class="theme-light" aria-hidden="true">☀︎</span>
                     <span class="theme-dark" aria-hidden="true">☾︎</span>
                   </button>
@@ -2638,14 +2636,8 @@
      * @returns {void}
      */
     function initTheme() {
-      const theme = savedEditorTheme();
-      $("html").attr("data-bs-theme", theme);
-      if (!window.byCommon) {
-        $("#theme-toggle").attr("title", "Theme controls could not load. Reload when connected.");
-        return;
-      }
       const button = $("#theme-toggle")[0];
-      byCommon.toggleTheme(document.documentElement, { theme, button });
+      byCommon.toggleTheme(document.documentElement, { theme: savedEditorTheme(), button });
       $(button)
         .prop("disabled", false)
         .on("click", () => {
