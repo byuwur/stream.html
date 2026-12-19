@@ -2,7 +2,7 @@
  * File: main/main.js
  * Desc: Scene parameter validation, rendering, countdown, and rotating cards.
  * Deps: resource.js, GSAP, and the declared SPA.js helpers/fonts.
- * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  *
  * @file Scene parameter validation, rendering, countdown, and rotating cards.
  */

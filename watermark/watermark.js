@@ -2,7 +2,7 @@
  * File: watermark/watermark.js
  * Desc: Defines the watermark overlay settings and renders updates in the OBS browser source.
  * Deps: byStream, byFont.
- * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  */
 
 // Watermark: validated URL settings and an native renderer with shared URL setup.

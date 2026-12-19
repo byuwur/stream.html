@@ -2,7 +2,7 @@
  * File: timer/timer.js
  * Desc: Defines the timer overlay settings and renders updates in the OBS browser source.
  * Deps: byStream, byFont.
- * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  */
 
 // Timer / Countdown: validated URL settings and a native renderer with shared URL setup.

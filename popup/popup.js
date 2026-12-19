@@ -2,7 +2,7 @@
  * File: popup/popup.js
  * Desc: Popup parameter validation and animated social-account rendering.
  * Deps: resource.js, GSAP, MorphSVGPlugin, and the declared SPA.js helpers/fonts.
- * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  *
  * @file Popup parameter validation and animated social-account rendering.
  */

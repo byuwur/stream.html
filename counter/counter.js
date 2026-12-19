@@ -2,7 +2,7 @@
  * File: counter/counter.js
  * Desc: Defines the counter overlay settings and renders updates in the OBS browser source.
  * Deps: byStream.
- * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  */
 
 document.addEventListener("DOMContentLoaded", async () => {

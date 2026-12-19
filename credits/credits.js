@@ -2,7 +2,7 @@
  * File: credits/credits.js
  * Desc: Defines the credits overlay settings and renders updates in the OBS browser source.
  * Deps: byStream, byFont.
- * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  */
 
 // Credits Roll: validated URL settings and an native renderer with shared URL setup.
@@ -42,7 +42,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           },
           {
             category: "Made with love",
-            name: "BONYUR / byUwUr"
+            name: "BONYUR"
           }
         ],
         label: "Credits",

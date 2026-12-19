@@ -2,7 +2,7 @@
  * File: image-export.js
  * Desc: Exports rendered overlay artwork from the editor preview.
  * Deps: jQuery, byConfigurator.
- * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  */
 
 // Optional configurator section shared by resources with printable artwork.

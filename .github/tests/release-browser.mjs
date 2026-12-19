@@ -2,7 +2,7 @@
  * File: .github/tests/release-browser.mjs
  * Desc: Checks the browser behavior of packaged release assets.
  * Deps: fflate, node:assert/strict, node:fs/promises, node:http, node:os, node:path, node:test, node:url, playwright, ../scripts/build.mjs, byStream.
- * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  */
 
 import { unzipSync } from "fflate";

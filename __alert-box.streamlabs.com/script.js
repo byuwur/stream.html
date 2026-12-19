@@ -2,7 +2,7 @@
  * File: __alert-box.streamlabs.com/script.js
  * Desc: Handles events for the alert-box Streamlabs widget.
  * Deps: jQuery.
- * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  */
 
 (function () {

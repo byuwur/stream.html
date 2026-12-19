@@ -2,7 +2,7 @@
  * File: __tests__/resources.cjs
  * Desc: Offline public resource settings, initialization, and URL contracts.
  * Deps: node:assert/strict, node:path, node:test, ./browser.cjs, byStream.
- * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  */
 const assert = require("node:assert/strict");
 const path = require("node:path");

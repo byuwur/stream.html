@@ -4,7 +4,7 @@
   File: README.md
   Desc: Introduces stream.HTML and documents its usage and setup.
   Deps: None.
-  Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+  Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
 -->
 
 Browser overlays for OBS. Configure a resource, copy its URL, and add it to your scene.
@@ -721,6 +721,6 @@ Back up before importing. Replace devices, paths, and account settings; keep str
 
 ## License
 
-[MIT](LICENSE.md), copyright Andrés Trujillo [Mateus] byUwUr. Bundled libraries, applications, and media retain their licenses.
+[MIT](LICENSE.md), copyright Andrés Trujillo [Mateus] @byUwUr. Bundled libraries, applications, and media retain their licenses.
 
 Keyboard/mouse artwork in `keyboard/keys/`: [Input Prompts by Kenney](https://kenney.nl/assets/input-prompts), [Creative Commons CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Original SVG assets are preserved; layout composition and dynamic colors are applied at runtime.

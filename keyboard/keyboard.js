@@ -2,7 +2,7 @@
  * File: keyboard/keyboard.js
  * Desc: Browser-focused keyboard/mouse input and editable Kenney SVG composition.
  * Deps: resource.js, keys/*.svg (CC0).
- * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  *
  * @file Browser-focused keyboard/mouse input and editable Kenney SVG composition.
  */

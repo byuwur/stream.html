@@ -2,7 +2,7 @@
  * File: configurator.js
  * Desc: Optional editor, preview, help, theme, saved preferences, and tool catalog.
  * Deps: resource.js, jQuery 4, Bootstrap 5, Select2, Pickr, and SPA.js helpers.
- * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  *
  * @file Optional editor, preview, help, theme, saved preferences, and tool catalog.
  * Native settings, field factories, validation, and overlay startup belong to resource.js.
@@ -714,6 +714,12 @@
      * @returns {void}
      */
     function buildConfigurator(resource, jqHost) {
+      const BYUWUR_LINK = /* HTML */ `
+        © ${new Date().getFullYear()}
+        <a class="link-body-emphasis text-decoration-underline" href="https://byuwur.co" target="_blank" rel="noopener noreferrer">@byUwUr</a>
+        · Made with<i class="fa-solid fa-heart" role="img" aria-label="love"></i>by
+        <a class="link-body-emphasis text-decoration-underline" href="https://byuwur.co" target="_blank" rel="noopener noreferrer">BONYUR</a>
+      `;
       jqHost.html(/* HTML */ `
         <main id="setup" class="animate__animated animate__fadeIn d-flex flex-column vh-100 overflow-hidden">
           <!-- URL toolbar and tool navigation. -->
@@ -730,10 +736,7 @@
                 </div>
               </div>
               <p class="config-credit d-none d-md-block m-0 ms-auto text-end small text-white">
-                © ${new Date().getFullYear()}, Made with
-                <i class="fa-solid fa-heart text-danger align-middle" role="img" aria-label="love"></i>
-                by
-                <a href="https://byuwur.co" target="_blank" rel="noopener" class="text-white link-body-emphasis">BONYUR @byUwUr</a>
+                ${BYUWUR_LINK}
               </p>
               <nav class="config-menu d-flex align-items-center gap-2 flex-shrink-0 ms-auto ms-lg-0" aria-label="Configurator menu">
                 <a class="btn btn-sm btn-outline-light text-nowrap" href="https://github.com/byuwur/stream.html" target="_blank" rel="noopener" title="Source code">
@@ -852,8 +855,7 @@
               </div>
               <footer class="project-links flex-shrink-0 border-top px-3 py-2">
                 <span>
-                  © ${new Date().getFullYear()} ·
-                  <a class="link-body-emphasis" href="https://byuwur.co" target="_blank" rel="noopener noreferrer">BONYUR @byUwUr</a>
+                  ${BYUWUR_LINK}
                 </span>
                 <ul class="list-unstyled d-flex flex-wrap column-gap-3 mb-0" aria-label="Project information">
                   <li><a class="link-body-emphasis" href="https://byuwur.co/privacy/stream.html" target="_blank" rel="noopener noreferrer">Privacy</a></li>
@@ -2815,7 +2817,7 @@
           <div class="modal-dialog modal-lg modal-dialog-scrollable">
             <div class="modal-content rounded-0">
               <nav class="d-flex flex-wrap align-items-center gap-2 p-3 bg-dark text-white modal-header flex-shrink-0" aria-label="Configurator sections">
-                <a href="https://byuwur.github.io/" target="_blank" rel="noopener" aria-label="[Mateus] byUwUr"><img src="https://byuwur.github.io/img/logo.png" alt="" /></a>
+                <a href="https://byuwur.github.io/" target="_blank" rel="noopener" aria-label="[Mateus] @byUwUr"><img src="https://byuwur.github.io/img/logo.png" alt="" /></a>
                 <button class="btn btn-sm btn-outline-light border-0" type="button" data-section="info" aria-keyshortcuts="F1">
                   <i class="fa-solid fa-circle-info me-1" aria-hidden="true"></i>
                   About
@@ -2841,7 +2843,7 @@
                     Made by
                     <a href="https://byuwur.github.io/" target="_blank" rel="noopener">
                       <img class="inline-logo" src="https://byuwur.github.io/img/favicon.png" alt="" />
-                      [Mateus] byUwUr
+                      [Mateus] @byUwUr
                     </a>
                     . Free. Forever.
                   </p>

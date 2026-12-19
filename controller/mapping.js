@@ -2,7 +2,7 @@
  * File: controller/mapping.js
  * Desc: Controller input mapping editor; the shared configurator owns settings, URLs, and Reset.
  * Deps: controller resource and the optional shared configurator.js.
- * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  *
  * @file Controller input mapping editor; the shared configurator owns settings, URLs, and Reset.
  */

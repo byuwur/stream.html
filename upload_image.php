@@ -5,7 +5,7 @@
  * Standalone image uploads through developer-defined providers. Deploy on the HTTPS PHP host only.
  * HTTP helper adapted from spa.php/_functions.php make_http_request() (MIT).
  * Upload validation and guard clauses follow academyapp.com.co/app/write/foto.php.
- * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  */
 
 declare(strict_types=1);

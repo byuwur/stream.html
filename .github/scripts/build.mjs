@@ -2,7 +2,7 @@
  * File: .github/scripts/build.mjs
  * Desc: Build portable resource HTML, Controller/Keyboard ZIPs, manifests, checksums, and release notes.
  * Deps: esbuild, fflate, node:assert/strict, node:child_process, node:crypto, node:fs, node:fs/promises, node:os, node:path, node:url, node:util, parse5, prettier, prettier/plugins/babel, ./release-dependencies.json, byConfigurator.
- * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  *
  * @file Build portable resource HTML, Controller/Keyboard ZIPs, manifests, checksums, and release notes.
  * Run from the repository root with node .github/scripts/build.mjs --tag <version>.

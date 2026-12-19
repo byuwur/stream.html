@@ -2,7 +2,7 @@
  * File: controller/controller.js
  * Desc: Gamepad polling and renderer settings.
  * Deps: resource.js, editable controller SVGs, and embedded bySettingsKB.
- * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  *
  * @file Gamepad polling and renderer settings.
  */
@@ -504,7 +504,7 @@ async function initControllerResource() {
    * limitations under the License.
    *
    * @author mwichary@google.com (Marcin Wichary)
-   * Improved by [Mateus] byUwUr
+   * Improved by [Mateus] @byUwUr
    */
 
   /**
@@ -739,7 +739,7 @@ async function initControllerResource() {
    * limitations under the License.
    *
    * @author mwichary@google.com (Marcin Wichary)
-   * Improved by [Mateus] byUwUr
+   * Improved by [Mateus] @byUwUr
    */
 
   const tester = {
