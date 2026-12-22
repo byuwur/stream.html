@@ -236,6 +236,33 @@ test("configurator toolbar opens Help directly and accessibility tools clear the
   }
 });
 
+test("Controller captions use the kit label size while switches and accordion headings use body text", async (t) => {
+  const browser = await launchBrowser();
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await serve(page, await loadAssets(EDITOR_ASSETS));
+  await page.goto("https://stream.test/controller/");
+  const general = page.locator("#section-0-toggle");
+  await general.waitFor();
+  for (const size of ["100%", "125%"]) {
+    const dimensions = await general.evaluate((heading, size) => {
+      document.documentElement.style.fontSize = size;
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const field = document.querySelector("#section-0 .config-field");
+      const toggle = document.querySelector("#section-0 .form-switch .field-caption");
+      const text = [field.querySelector(".field-caption"), field.querySelector("small"), toggle, heading];
+      const sizes = text.map((node) => parseFloat(getComputedStyle(node).fontSize) / rem);
+      return [...sizes, parseFloat(getComputedStyle(heading, "::after").width) / rem];
+    }, size);
+    assert.deepEqual(dimensions, [0.75, 0.75, 1, 1, 1.25]);
+  }
+  const toggle = page.locator("#section-0 .config-field.form-switch").first();
+  const input = toggle.getByRole("switch");
+  const checked = await input.isChecked();
+  await toggle.locator(".field-caption").click();
+  assert.equal(await input.isChecked(), !checked);
+});
+
 // ===== DEMO EXPORTS AND CONFIGURATION ROUND TRIPS =====
 test("a dropdown label focuses its visible control without opening a picker", async (t) => {
   const browser = await launchBrowser();

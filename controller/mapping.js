@@ -295,7 +295,7 @@
             <div class="col-6 col-lg-3"></div>
           `);
           $(/* HTML */ `
-            <label class="form-label small"></label>
+            <label class="form-label"></label>
           `)
             .text(direction.replace("right", " right").replace("left", " left"))
             .append(

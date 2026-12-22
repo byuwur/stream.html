@@ -848,7 +848,7 @@
                 </h1>
                 <p class="setup-intro flex-shrink-0 text-body-secondary">Your next overlay starts here. Edit a field and watch the demo preview change.</p>
                 <div class="settings-editors d-grid flex-grow-1 position-relative">
-                  <form id="overlay-form" data-configurator="" class="settings-editor accordion"></form>
+                  <form id="overlay-form" data-configurator="" class="settings-editor accordion no-blur"></form>
                   <div id="settings-json-panel" class="settings-editor" hidden>
                     <label class="visually-hidden" for="settings-json">Overlay settings JSON</label>
                     <textarea id="settings-json" class="form-control rounded-0 bg-body-secondary font-monospace" rows="20" maxlength="1048576" spellcheck="false" wrap="off" aria-describedby="json-error json-status"></textarea>
@@ -985,7 +985,7 @@
             .attr("aria-labelledby", `${id}-toggle`)
             .appendTo(jqForm);
           const heading = $(/* HTML */ `
-            <button class="accordion-button p-3 fs-6 fw-semibold text-primary bg-transparent" type="button" data-bs-toggle="collapse" aria-expanded="true"></button>
+            <button class="accordion-button p-3 text-primary bg-transparent" type="button" data-bs-toggle="collapse" aria-expanded="true"></button>
           `)
             .attr({ id: `${id}-toggle`, "data-bs-target": `#${id}`, "aria-controls": id, "aria-expanded": String(!collapsed) })
             .toggleClass("collapsed", collapsed)
@@ -1029,7 +1029,7 @@
               .attr("aria-labelledby", `${id}-toggle`)
               .appendTo(container);
             const heading = $(/* HTML */ `
-              <button class="accordion-button collapsed px-3 py-2 fs-6 fw-semibold text-primary bg-transparent" type="button" data-bs-toggle="collapse" aria-expanded="false"></button>
+              <button class="accordion-button collapsed px-3 py-2 text-primary bg-transparent" type="button" data-bs-toggle="collapse" aria-expanded="false"></button>
             `)
               .attr({ id: `${id}-toggle`, "data-bs-target": `#${id}`, "aria-controls": id })
               .text(title)
@@ -1070,21 +1070,22 @@
         const label = $(
           field.image || widget
             ? /* HTML */ `
-                <div class="config-field form-label d-flex flex-column gap-1 w-100 mb-3"></div>
+                <div class="config-field d-flex flex-column gap-1 w-100 mb-3"></div>
               `
             : /* HTML */ `
-                <label class="config-field form-label d-flex flex-column gap-1 w-100 mb-3"></label>
+                <label class="config-field d-flex flex-column gap-1 w-100 mb-3"></label>
               `
         ).appendTo(container);
         const caption = $(
           field.image || widget
             ? /* HTML */ `
-                <label class="field-caption small"></label>
+                <label class="field-caption"></label>
               `
             : /* HTML */ `
-                <span class="field-caption small"></span>
+                <span class="field-caption"></span>
               `
         )
+          .addClass(field.type === "switch" ? "form-check-label" : "form-label mb-0")
           .text(field.label || name)
           .appendTo(label);
         caption.prepend(
@@ -1134,7 +1135,7 @@
           `);
         if (field.description)
           $(/* HTML */ `
-            <small class="text-body-secondary"></small>
+            <small class="text-small text-body-secondary"></small>
           `)
             .text(field.description)
             .appendTo(label);
@@ -2408,10 +2409,10 @@
      */
     function initAppearancePresets() {
       const jqLabel = $(/* HTML */ `
-        <label class="config-field form-label d-flex flex-column gap-1 w-100 mb-3"></label>
+        <label class="config-field d-flex flex-column gap-1 w-100 mb-3"></label>
       `).prependTo(jqForm.find('[data-config-section="Appearance"]').children(".accordion-body"));
       $(/* HTML */ `
-        <span class="field-caption small"></span>
+        <span class="field-caption form-label mb-0"></span>
       `)
         .text("Appearance preset")
         .prepend(

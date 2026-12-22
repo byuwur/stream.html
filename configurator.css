@@ -6,16 +6,6 @@
  */
 
 /* ===== EDITOR LAYOUT ===== */
-html {
-  font-size: 16px;
-}
-body {
-  font-size: 1rem;
-}
-.bywr-configurator ::selection {
-  color: #fff;
-  background: var(--primary-color);
-}
 /* Configurator themes. */
 .bywr-configurator {
   --secondary-color: #000;
@@ -142,36 +132,13 @@ body {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: 0.5rem;
 }
-.bywr-configurator .spacing-grid .config-field {
-  min-width: 0;
-}
 .bywr-configurator .settings-panel .accordion-button:hover {
   background-color: var(--bs-tertiary-bg) !important;
-}
-.bywr-configurator .settings-panel .accordion-button::after {
-  width: 0.5rem;
-  height: 0.5rem;
-  margin-right: 0.25rem;
-  border-right: 0.0625rem solid currentColor;
-  border-bottom: 0.0625rem solid currentColor;
-  background-image: none;
-  transform: rotate(45deg);
-}
-.bywr-configurator .settings-panel .accordion-button:not(.collapsed)::after {
-  transform: rotate(-135deg);
-}
-@media (min-width: 48rem) {
-  .bywr-configurator .settings-panel .accordion-button.bywr-flyout-trigger::after {
-    transform: rotate(-45deg);
-  }
 }
 /* Settings, ordered entries, and live preview. */
 .bywr-configurator .config-field {
   padding-bottom: 0.5rem;
   border-bottom: 0.0625rem solid #6666;
-}
-.bywr-configurator .field-value {
-  min-width: 0;
 }
 .bywr-configurator .field-value > :not(.field-restore) {
   flex: 1;
@@ -466,9 +433,6 @@ body {
 }
 .bywr-configurator .number-range .range-value {
   width: 6rem;
-  min-width: 0;
-}
-.bywr-configurator .number-range .form-range {
   min-width: 0;
 }
 /* Shared button styles force nowrap; segmented labels must stay within their own cells. */

@@ -15,7 +15,7 @@ byConfigurator.initImageExport = function (resource, editor) {
         <button
           id="export-toggle"
           type="button"
-          class="accordion-button collapsed p-3 fs-6 fw-semibold text-primary bg-transparent"
+          class="accordion-button collapsed p-3 text-primary bg-transparent"
           data-bs-toggle="collapse"
           data-bs-target="#export-options"
           aria-expanded="false"
