@@ -70,6 +70,52 @@ test("element spacing, legacy typography and entrances compose on a standalone o
   assert.deepEqual(await page.locator(".primary").evaluate((node) => node.getAnimations().map((animation) => animation.id)), ["stream-transform"]);
 });
 
+test("a standalone loop waits for entry, preserves transforms and stops on exit or removal", async (t) => {
+  const browser = await launchBrowser();
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await serve(page, await loadAssets(runtimeAssets), true);
+  const query = new URLSearchParams({
+    label: "Live",
+    "overlay.children.loop": "shakeX",
+    "badgeText.translateX": 8,
+    "badgeText.entrance": "fadeIn",
+    "badgeText.entranceDuration": 5000,
+    "badgeText.loop": "float",
+    "badgeText.loopDuration": 2400,
+    "badgeText.loopDelay": 100,
+    "badgeText.loopTravel": 20
+  });
+  await page.goto("https://stream.test/badge/?" + query);
+  await page.waitForFunction(() => document.querySelector(".primary")?.getAnimations().some((motion) => motion.id === "stream-entrance"));
+  const result = await page.locator(".primary").evaluate(async (node) => {
+    const motions = (id) => node.getAnimations().filter((motion) => motion.id === "stream-" + id);
+    const before = motions("loop").length;
+    motions("entrance")[0].finish();
+    await new Promise(requestAnimationFrame);
+    const loops = motions("loop");
+    const loop = loops[0];
+    const { duration, delay, iterations } = loop.effect.getTiming();
+    loop.pause();
+    loop.currentTime = delay + duration * 1.5;
+    const position = new DOMMatrix(getComputedStyle(node).transform);
+    byStream.setElementVisible(node, false);
+    const leaving = [loop.playState, motions("exit").length];
+    byStream.setElementVisible(node, true);
+    motions("entrance")[0].finish();
+    await new Promise(requestAnimationFrame);
+    const replay = motions("loop");
+    node.remove();
+    await new Promise(requestAnimationFrame);
+    return { before, count: loops.length, duration, delay, repeating: iterations === Infinity, x: position.e, y: position.f, leaving, replay: replay.map((a) => a.playState) };
+  });
+  assert.deepEqual(result, { before: 0, count: 1, duration: 2400, delay: 100, repeating: true, x: 8, y: -8, leaving: ["idle", 1], replay: ["idle"] });
+  query.set("animate", "no");
+  await page.goto("https://stream.test/badge/?" + query);
+  await page.locator(".primary").waitFor();
+  assert.deepEqual(await page.locator(".primary").evaluate((node) => node.getAnimations().map((a) => a.id)), ["stream-transform"]);
+});
+
 test("Main socials rotate with Off, their built-in animation, or matched Animate.css effects", async (t) => {
   const browser = await launchBrowser();
   t.after(() => browser.close());
@@ -103,6 +149,29 @@ test("Main socials rotate with Off, their built-in animation, or matched Animate
     assert.deepEqual(states[2].motion, states[0].motion);
     assert.deepEqual(states[3].motion, states[1].motion);
     assert.ok(states.every((state) => state.container === 0));
+  }
+});
+
+test("social loops run only during the existing display interval on both timelines", async (t) => {
+  const browser = await launchBrowser();
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await serve(page, await loadAssets(runtimeAssets), true);
+  for (const [tool, scope, selector, times] of [
+    ["main", "social", "#social .item", [0.1, 1, 9.9, 12]],
+    ["popup", "overlay", "#nameHolder .name", [0.1, 1, 1.4, 2]]
+  ]) {
+    const query = new URLSearchParams({ resizeDuration: 0, pauseTime: 1, [scope + ".entrance"]: "fadeIn", [scope + ".loop"]: "shakeY" });
+    await page.goto(`https://stream.test/${tool}/?${query}`);
+    await page.waitForFunction(() => window.gsap?.globalTimeline.getChildren().some((child) => child.repeat() === -1));
+    const phases = await page.locator(selector).evaluateAll((nodes, times) => {
+      const timeline = gsap.globalTimeline.getChildren().find((child) => child.repeat() === -1).pause();
+      return times.map((time) => {
+        timeline.time(time, false);
+        return nodes.flatMap((node, index) => node.getAnimations().map((animation) => [index, animation.id]));
+      });
+    }, times);
+    assert.deepEqual(phases, [[[0, "stream-entrance"]], [[0, "stream-loop"]], [[0, "stream-exit"]], [[1, "stream-loop"]]], tool);
   }
 });
 
@@ -692,6 +761,7 @@ test("scrolling credits and ticker replay child effects on each pass in either d
       const params = new URLSearchParams(
         name === "credits" ? { loop: "yes", rollDirection: reverse ? "reverse" : "normal", "roll.entrance": "fadeIn" } : { mode: "scroll", scrollDirection: reverse ? "reverse" : "normal", "message.entrance": "fadeIn" }
       );
+      params.set(name === "credits" ? "roll.loop" : "message.loop", "float");
       await page.goto("https://stream.test/" + name + "/?" + params);
       await page.locator("[data-stream-scroll]").waitFor();
       const result = await page.evaluate(
@@ -721,15 +791,17 @@ test("scrolling credits and ticker replay child effects on each pass in either d
           const entering = reverse ? Math.min(0, extent - length) - 3 : extent - 3;
           const exiting = reverse ? extent - 3 : -length + 3;
           await move(outside);
-          const first = await move(entering),
-            out = await move(exiting);
+          const first = await move(entering);
+          node.getAnimations().find((animation) => animation.id === "stream-entrance").finish();
+          const loop = await move(entering);
+          const out = await move(exiting);
           await move(outside);
           const repeat = await move(entering);
-          return [first, out, repeat, track.getAnimations().length];
+          return [first, loop, out, repeat, track.getAnimations().length];
         },
         { horizontal, target, reverse }
       );
-      assert.deepEqual(result, [["stream-entrance"], ["stream-exit"], ["stream-entrance"], 0], name + " reverse=" + reverse);
+      assert.deepEqual(result, [["stream-entrance"], ["stream-loop"], ["stream-exit"], ["stream-entrance"], 0], name + " reverse=" + reverse);
     }
   }
 });
@@ -848,6 +920,15 @@ test("live values keep the old child through its exit and present the latest upd
     return [exits.map(Boolean), cards.at(-1).textContent, time.getAnimations().length];
   });
   assert.deepEqual(digits, [[false, false, true], "01", 0]);
+  await page.goto("https://stream.test/clock/?timeZone=UTC&timeFormat=HH:mm:ss&time.loop=float&time.loopDuration=3000");
+  const clock = await page.locator(".clock .time").evaluate((node) => {
+    const loop = node.getAnimations().find((motion) => motion.id === "stream-loop");
+    const before = node.textContent;
+    window.slotTime = 1000;
+    document.dispatchEvent(new Event("visibilitychange"));
+    return [node.textContent !== before, loop?.playState, node.getAnimations().includes(loop)];
+  });
+  assert.deepEqual(clock, [true, "running", true]);
   await page.goto("https://stream.test/timer/?duration=5&overlay.children.entrance=none&digits.entrance=fadeIn&digits.entranceDuration=5000&completion=Done");
   const timer = await page.locator(".timer-digits").evaluate(async (node) => {
     const tick = (ms) => {

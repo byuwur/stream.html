@@ -45,7 +45,7 @@
   background: transparent;
 }
 [data-animation="pulse"] .status-dot {
-  animation: pulse 2s ease-in-out infinite;
+  animation: stream-opacity-pulse 2s ease-in-out infinite;
 }
 [data-animation="glow"] .stream-badge {
   animation: glow 3s ease-in-out infinite;

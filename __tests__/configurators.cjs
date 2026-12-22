@@ -741,6 +741,38 @@ test("preview visibility fades the whole overlay and replays configured entrance
   }
 });
 
+test("Animation loop works alone, updates the preview and omits inactive settings", async (t) => {
+  const browser = await launchBrowser();
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await serve(page, await loadAssets(EDITOR_ASSETS));
+  await page.goto("https://stream.test/badge/?label=Live#configure");
+  const group = page.locator('[data-config-section="Badge text"]');
+  const loop = group.locator('[data-config-subsection="Animation loop"] [name="badgeText.loop"]');
+  const duration = group.locator('[name="badgeText.loopDuration"]');
+  assert.equal(await loop.inputValue(), "none");
+  assert.ok(await duration.isDisabled());
+  await group.getByRole("button", { name: "Animation loop", exact: true }).click();
+  await loop.selectOption("shakeX");
+  await duration.fill("2600");
+  await duration.press("Tab");
+  await page.waitForFunction(() => new URL(document.getElementById("overlay-url").value).searchParams.get("badgeText.loopDuration") === "2600");
+  const url = new URL(await page.locator("#overlay-url").inputValue());
+  assert.equal(url.searchParams.get("badgeText.loop"), "shakeX");
+  assert.equal(url.searchParams.has("badgeText.entrance"), false);
+  assert.equal(url.searchParams.has("badgeText.exit"), false);
+  await page.waitForFunction(() => {
+    const text = document.getElementById("overlay-preview").contentDocument?.querySelector(".primary");
+    return text?.getAnimations().some((motion) => motion.id === "stream-loop" && motion.effect.getTiming().duration === 2600);
+  });
+  await loop.selectOption("none");
+  await page.waitForFunction(() => !document.getElementById("overlay-url").value.includes("badgeText.loop"));
+  assert.ok(await duration.isDisabled());
+  await page.goto(url.href + "#configure");
+  assert.equal(await loop.inputValue(), "shakeX");
+  assert.equal(await duration.inputValue(), "2600");
+});
+
 test("color dependencies and dotted spacing round-trip through the editor", async (t) => {
   const browser = await launchBrowser();
   t.after(() => browser.close());

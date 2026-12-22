@@ -41,7 +41,7 @@
   border-radius: 0;
 }
 .gentle {
-  animation: pulse 5s ease-in-out infinite;
+  animation: stream-opacity-pulse 5s ease-in-out infinite;
 }
 
 .panel > :is(.primary, .qr-subtitle, .qr-logo, .qr-notice) {

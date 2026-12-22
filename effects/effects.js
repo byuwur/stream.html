@@ -318,11 +318,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   // The overlay's Motion setting controls the broadcast, independent of the viewer's OS preference.
   panel.classList.toggle("still", settings.motion === "off");
   const parts = ["overlay.children", "particle", ...(settings.effect === "symbols" ? ["symbol"] : [])];
-  const effects = parts.flatMap((id) => ["entrance", "exit"].map((phase) => byStream.elementMotion(settings, id, phase)));
+  const effects = parts.flatMap((id) => ["entrance", "loop", "exit"].map((phase) => byStream.elementMotion(settings, id, phase)));
   if (settings.motion === "off" || !effects.some((effect) => effect.frames?.length)) return;
   const exits = parts.map((id) => byStream.elementMotion(settings, id, "exit"));
   const exitTime = Math.max(0, ...exits.filter((effect) => effect.frames?.length).map(({ timing }) => timing.delay + timing.duration));
-  const particles = [...panel.children].map((node) => ({ node, path: node.getAnimations().find((animation) => animation.animationName), phase: "" }));
+  const particles = [...panel.children].map((node) => ({ node }));
   let width, height, travel;
   function measureParticles() {
     width = panel.clientWidth;
@@ -330,6 +330,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     travel = innerHeight * 2.2;
     for (const item of particles) {
       const node = item.node;
+      // Showing the preview after display:none creates a new CSS flight for each particle.
+      if (!item.path || item.path.playState === "idle") {
+        item.path = node.getAnimations().find((animation) => animation.animationName);
+        item.phase = null;
+      }
       Object.assign(item, { left: node.offsetLeft, top: node.offsetTop, width: node.offsetWidth, height: node.offsetHeight });
     }
   }
@@ -353,6 +358,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       item.phase = phase;
       if (phase === "entrance") window.byStreamResource.playEntrance?.(node);
       if (phase === "exit") window.byStreamResource.playExit?.(node);
+      if (!phase) window.byStreamResource.stopLoops?.(node);
     }
   }
   byStream.watch(measureParticles, 1000, paintParticles);

@@ -187,7 +187,7 @@
 }
 
 /* ===== OVERLAY ANIMATIONS ===== */
-@keyframes pulse {
+@keyframes stream-opacity-pulse {
   50% {
     opacity: 0.45;
   }

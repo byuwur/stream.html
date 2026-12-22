@@ -300,17 +300,19 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const resizeAccount = byStream.timelineResize(timeline);
     function accountMotion(index, phase) {
-      return byStream.elementTimeline(resource, settings, [names.children[index], icons.children[index]], "overlay", phase);
+      return byStream.elementTimeline(resource, settings, [names.children[index], icons.children[index]], "overlay", phase, true, settings.pauseTime);
     }
-    const entrance = accountMotion(0, "entrance");
-    const exit = accountMotion(accounts.length - 1, "exit");
-    for (const [id, node] of [
+    const boxes = [
       ["iconBox", iconBox],
       ["textBox", textBox]
-    ]) {
-      entrance.add(byStream.elementTimeline(resource, settings, node, id, "entrance", false), 0);
-      exit.add(byStream.elementTimeline(resource, settings, node, id, "exit", false), 0);
+    ];
+    function popupMotion(index, phase) {
+      const motion = accountMotion(index, phase);
+      for (const [id, node] of boxes) motion.add(byStream.elementTimeline(resource, settings, node, id, phase, false, settings.pauseTime), 0);
+      return motion;
     }
+    const entrance = popupMotion(0, "entrance");
+    const exit = popupMotion(accounts.length - 1, "exit");
     const nativeIn = byStream.elementMotion(settings, "overlay", "entrance").name === "default";
     const nativeOut = byStream.elementMotion(settings, "overlay", "exit").name === "default";
     const closedText = mode === "left" ? "inset(0% 100% 0% 0%)" : "inset(0% 0% 0% 100%)";
@@ -352,11 +354,18 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     timeline.add(entrance, nativeIn ? 0.3 : 0);
 
+    /** Loop the visible account and its boxes during the existing pause, without extending it. */
+    function holdAccount(index) {
+      const start = timeline.duration();
+      if (settings.pauseTime) timeline.add(popupMotion(index, "loop"), start);
+      return start + settings.pauseTime;
+    }
+
     // Name and icon share a slot; finish the outgoing pair before revealing the next account.
     for (let index = 1; index < accounts.length; index++) {
       const leave = accountMotion(index - 1, "exit");
       const arrive = accountMotion(index, "entrance");
-      const start = timeline.duration() + settings.pauseTime;
+      const start = holdAccount(index - 1);
       if (!nativeIn) {
         timeline.add(leave, start);
         showAccount(timeline, index, timeline.duration());
@@ -387,7 +396,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         .add(arrive, switchAt);
     }
 
-    const exitAt = timeline.duration() + settings.pauseTime;
+    const exitAt = holdAccount(accounts.length - 1);
     if (nativeOut) {
       timeline
         .to(icons, { duration: 0.1, x: () => -direction * iconNudge("x") }, exitAt)

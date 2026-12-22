@@ -1161,10 +1161,10 @@
   }
 
   /** Declare a timing preset and its optional CSS cubic Bézier control. */
-  function curveFields(name, label, group) {
+  function curveFields(name, label, group, defaultCurve = "ease") {
     const OPTIONS = { linear: "Linear", ease: "Ease", "ease-in": "Ease in", "ease-out": "Ease out", "ease-in-out": "Ease in and out", custom: "Custom cubic Bézier" };
     return {
-      [name]: { ...group, type: "select", label, default: "ease", options: OPTIONS },
+      [name]: { ...group, type: "select", label, default: defaultCurve, options: OPTIONS },
       [name + "Bezier"]: {
         ...group,
         type: "text",
@@ -1465,28 +1465,26 @@
     };
   }
 
-  function registerItem(node, entrance, exit, playDefault) {
-    if (!entrance.frames?.length && !exit.frames?.length && !playDefault) return;
-    itemEffects.set(node, { entrance, exit, playDefault });
-    node.setAttribute("data-stream-item", "");
+  /** Resolve all three phases once for a collection, a part or its direct children. */
+  function elementMotions(settings, id, preset, playDefault) {
+    const entrance = elementMotion(settings, id, "entrance", preset);
+    const loop = elementMotion(settings, id, "loop");
+    const exit = elementMotion(settings, id, "exit", preset);
+    const native = (entrance.name === "default" || exit.name === "default") && playDefault;
+    if (entrance.frames?.length || loop.frames?.length || exit.frames?.length || native) return { entrance, loop, exit, playDefault: native };
   }
 
-  // A child can choose its own effect. Apply the collection effect once to each remaining item.
-  function playItems(roots, items, phase, motion, playDefault) {
+  /** Register the collection fallback before playing the tree so each part can override any phase. */
+  function playItems(roots, items, phase, motions) {
     const resource = global.byStreamResource;
-    const visible = items.filter((node) => node.getClientRects().length && (phase !== "entrance" || !node.closest("[data-stream-await-size]")));
-    for (const node of visible) {
-      for (const active of node.getAnimations()) if (active.id === "stream-entrance" || active.id === "stream-exit") active.cancel();
+    if (motions) {
+      for (const node of items) {
+        itemEffects.set(node, motions);
+        node.setAttribute("data-stream-item", "");
+      }
     }
-    const animations = roots.flatMap((node) => (phase === "entrance" ? resource.playEntrance?.(node) : resource.playExit?.(node)) || []);
-    for (const node of visible) {
-      if (animations.some((animation) => animation.effect.target === node && !animation.effect.pseudoElement)) continue;
-      let animation;
-      if (motion?.name === "default" && playDefault) animation = playDefault(node, phase, motion.timing);
-      else if (motion?.frames?.length) animation = node.animate(motion.frames, motion.timing);
-      if (animation) animations.push(animation);
-    }
-    return animations;
+    const play = phase === "entrance" ? resource.playEntrance : resource.playExit;
+    return roots.flatMap((node) => play?.(node) || []);
   }
 
   /**
@@ -1497,8 +1495,7 @@
    */
   function changeItems(surface, settings, id, getItems = () => [surface], playDefault, container = surface) {
     const { premade: preset, animateContainerOnChange = true } = global.byStreamResource.elements[id];
-    const incoming = elementMotion(settings, id, "entrance", preset);
-    const outgoing = elementMotion(settings, id, "exit", preset);
+    const motions = elementMotions(settings, id, preset, playDefault);
     let shown = false;
     let requested;
     let nextRender;
@@ -1507,10 +1504,8 @@
     let held;
 
     function play(phase, wholeSurface) {
-      const motion = phase === "entrance" ? incoming : outgoing;
       const items = Array.from(getItems());
-      for (const node of items) registerItem(node, incoming, outgoing, playDefault);
-      const animations = playItems(wholeSurface ? [surface] : items, items, phase, motion, playDefault);
+      const animations = playItems(wholeSurface ? [surface] : items, items, phase, motions);
       if ((!wholeSurface && !items.includes(surface)) || container !== surface) {
         const play = phase === "entrance" ? global.byStreamResource.playEntrance : global.byStreamResource.playExit;
         const parents = new Set();
@@ -1540,7 +1535,7 @@
       const resource = global.byStreamResource;
       const animateSurface = appear || animateContainerOnChange;
       const hasBoxEntrance = (node) => (node !== surface || animateSurface) && resource.hasEntrance?.(node, false);
-      if (boxes.some(changingSize) && (animatedExit || interrupted || incoming.name !== "none" || items.some((node) => resource.hasEntrance?.(node)) || boxes.some(hasBoxEntrance))) {
+      if (boxes.some(changingSize) && (animatedExit || interrupted || (motions && motions.entrance.name !== "none") || items.some((node) => resource.hasEntrance?.(node)) || boxes.some(hasBoxEntrance))) {
         const contents = animateSurface && resource.hasEntrance?.(surface, false) && !items.includes(surface) ? [...new Set([...items, ...surface.children])] : items;
         held = afterLayout(contents, boxes, () => {
           held = null;
@@ -1608,14 +1603,8 @@
   function scrollItems(viewport, track, settings, collection, horizontal, reverse) {
     const resource = global.byStreamResource;
     const elements = Object.entries(resource.elements);
-    const modes = new Map();
-    for (const [id, part] of elements) {
-      if (id === "overlay") continue;
-      const entrance = elementMotion(settings, id, "entrance", part.premade);
-      const exit = elementMotion(settings, id, "exit", part.premade);
-      if (entrance.frames?.length || exit.frames?.length) modes.set(id, { entrance, exit });
-    }
-    if (!modes.size && !elements.some(([id]) => ["entrance", "exit"].some((phase) => elementMotion(settings, id + ".children", phase).frames?.length))) return () => {};
+    const motions = elementMotions(settings, collection);
+    if (!motions && !elements.some(([id, part]) => (id !== "overlay" && elementMotions(settings, id, part.premade)) || elementMotions(settings, id + ".children"))) return () => {};
     viewport.setAttribute("data-stream-scroll", "");
     const start = horizontal ? "left" : "top";
     const size = horizontal ? "width" : "height";
@@ -1641,10 +1630,8 @@
           const phase = !inside ? "" : leaving ? "exit" : "entrance";
           if (phases.get(item.node) === phase) continue;
           phases.set(item.node, phase);
-          if (phase) {
-            const own = item.motion?.[phase];
-            playItems([item.node], [item.node], phase, own?.frames?.length ? own : modes.get(collection)?.[phase]);
-          }
+          if (phase) playItems([item.node], [item.node], phase, motions);
+          else resource.stopLoops?.(item.node);
         }
       }
     }
@@ -1655,10 +1642,7 @@
         return {
           node: group,
           length: group[length],
-          items: Array.from(group.children, (node) => {
-            const id = elements.find(([, part]) => part.selector && node.matches(part.selector))?.[0];
-            return { node, offset: node[offset], length: node[length], motion: modes.get(id) };
-          })
+          items: Array.from(group.children, (node) => ({ node, offset: node[offset], length: node[length] }))
         };
       });
       paint();
@@ -1798,11 +1782,14 @@
     "rollIn",
     "jackInTheBox"
   ];
+  const LOOP_NAMES = ["float", "drift", "pulse", "shakeX", "shakeY", "bounce", "headShake", "swing", "wobble", "heartBeat", "rubberBand", "tada", "jello"];
+  const LOOP_TRAVEL = ["float", "drift", "shakeX", "shakeY", "bounce", "headShake", "wobble"];
   const EXIT_NAMES = [...ENTRANCE_NAMES.filter((name) => name !== "jackInTheBox").map((name) => name.replace("In", "Out")), "hinge"];
   function effectOptions(names) {
     return { none: "Off", ...Object.fromEntries(names.map((name) => [name, name[0].toUpperCase() + name.slice(1).replace(/[A-Z]/g, (letter) => " " + letter)])) };
   }
   const ENTRANCE_OPTIONS = effectOptions(ENTRANCE_NAMES);
+  const LOOP_OPTIONS = effectOptions(LOOP_NAMES);
   const EXIT_OPTIONS = effectOptions(EXIT_NAMES);
 
   /** Group fields by the part they control. Explicit ownership covers renderer settings without a CSS selector. */
@@ -2033,9 +2020,12 @@
     const match = scope + ".matchExit";
     for (const [phase, label, names, options] of [
       ["entrance", "Animation in", ENTRANCE_NAMES, ENTRANCE_OPTIONS],
+      ["loop", "Animation loop", LOOP_NAMES, LOOP_OPTIONS],
       ["exit", "Animation out", EXIT_NAMES, EXIT_OPTIONS]
     ]) {
       const key = scope + "." + phase;
+      const looping = phase === "loop";
+      const builtIn = !looping && preset;
       const group = { section, subsection: [...path, label] };
       if (phase === "exit")
         fields[match] = {
@@ -2054,20 +2044,20 @@
         type: "select",
         label: effectLabel,
         default: "none",
-        options: preset ? { default: "Default", ...options } : options,
-        ...(preset ? { description: "Default uses the built-in animation." } : {}),
-        when: phase === "entrance" ? enabled : [match, "no"]
+        options: builtIn ? { default: "Default", ...options } : options,
+        ...(builtIn ? { description: "Default uses the built-in animation." } : {}),
+        when: phase === "exit" ? [match, "no"] : enabled
       };
       const when = [key, ...names];
-      if (["slide", "vertical", "fade", "flip", "custom"].includes(preset)) when.push("default");
+      if (["slide", "vertical", "fade", "flip", "custom"].includes(builtIn)) when.push("default");
       const timing = { ...group, type: "number", min: 0, max: 60000, step: "any", when };
-      fields[key + "Duration"] = { ...timing, default: 300, label: "Duration (ms)" };
-      fields[key + "Delay"] = { ...timing, default: 0, label: "Delay (ms)" };
-      Object.assign(fields, curveFields(key + "Easing", "Curve", { ...group, when }));
+      fields[key + "Duration"] = looping ? { ...timing, min: 1, default: 2000, zeroIsDefault: true, label: "Cycle duration (ms)" } : { ...timing, default: 300, label: "Duration (ms)" };
+      fields[key + "Delay"] = { ...timing, default: 0, label: looping ? "Start delay (ms)" : "Delay (ms)" };
+      Object.assign(fields, curveFields(key + "Easing", "Curve", { ...group, when }, looping ? "ease-in-out" : "ease"));
       const DIRECTIONS = ["Left", "Right", "Up", "Down"];
-      const travelling = names.filter((name) => !name.startsWith("rotate") && (name.startsWith("roll") || DIRECTIONS.some((direction) => name.includes(direction))));
+      const travelling = looping ? LOOP_TRAVEL : names.filter((name) => !name.startsWith("rotate") && (name.startsWith("roll") || DIRECTIONS.some((direction) => name.includes(direction))));
       fields[key + "Travel"] = { ...timing, default: 10, max: 500, label: "Travel distance (%)", when: [key, ...travelling] };
-      if (["slide", "vertical"].includes(preset)) fields[key + "Distance"] = { ...timing, default: slideDistance ?? 24, min: -1000, max: 1000, label: "Slide distance (px)", when: [key, "default"] };
+      if (["slide", "vertical"].includes(builtIn)) fields[key + "Distance"] = { ...timing, default: slideDistance ?? 24, min: -1000, max: 1000, label: "Slide distance (px)", when: [key, "default"] };
     }
     return fields;
   }
@@ -2091,7 +2081,11 @@
    * stylesheets and release builds that inline the library. Each effect gets its own animation so
    * applying an entrance never cancels a ticker scroll, controller movement, or a GSAP timeline.
    */
-  function motionFrames(name, travel) {
+  function motionFrames(name, travel, easing) {
+    if (name === "float" || name === "drift") {
+      const axis = name === "float" ? "Y" : "X";
+      return [0, -40, 0].map((distance) => ({ transform: `translate${axis}(${(distance * travel) / 100}px)`, easing }));
+    }
     const probe = document.createElement("i");
     probe.className = "animate__animated animate__" + name;
     probe.style.cssText = "position:fixed;left:-10000px;pointer-events:none;animation-play-state:paused";
@@ -2100,8 +2094,9 @@
     const frames = animation?.effect.getKeyframes() || [];
     probe.remove();
     for (const frame of frames) {
-      // A selected overall curve replaces the preset's per-keyframe timing as well.
-      frame.easing = "linear";
+      // Implicit CSS endpoints can carry "replace" from the probe and erase the element's transform.
+      delete frame.composite;
+      frame.easing = easing;
       // Filter composition multiplies the entrance alpha by the element's own current opacity.
       if (frame.opacity !== undefined) {
         frame.filter = `opacity(${frame.opacity})`;
@@ -2133,7 +2128,12 @@
     const reverse = matched && name === "jackInTheBox";
     const effect = matched && !reverse ? name.replace("In", "Out") : name;
     const travel = settings[key + "Travel"];
-    const cacheKey = effect + ":" + travel;
+    const curve = settings[key + "Easing"];
+    const easing = curve === "custom" ? settings[key + "EasingBezier"] : curve;
+    // Ease each leg of a loop so it slows down at both ends of a float or shake.
+    const looping = phase === "loop";
+    const frameEasing = looping ? easing : "linear";
+    const cacheKey = effect + ":" + travel + ":" + frameEasing;
     let frames;
     if (name === "default" && preset !== "custom") {
       const away = { filter: "opacity(0)" },
@@ -2151,10 +2151,9 @@
       }
       frames = phase === "entrance" ? [away, rest] : [rest, away];
     } else if (name !== "default") {
-      if (!frameCache.has(cacheKey)) frameCache.set(cacheKey, motionFrames(effect, travel));
+      if (!frameCache.has(cacheKey)) frameCache.set(cacheKey, motionFrames(effect, travel, frameEasing));
       frames = frameCache.get(cacheKey);
     }
-    const curve = settings[key + "Easing"];
     return {
       name: effect,
       frames,
@@ -2162,21 +2161,17 @@
         id: "stream-" + phase,
         duration: settings[key + "Duration"],
         delay: settings[key + "Delay"],
-        easing: curve === "custom" ? settings[key + "EasingBezier"] : curve,
+        easing: looping ? "linear" : easing,
         direction: reverse ? "reverse" : "normal",
         composite: "add",
-        fill: phase === "exit" ? "forwards" : "backwards"
+        ...(looping ? { iterations: Infinity } : { fill: phase === "exit" ? "forwards" : "backwards" })
       }
     };
   }
 
   function playRowMotions(node, settings, id, phase, playDefault) {
     const preset = global.byStreamResource.elements[id].premade;
-    const entrance = elementMotion(settings, id, "entrance", preset);
-    const exit = elementMotion(settings, id, "exit", preset);
-    registerItem(node, entrance, exit, (entrance.name === "default" || exit.name === "default") && playDefault);
-    const motion = phase === "entrance" ? entrance : exit;
-    return playItems([node], [node], phase, motion, playDefault);
+    return playItems([node], [node], phase, elementMotions(settings, id, preset, playDefault));
   }
 
   function playElementMotion(node, settings, id, phase, playDefault) {
@@ -2350,9 +2345,11 @@
     };
   }
 
-  function addTimelineMotion(timeline, node, motion, exiting) {
+  /** Drive one Web Animation from GSAP so seeking, pausing and speed changes apply to every phase. */
+  function addTimelineMotion(timeline, node, motion, exiting, loopSeconds) {
     if (!motion.frames?.length) return;
-    const length = motion.timing.duration + motion.timing.delay;
+    // The timeline advances the repeating effect only during the card's existing display time.
+    const length = motion.timing.iterations === Infinity ? loopSeconds * 1000 : motion.timing.duration + motion.timing.delay;
     if (!length) return;
     const animation = new Animation(new KeyframeEffect(node, motion.frames, motion.timing), document.timeline);
     animation.id = motion.timing.id;
@@ -2379,8 +2376,10 @@
     return animation;
   }
 
-  function elementTimeline(resource, settings, root, owner, phase, descendants = true) {
+  /** Bind a phase to the resource's timeline. Loop slots use seconds, like the surrounding GSAP timeline. */
+  function elementTimeline(resource, settings, root, owner, phase, descendants = true, loopSeconds = 0) {
     const timeline = global.gsap.timeline();
+    if (phase === "loop" && !loopSeconds) return timeline;
     const roots = Array.isArray(root) ? root : [root];
     const motions = new Map();
     const container = roots[0].closest(resource.elements[owner].selector);
@@ -2408,7 +2407,7 @@
     for (const [node, motion] of children) if (!motions.has(node)) motions.set(node, motion);
     const exits = [];
     for (const [node, motion] of motions) {
-      const animation = addTimelineMotion(timeline, node, motion, phase === "exit");
+      const animation = addTimelineMotion(timeline, node, motion, phase === "exit", loopSeconds);
       if (animation && phase === "exit") exits.push(animation);
     }
     if (exits.length) timeline.call(() => exits.forEach((animation) => animation.cancel()));
@@ -2742,6 +2741,7 @@
     return `:is(${selector}) > :not(defs, style, script, title, desc, template, clipPath, mask, filter, linearGradient, radialGradient, symbol)`;
   }
 
+  /** Apply configured transforms and motion to the initial markup and parts mounted later. */
   function mountElementMotion(resource, settings) {
     const targets = [];
     const timelineRoots = Object.values(resource.elements)
@@ -2751,36 +2751,69 @@
     for (const [id, element] of Object.entries(resource.elements)) {
       if (!element.selector || !fieldEnabled(resource.fields, settings, id + ".perspective")) continue;
       if (resource.fields[id + ".children.entrance"]) {
-        const entrance = elementMotion(settings, id + ".children", "entrance");
-        const exit = elementMotion(settings, id + ".children", "exit");
-        if (entrance.frames?.length || exit.frames?.length) targets.push({ selector: directChildren(element.selector), inherited: true, entrance, exit });
+        const children = elementMotions(settings, id + ".children");
+        if (children) targets.push({ selector: directChildren(element.selector), inherited: true, ...children });
       }
       const transform = elementTransform(settings, id);
       const owner = resource.elements[element.parent]?.motionItem === id ? element.parent : id;
       const premade = resource.elements[owner].premade;
       const scope = element.motionItem || element.motionLabel ? id + ".container" : owner;
-      const entrance = elementMotion(settings, scope, "entrance", premade);
-      const exit = elementMotion(settings, scope, "exit", premade);
+      const motions = elementMotions(settings, scope, premade);
       const spaced = ["margin", "padding"].some((property) => ["Top", "Bottom", "Left", "Right"].some((side) => typeof settings[id + "." + property + side] === "number"));
-      if (!transform && !entrance?.frames?.length && !exit?.frames?.length && !spaced) continue;
+      if (!transform && !motions && !spaced) continue;
       const [selector, pseudo] = element.selector.split("::");
-      targets.push({ selector, spaced, pseudoElement: pseudo ? "::" + pseudo : null, transform, entrance, exit });
+      targets.push({ selector, spaced, pseudoElement: pseudo ? "::" + pseudo : null, transform, ...motions });
     }
-    const managedItems = Object.keys(settings).some((key) => (key.endsWith(".entrance") || key.endsWith(".exit")) && settings[key] !== "none");
-    if (!targets.length && !managedItems) return;
+    const keys = Object.keys(settings);
+    const hasLoops = keys.some((key) => key.endsWith(".loop") && settings[key] !== "none");
+    if (!targets.length && !hasLoops && !keys.some((key) => (key.endsWith(".entrance") || key.endsWith(".exit")) && settings[key] !== "none")) return;
     const selector = [...targets.map((target) => target.selector), "[data-stream-item]"].join(",");
     const mounted = new WeakMap();
     const entered = new WeakSet();
+    const loops = new WeakMap();
+    /** Invalidate a pending start as well as any running loops on this element and its pseudo-elements. */
+    function stopLoops(node) {
+      const active = loops.get(node);
+      if (!active) return;
+      loops.delete(node);
+      for (const animation of active) animation.cancel();
+    }
+    /** Infinite animations must never join the finite animations awaited by replacements and removals. */
+    function loopAfterEntrance(node, matches, item, entrances) {
+      if (timelineRoots && node.closest(timelineRoots)) return;
+      const effects = new Map();
+      if (item?.loop.frames?.length) effects.set(null, item.loop);
+      for (const target of matches) {
+        if (!target.loop?.frames?.length || (target.inherited && effects.has(null))) continue;
+        effects.set(target.pseudoElement || null, target.loop);
+      }
+      if (!effects.size) return;
+      const active = [];
+      loops.set(node, active);
+      const start = () => {
+        if (loops.get(node) !== active || !node.isConnected || node.closest("[hidden], [data-stream-exiting]")) return;
+        for (const [pseudoElement, motion] of effects) active.push(node.animate(motion.frames, { ...motion.timing, pseudoElement }));
+      };
+      if (!entrances.length) return start();
+      Promise.allSettled(entrances.map((animation) => animation.finished)).then((results) => {
+        if (results.every((result) => result.status === "fulfilled")) start();
+      });
+    }
+    const onShow = (node) => mounted.get(node)?.some((part) => part.entrance?.frames?.length || part.loop?.frames?.length) || itemEffects.get(node)?.loop.frames?.length;
     const automatic = (node) => {
       const scroll = node.closest("[data-stream-scroll]");
       return !entered.has(node) && !node.closest("[data-stream-exiting], [data-stream-await-size]") && (!scroll || scroll === node || scroll === node.parentElement) && !(timelineRoots && node.closest(timelineRoots));
     };
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting || !entry.target.isConnected || !automatic(entry.target)) continue;
-        play(entry.target, "entrance");
-      }
-    });
+    // Measure against the overlay canvas. A scaled preview can put visible elements outside the host's viewport calculations.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting || !entry.target.isConnected || !automatic(entry.target)) continue;
+          play(entry.target, "entrance");
+        }
+      },
+      { root: document }
+    );
     function play(node, phase) {
       if (phase === "entrance" && node.closest("[data-stream-await-size]")) return [];
       observer.unobserve(node);
@@ -2799,6 +2832,11 @@
         const animation = motion.name === "default" && item.playDefault ? item.playDefault(node, phase, motion.timing) : motion.frames?.length && node.animate(motion.frames, motion.timing);
         if (animation) animations.push(animation);
       }
+      // Keep a continuous loop across clock ticks and other in-place updates without a transition.
+      if (hasLoops && (animations.length || !loops.get(node)?.length)) {
+        stopLoops(node);
+        if (phase === "entrance") loopAfterEntrance(node, matches, item, animations);
+      }
       return animations;
     }
 
@@ -2807,7 +2845,7 @@
       const matches = targets.filter((target) => node.matches(target.selector));
       mounted.set(node, matches);
       if (
-        matches.some((target) => !target.pseudoElement && (target.spaced || target.transform || [target.entrance, target.exit].some((motion) => motion?.frames?.some((frame) => frame.transform)))) &&
+        matches.some((target) => !target.pseudoElement && (target.spaced || target.transform || [target.entrance, target.loop, target.exit].some((motion) => motion?.frames?.some((frame) => frame.transform)))) &&
         getComputedStyle(node).display === "inline"
       )
         node.setAttribute("data-stream-box", "");
@@ -2817,12 +2855,20 @@
           node.animate([frame, frame], { id: "stream-transform", duration: 1, fill: "forwards", composite: "add", pseudoElement: target.pseudoElement || null });
         }
       }
-      if (matches.some((target) => target.entrance?.frames?.length) && automatic(node)) observer.observe(node);
+      if (onShow(node) && automatic(node)) observer.observe(node);
     }
     function visit(root, action, descendants = true) {
       if (root.nodeType !== Node.ELEMENT_NODE) return;
       if (root.matches(selector)) action(root);
       if (descendants) root.querySelectorAll(selector).forEach(action);
+    }
+    /** A detached part may no longer match its original selector, such as #overlay .primary. */
+    function unmount(node) {
+      if (!mounted.delete(node)) return;
+      observer.unobserve(node);
+      entered.delete(node);
+      stopLoops(node);
+      for (const animation of node.getAnimations()) if (animation.id === "stream-transform" || animation.id === "stream-entrance" || animation.id === "stream-exit") animation.cancel();
     }
     function playTree(root, phase, descendants) {
       const animations = [];
@@ -2839,23 +2885,22 @@
     resource.hasEntrance = (root, descendants = true) => targets.some(({ selector, entrance }) => entrance?.frames?.length && (root.matches(selector) || (descendants && root.querySelector(selector))));
     resource.playEntrance = (root, descendants) => playTree(root, "entrance", descendants);
     resource.playExit = (root, descendants) => playTree(root, "exit", descendants);
+    if (hasLoops) resource.stopLoops = (root) => visit(root, stopLoops);
     document.querySelectorAll(selector).forEach(mount);
     new MutationObserver((records) => {
       for (const { target, type, addedNodes, removedNodes } of records) {
         if (type === "attributes")
           visit(target, (child) => {
-            if (target.hidden) entered.delete(child);
-            else if (mounted.get(child)?.some((part) => part.entrance?.frames?.length) && automatic(child)) observer.observe(child);
+            if (target.hidden) {
+              entered.delete(child);
+              stopLoops(child);
+            } else if (onShow(child) && automatic(child)) observer.observe(child);
           });
         for (const node of addedNodes) if (node.isConnected) visit(node, mount);
         for (const node of removedNodes) {
-          if (!node.isConnected)
-            visit(node, (child) => {
-              observer.unobserve(child);
-              mounted.delete(child);
-              entered.delete(child);
-              for (const animation of child.getAnimations()) if (animation.id === "stream-transform" || animation.id === "stream-entrance" || animation.id === "stream-exit") animation.cancel();
-            });
+          if (node.isConnected || node.nodeType !== Node.ELEMENT_NODE) continue;
+          unmount(node);
+          node.querySelectorAll("*").forEach(unmount);
         }
       }
     }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
@@ -3071,7 +3116,7 @@
           // WebKit suspends CSS animations while a new font stylesheet is loading.
           // Read selected Animate.css keyframes before font overrides start those requests.
           for (const [id, element] of Object.entries(resource.elements || {})) {
-            for (const phase of ["entrance", "exit"]) {
+            for (const phase of ["entrance", "loop", "exit"]) {
               elementMotion(settings, id, phase);
               if (element.motionItem || element.motionLabel) elementMotion(settings, id + ".container", phase);
               else if (resource.fields[id + ".children.entrance"]) elementMotion(settings, id + ".children", phase);

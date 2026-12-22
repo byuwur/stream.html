@@ -779,7 +779,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       const exit = byStream.elementTimeline(resource, settings, item, "social", "exit");
       const nativeIn = byStream.elementMotion(settings, "social", "entrance").name === "default";
       const nativeOut = byStream.elementMotion(settings, "social", "exit").name === "default";
-      const end = Math.max(10, Math.max(entrance.duration(), nativeIn ? 1.3 : 0) + Math.max(exit.duration(), nativeOut ? 1.3 : 0));
+      const enterTime = Math.max(entrance.duration(), nativeIn ? 1.3 : 0);
+      const exitTime = Math.max(exit.duration(), nativeOut ? 1.3 : 0);
+      const end = Math.max(10, enterTime + exitTime);
       if (items.length > 1) card.set(items[(index + items.length - 1) % items.length], { display: "none" }, 0);
       card.set(item, { display: "block", autoAlpha: 1, clipPath: "none" }, 0);
       card.call(() => resizeSocial([item], nativeIn || nativeOut || entrance.duration() || exit.duration()), [], 0);
@@ -801,6 +803,8 @@ document.addEventListener("DOMContentLoaded", async () => {
           .to(item, { clipPath: "inset(-2px 100% 0 0)", duration: 0.6 }, end - 0.6);
         if (icon) card.to(icon, { x: "-40px", opacity: 0, duration: 0.6 }, end - 1);
       }
+      const loopTime = end - (enterTime + exitTime);
+      if (loopTime) card.add(byStream.elementTimeline(resource, settings, item, "social", "loop", true, loopTime), enterTime);
       card
         .add(entrance, 0)
         .add(exit, end - exit.duration())

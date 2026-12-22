@@ -98,7 +98,7 @@
   border-top: 0;
 }
 .animated::before {
-  animation: pulse 3s ease-in-out infinite;
+  animation: stream-opacity-pulse 3s ease-in-out infinite;
 }
 
 .camera-frame.fit-label {
