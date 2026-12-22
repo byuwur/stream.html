@@ -527,17 +527,20 @@
         }, 0)
       );
       $(document).on("controller-connections", updateDevices);
+      const readings = section.find("#mapping-readings")[0];
       $(document).on("controller-input", () => {
+        const showReadings = readings.parentElement.open && dialog?.classList.contains("show") && !readings.closest("[hidden], [inert]");
+        if (!showReadings && !capture) return;
         const pad = selectedPad();
         if (!pad) return;
-        if (dialog?.open || $(dialog).is(":visible"))
-          $("#mapping-readings").text(
-            `Keys: ${pad.keys?.join(" ") || "none"} | Buttons: ${
-              Array.from(pad.buttons, (b, id) => (buttonValue(b) > 0.1 ? `${id}=${buttonValue(b).toFixed(2)}` : ""))
-                .filter(Boolean)
-                .join(" ") || "none"
-            } | Axes: ${Array.from(pad.axes, (value, id) => `${id}=${value.toFixed(2)}`).join(" ")}`
-          );
+        if (showReadings) {
+          const buttons = Array.from(pad.buttons, (b, id) => (buttonValue(b) > 0.1 ? `${id}=${buttonValue(b).toFixed(2)}` : ""))
+            .filter(Boolean)
+            .join(" ");
+          const axes = Array.from(pad.axes, (value, id) => `${id}=${value.toFixed(2)}`).join(" ");
+          const text = `Keys: ${pad.keys?.join(" ") || "none"} | Buttons: ${buttons || "none"} | Axes: ${axes}`;
+          if (readings.textContent !== text) readings.textContent = text;
+        }
         if (!capture) return;
         pad.buttons.forEach((button, id) => sample("buttons", buttonValue(button), id));
         pad.axes.forEach((value, id) => sample("axes", value, id));

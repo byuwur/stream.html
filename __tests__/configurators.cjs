@@ -263,6 +263,34 @@ test("Controller captions use the kit label size while switches and accordion he
   assert.equal(await input.isChecked(), !checked);
 });
 
+test("Controller only refreshes visible mapping readings when input changes", async (t) => {
+  const browser = await launchBrowser();
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  page.setDefaultTimeout(8000);
+  await serve(page, await loadAssets(EDITOR_ASSETS));
+  await page.goto("https://stream.test/controller/?player=9#configure");
+  await page.locator('.url-toolbar [data-section="info"]').click();
+  await page.locator("#config-help:focus").waitFor();
+  const readings = page.locator("#mapping-readings");
+  assert.equal(await readings.textContent(), "");
+  await page.locator('#config-help [data-section="remap"]').click();
+  const summary = page.locator('#config-help [data-panel="remap"] details summary');
+  await summary.waitFor();
+  assert.equal(await readings.textContent(), "");
+  await summary.click();
+  await page.waitForFunction(() => document.querySelector("#mapping-readings").textContent);
+  const stable = await readings.evaluate(async (output) => {
+    const text = output.firstChild;
+    await new Promise((resolve) => document.addEventListener("controller-input", resolve, { once: true }));
+    return output.firstChild === text;
+  });
+  assert.ok(stable);
+  await page.keyboard.down("a");
+  await page.waitForFunction(() => document.querySelector("#mapping-readings").textContent.includes("KeyA"));
+  await page.keyboard.up("a");
+});
+
 // ===== DEMO EXPORTS AND CONFIGURATION ROUND TRIPS =====
 test("a dropdown label focuses its visible control without opening a picker", async (t) => {
   const browser = await launchBrowser();
