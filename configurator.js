@@ -1214,7 +1214,8 @@
       let url = readableURL;
       let summary = `${url.href.length.toLocaleString()} characters. Parameters remain readable.`;
       const scope = $('input[name="compression-scope"]:checked').val();
-      const selected = $("[data-compress-field]:checked")
+      const selected = jqCompressionFields
+        .filter(":checked")
         .map((_, input) => parameterRules[input.value].parameter || input.value)
         .get()
         .filter((name) => readableURL.searchParams.has(name));
@@ -2721,6 +2722,10 @@
 
     // ===== EDITOR PREFERENCES AND COMPRESSION =====
 
+    // Keep the checkboxes as the source of truth without putting every label in the live page.
+    const compressionGroups = document.createDocumentFragment();
+    let jqCompressionFields = $();
+
     /**
      * Persist UI state with the last valid generated query unless a new valid query is supplied.
      * @param {string} [query=savedPreferences.query] Query string or query data for this operation.
@@ -2733,7 +2738,8 @@
         advanced: {
           enabled: $("#short-url").prop("checked"),
           scope: $('input[name="compression-scope"]:checked').val(),
-          fields: $("[data-compress-field]:checked")
+          fields: jqCompressionFields
+            .filter(":checked")
             .map((_, input) => input.value)
             .get()
         },
@@ -2771,6 +2777,7 @@
     function syncCompressionOptions() {
       const enabled = $("#short-url").prop("checked");
       const selected = $('input[name="compression-scope"]:checked').val() === "selected";
+      if (enabled && selected && compressionGroups.firstChild) $("#compression-field-list").append(compressionGroups);
       setVisibility(
         [
           [$("#compression-options"), enabled],
@@ -2795,14 +2802,16 @@
       $('input[name="compression-scope"]').each(function () {
         this.checked = this.value === (saved ? saved.scope : all || !selected.size ? "all" : "selected");
       });
-      $("[data-compress-field]").each(function () {
+      jqCompressionFields.each(function () {
         const rule = parameterRules[this.value];
         this.checked = saved ? saved.fields.includes(this.value) : selected.size ? selected.has(this.value) : typeof rule.default === "object" && rule.default !== null;
       });
       if (saveDefaults)
-        $('#short-url, input[name="compression-scope"], [data-compress-field]').each(function () {
-          this.defaultChecked = this.checked;
-        });
+        $('#short-url, input[name="compression-scope"]')
+          .add(jqCompressionFields)
+          .each(function () {
+            this.defaultChecked = this.checked;
+          });
       syncCompressionOptions();
     }
 
@@ -3132,7 +3141,7 @@
         if (!groups.has(section)) {
           const group = $(/* HTML */ `
             <fieldset class="border-0 p-0 m-0 mb-3"></fieldset>
-          `).appendTo("#compression-field-list");
+          `).appendTo(compressionGroups);
           $(/* HTML */ `
             <legend class="fs-6 fw-semibold mb-2"></legend>
           `)
@@ -3164,6 +3173,7 @@
           .text(rule.parameter || name)
           .appendTo(caption);
       });
+      jqCompressionFields = $(compressionGroups.querySelectorAll("[data-compress-field]"));
       jqDialog.on("change", '#short-url, input[name="compression-scope"], [data-compress-field]', (event) => {
         const control = event.target;
         const field = control.id === "short-url" ? "short_url" : control.name === "compression-scope" ? "compression_scope" : "compression_fields";
@@ -3890,9 +3900,11 @@
           urlGeneration++;
           setTimeout(() => {
             jqForm.find("select").trigger("change.select2");
-            $('#short-url, input[name="compression-scope"], [data-compress-field]').each(function () {
-              this.checked = this.defaultChecked;
-            });
+            $('#short-url, input[name="compression-scope"]')
+              .add(jqCompressionFields)
+              .each(function () {
+                this.checked = this.defaultChecked;
+              });
             if ($("#short-url").prop("disabled")) $("#short-url").prop("checked", false);
             $("#compression-search").val("").trigger("input");
             $("#short-url").trigger("change");

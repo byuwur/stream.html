@@ -528,6 +528,15 @@ test("TBD configurators export demos, restore conditional drafts and round-trip 
   await page.waitForFunction(() => new URL(document.getElementById("overlay-url").value).searchParams.has("data"));
   assert.equal(await previewURL(), readablePreview);
   const compressed = await url.inputValue();
+  assert.equal(await page.locator("[data-compress-field]").count(), 0);
+  await page.locator('[name="compression-scope"][value="selected"]').check();
+  const titleChoice = page.locator('[data-compress-field][value="title"]');
+  await titleChoice.check();
+  await page.waitForFunction(() => new URL(document.getElementById("overlay-url").value).searchParams.get("title")?.startsWith("dr:"));
+  await page.locator('[name="compression-scope"][value="all"]').check();
+  await page.locator('[name="compression-scope"][value="selected"]').check();
+  assert.equal(await titleChoice.isChecked(), true);
+  assert.equal(await previewURL(), readablePreview);
   await page.goto(compressed);
   await page.locator('[data-layout="card"] .track', { hasText: long }).waitFor();
   await page.goto(compressed + "#configure");
