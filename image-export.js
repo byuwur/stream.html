@@ -24,7 +24,7 @@ byConfigurator.initImageExport = function (resource, editor) {
           Export image
         </button>
       </h2>
-      <div id="export-options" class="accordion-collapse collapse">
+      <div id="export-options" class="accordion-collapse collapse collapse-fade">
         <div class="accordion-body d-grid gap-2">
           <label>
             Image source

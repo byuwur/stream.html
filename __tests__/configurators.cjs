@@ -55,6 +55,7 @@ test("catalog links and filters work while deferred enhancements are still downl
   const card = page.locator(".home-tool[data-tool=controller]");
   await card.waitFor();
   assert.equal(await page.evaluate(() => typeof window.jQuery), "undefined");
+  assert.deepEqual(await card.evaluate((el) => [getComputedStyle(el).opacity, getComputedStyle(el).animationName]), ["1", "none"]);
   assert.equal(await card.getAttribute("href"), BASE + "controller/");
   await page.locator("#tool-category").selectOption("interaction");
   await page.locator("#tool-search").fill("Gamepad or keyboard input");
@@ -100,6 +101,89 @@ test("catalog activates privacy controls and counts each selected resource until
   assert.deepEqual(visits, ["page_view|landing|catalog", "resource_selected|landing|timer", "page_view|landing|catalog"]);
 });
 
+test("the editor and existing rows appear at full size and opacity on load and reload", async (t) => {
+  const browser = await launchBrowser();
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await serve(page, await loadAssets(EDITOR_ASSETS));
+  await page.addInitScript(() => {
+    // Inspect the mounted form before a short entrance effect can finish.
+    const observer = new MutationObserver(() => {
+      if (!document.querySelector("#setup .entry-row")) return;
+      observer.disconnect();
+      window.initialEditor = Array.from(document.querySelectorAll("#setup, .entry-list, .entry-row"), (element) => {
+        const style = getComputedStyle(element);
+        return [style.opacity, style.animationName, element.classList.contains("motion-resize")];
+      });
+    });
+    observer.observe(document, { childList: true, subtree: true });
+  });
+  await page.goto("https://stream.test/schedule/");
+  for (const reload of [false, true]) {
+    if (reload) await page.reload();
+    await page.waitForFunction(() => window.initialEditor, null, { timeout: 8000 });
+    const initial = await page.evaluate(() => window.initialEditor);
+    for (const state of initial) assert.deepEqual(state, ["1", "none", false]);
+  }
+});
+
+test("dropdowns and Help panels slide and fade together unless motion is explicitly disabled", async (t) => {
+  const browser = await launchBrowser();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ reducedMotion: "reduce" });
+  page.setDefaultTimeout(8000);
+  await serve(page, await loadAssets(EDITOR_ASSETS));
+  await page.goto("https://stream.test/badge/");
+  await page.locator(".tool-switcher .select2-selection").waitFor();
+
+  const slides = await page.evaluate(async () => {
+    const picker = $("#tool-picker");
+    const dropdown = picker.data("select2").dropdown.$dropdown[0];
+    const results = [];
+    for (const action of ["open", "close"]) {
+      picker.select2(action);
+      const effects = dropdown.getAnimations();
+      // Sample both properties at the midpoint, independent of the browser's frame rate.
+      for (const effect of effects) effect.currentTime = 150;
+      const style = getComputedStyle(dropdown);
+      results.push([Number(style.opacity), parseFloat(style.translate) / parseFloat(getComputedStyle(document.documentElement).fontSize)]);
+      await Promise.all(effects.map((effect) => effect.finished));
+    }
+    return results;
+  });
+  for (const [opacity, offset] of slides) {
+    assert.ok(Math.abs(opacity - 0.5) < 0.01);
+    assert.ok(Math.abs(offset + 0.25) < 0.01);
+  }
+  await page.locator(".select2-dropdown").waitFor({ state: "detached" });
+
+  await page.locator("#advanced-options").press("F1");
+  await page.locator("#config-help:focus").waitFor();
+  const exit = await page.evaluate(() => {
+    document.querySelector('#config-help [data-section="advanced"]').click();
+    const about = document.querySelector('#config-help [data-panel="info"]');
+    return Object.fromEntries(about.getAnimations().map((motion) => [motion.transitionProperty, Math.round(motion.effect.getTiming().duration)]));
+  });
+  assert.deepEqual(exit, { opacity: 300, translate: 300 });
+  await page.locator('#config-help [data-panel="advanced"]').waitFor();
+  await page.keyboard.press("Escape");
+  await page.locator('.url-toolbar [aria-controls="config-help"]:focus').waitFor();
+
+  for (const mode of ["body", "accessibility"]) {
+    const effects = await page.evaluate((mode) => {
+      document.body.classList.toggle("no-motion", mode === "body");
+      if (mode === "accessibility") byAccessibility.motion();
+      const picker = $("#tool-picker").select2("open");
+      const dropdown = document.querySelector(".select2-dropdown");
+      const opening = dropdown.getAnimations().length;
+      picker.select2("close");
+      return [opening, dropdown.getAnimations().length];
+    }, mode);
+    assert.deepEqual(effects, [0, 0], mode);
+    await page.locator(".select2-dropdown").waitFor({ state: "detached" });
+  }
+});
+
 test("sidebar help uses the shared flyout and the same links in the mobile accordion", async (t) => {
   const browser = await launchBrowser();
   t.after(() => browser.close());
@@ -115,10 +199,11 @@ test("sidebar help uses the shared flyout and the same links in the mobile accor
   const light = await theme.getAttribute("aria-label");
   assert.ok(light);
   await theme.click();
-  assert.equal(await page.locator("html").getAttribute("data-bs-theme"), "light");
+  await page.locator('html[data-bs-theme="light"]').waitFor();
   assert.equal(await page.evaluate(() => localStorage.getItem("stream.html.theme")), "light");
   assert.notEqual(await theme.getAttribute("aria-label"), light);
   await theme.click();
+  await page.locator('html[data-bs-theme="dark"]').waitFor();
   const tools = page.locator("#accessibility-toggle");
   await tools.click();
   assert.equal(await tools.getAttribute("aria-expanded"), "true");
@@ -129,7 +214,7 @@ test("sidebar help uses the shared flyout and the same links in the mobile accor
   await help.click();
   await page.locator("#config-navigation:popover-open").waitFor();
   await links.getByRole("link", { name: "Parameter reference" }).click();
-  await page.locator("#config-help.show").waitFor();
+  await page.locator("#config-help.show:focus").waitFor();
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => document.activeElement?.getAttribute("aria-controls") === "config-navigation");
   await page.setViewportSize({ width: 375, height: 720 });

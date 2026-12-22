@@ -1,7 +1,7 @@
 /*
  * File: configurator.css
  * Desc: Styles the Stream overlay editor and its controls.
- * Deps: Bootstrap CSS variables.
+ * Deps: Bootstrap and SPA.js shared controls and transitions.
  * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  */
 
@@ -25,8 +25,6 @@ body {
   --preview-grid-a: #ddd;
   --preview-grid-b: #eee;
   --about-link-color: #657;
-  --settings-motion-duration: 0.25s;
-  --settings-collapse-duration: 0.2s;
 }
 .bywr-configurator[data-bs-theme="dark"] {
   --bs-body-bg: #111;
@@ -108,32 +106,30 @@ body {
 .bywr-configurator [hidden] {
   display: none !important;
 }
-.bywr-configurator :is(.animate__animated, .fade):not(.modal-backdrop) {
-  translate: 0;
-  transition:
-    opacity var(--settings-motion-duration) ease,
-    translate var(--settings-motion-duration) ease-out !important;
-  @starting-style {
-    translate: -0.5rem;
-  }
-}
-.bywr-configurator .animate__animated.animate__fadeIn {
-  animation: fadeIn var(--settings-motion-duration) ease-out 1 both !important;
-}
 /* ===== MOTION ===== */
-.bywr-configurator .animate__animated.animate__fadeOut {
-  animation: fadeOut var(--settings-motion-duration) ease-out 1 both !important;
-}
-.bywr-configurator .animate__animated.animate__fadeOut,
-.bywr-configurator .fade:not(.show):not(.modal-backdrop) {
+.bywr-configurator .motion-offset {
+  opacity: 0;
   translate: -0.5rem;
+  transition-property: none !important;
+}
+/* Animate the dropdown surface even when Select2 disables transitions for font measurements. */
+.bywr-configurator .motion-slide:not(.no-motion *) {
+  transition:
+    opacity var(--transition-duration) var(--transition-timing),
+    translate var(--transition-duration) var(--transition-timing) !important;
+}
+.bywr-configurator .modal.fade:not(.show) .modal-dialog {
+  transform: translateX(-0.5rem);
 }
 .bywr-configurator .settings-panel .collapsing {
-  transition: height var(--settings-collapse-duration) ease-out !important;
+  transition-property: height, opacity !important;
+  @starting-style {
+    opacity: 0;
+  }
 }
 .bywr-configurator .motion-resize {
   overflow: clip;
-  transition: height var(--settings-motion-duration) ease-out !important;
+  transition-property: height !important;
 }
 .bywr-configurator .settings-panel .accordion {
   --bs-accordion-btn-focus-box-shadow: 0 0 0 0.25rem color-mix(in srgb, var(--primary-foreground) 25%, transparent);
@@ -160,31 +156,6 @@ body {
 .bywr-configurator .spacing-grid .config-field {
   min-width: 0;
 }
-/* Apply the entry offset immediately; only the return to rest should transition. */
-.bywr-configurator .motion-enter {
-  translate: -0.5rem;
-  transition: none !important;
-}
-.bywr-configurator .motion-enter.animate__fadeIn {
-  translate: 0;
-  transition: translate var(--settings-motion-duration) ease-out !important;
-}
-.bywr-configurator :is(.btn, .accordion-button, .form-control, .form-select, .form-check-input, .select2-selection, .pcr-button, a) {
-  transition:
-    color var(--settings-motion-duration) ease,
-    background-color var(--settings-motion-duration) ease,
-    border-color var(--settings-motion-duration) ease,
-    box-shadow var(--settings-motion-duration) ease,
-    background-position var(--settings-motion-duration) ease-out !important;
-}
-.bywr-configurator .modal-backdrop.fade {
-  transition: opacity var(--settings-motion-duration) ease-out !important;
-}
-/* Bootstrap's vertical dialog entry would combine with the shared horizontal motion. */
-.bywr-configurator .modal.fade .modal-dialog {
-  transform: none;
-  transition: none !important;
-}
 .bywr-configurator .settings-panel .accordion-button:hover {
   background-color: var(--bs-tertiary-bg) !important;
 }
@@ -196,7 +167,6 @@ body {
   border-bottom: 0.0625rem solid currentColor;
   background-image: none;
   transform: rotate(45deg);
-  transition: transform var(--settings-motion-duration) ease-out !important;
 }
 .bywr-configurator .settings-panel .accordion-button:not(.collapsed)::after {
   transform: rotate(-135deg);
@@ -221,8 +191,7 @@ body {
 .bywr-configurator .field-restore {
   padding: 0.375rem 0.625rem;
 }
-.bywr-configurator .settings-editor,
-.bywr-configurator .motion-layer {
+.bywr-configurator :is(.settings-editor, .config-help [data-panel], #form-actions, #copy-json) {
   grid-area: 1 / 1;
   align-self: start;
   min-width: 0;
@@ -369,8 +338,8 @@ body {
   background-position: right center;
   background-size: 0% 100%;
   transition:
-    background-size var(--settings-motion-duration) ease,
-    color var(--settings-motion-duration) ease-out !important;
+    background-size var(--transition-duration) var(--transition-timing),
+    color var(--transition-color-duration, var(--transition-duration)) ease !important;
 }
 .bywr-configurator .stream-select2-dropdown .select2-results__option--selected {
   background-color: var(--bs-tertiary-bg);

@@ -97,6 +97,8 @@
   }
 
   // ===== EDITOR LAYOUT AND VISIBILITY =====
+  const resize = ".subsection-collapse.show, .accordion-collapse.show, .modal-content, .entry-list";
+
   /**
    * Measure changed containers together, interpolate their heights, then restore natural sizing.
    * Bootstrap retains height ownership during collapse transitions; newer measurements supersede old ones.
@@ -104,6 +106,7 @@
    * @returns {void}
    */
   function resizeContainers(containers) {
+    if (global.byCommon?.resizeContainers) return byCommon.resizeContainers(containers);
     const targets = [...containers].map(([element, previousHeight]) => ({ container: $(element), previousHeight })).filter(({ container }) => container.is(":visible") && !container.closest(".collapsing").length);
     targets.forEach(({ container }) => container.removeData("heightEffect").removeClass("motion-resize").css("height", ""));
     const changed = targets.map((target) => ({ ...target, height: target.container[0].getBoundingClientRect().height })).filter(({ height, previousHeight }) => Math.abs(height - previousHeight) >= 0.5);
@@ -135,9 +138,16 @@
    * Separate reads from writes so sibling fields share one container resize and animation start.
    * Departing content becomes inert immediately; each surface retains its own latest-request cleanup.
    * @param {Array<[HTMLElement|jQuery, boolean]>} changes Surfaces paired with their requested visibility.
+   * @param {boolean} [animate=true] Apply initial settings immediately before the first preview.
    * @returns {Promise<boolean>} Whether every request completed without being superseded.
    */
-  function setVisibility(changes) {
+  function setVisibility(changes, animate = true) {
+    // Keep the existing transitions until the published SPA.js pin includes the shared controls.
+    if (global.byCommon?.setVisibility) return byCommon.setVisibility(changes, { resize, animate });
+    if (!animate) {
+      for (const [element, visible] of changes) $(element).prop({ hidden: !visible, inert: !visible });
+      return Promise.resolve(true);
+    }
     const targets = [];
     const pending = [];
     const containers = new Map();
@@ -147,13 +157,13 @@
         pending.push(Promise.resolve(false));
         continue;
       }
-      const showing = !target.prop("hidden") && !target.hasClass("animate__fadeOut");
+      const showing = !target.prop("hidden") && !target.hasClass("motion-offset");
       if (showing === visible) {
         const effect = target.data("visibilityEffect");
         if (effect) pending.push(effect);
         continue;
       }
-      const container = target.parent().closest(".subsection-collapse.show, .accordion-collapse.show, .modal-content, .entry-list")[0];
+      const container = target.parent().closest(resize)[0];
       if (visible && container && !containers.has(container)) containers.set(container, container.getBoundingClientRect().height);
       targets.push({
         target,
@@ -166,12 +176,14 @@
     if (!targets.length) return Promise.all(pending).then((results) => results.every(Boolean));
     targets.forEach(({ target, visible, height }) => {
       target.css("block-size", visible ? "" : `${height.toFixed(2)}px`);
-      target.off(".fieldReveal").removeClass("motion-enter animate__animated animate__fadeIn animate__fadeOut").toggleClass("motion-enter", visible).prop({ hidden: false, inert: !visible });
+      // Only fresh entries need a starting position. An interrupted slide reverses in place.
+      if (visible && target.prop("hidden")) target.addClass("motion-offset");
+      target.prop({ hidden: false, inert: !visible });
     });
     void targets[0].target[0].offsetWidth;
-    targets.forEach(({ target, visible }) => target.addClass(`animate__animated animate__${visible ? "fadeIn" : "fadeOut"}`));
+    targets.forEach(({ target, visible }) => target.addClass("motion-slide").toggleClass("motion-offset", !visible));
     resizeContainers(containers);
-    const animations = targets.flatMap(({ target, visible }) => target[0].getAnimations().filter((item) => item.animationName === (visible ? "fadeIn" : "fadeOut")));
+    const animations = targets.flatMap(({ target }) => target[0].getAnimations().filter((item) => item.transitionProperty === "opacity" || item.transitionProperty === "translate"));
     const finished = Promise.allSettled(animations.map((item) => item.finished)).then(() => {
       const current = targets.filter((item) => item.target.data("visibilityEffect") === item.effect);
       const heights = new Map();
@@ -179,7 +191,7 @@
         if (!visible && container && !heights.has(container)) heights.set(container, container.getBoundingClientRect().height);
       });
       current.forEach((item) => {
-        item.target.prop("hidden", !item.visible).css("block-size", "").removeClass("motion-enter animate__animated animate__fadeIn animate__fadeOut").removeData("visibilityEffect");
+        item.target.prop("hidden", !item.visible).css("block-size", "").removeClass("motion-offset motion-slide").removeData("visibilityEffect");
         item.finished = true;
       });
       resizeContainers(heights);
@@ -213,6 +225,7 @@
    * @returns {void} Binds once; destroyed/replaced widgets cannot complete an old exit.
    */
   byConfigurator.initSelect2Motion = function (select) {
+    if (global.byCommon?.initSelect2Motion) return byCommon.initSelect2Motion(select);
     const jqSelect = $(select);
     if (!jqSelect.data("select2") || jqSelect.data("select2Motion")) return;
     jqSelect.data("select2Motion", true);
@@ -721,7 +734,7 @@
         <a class="link-body-emphasis text-decoration-underline" href="https://byuwur.co" target="_blank" rel="noopener noreferrer">BONYUR</a>
       `;
       jqHost.html(/* HTML */ `
-        <main id="setup" class="animate__animated animate__fadeIn d-flex flex-column vh-100 overflow-hidden">
+        <main id="setup" class="d-flex flex-column vh-100 overflow-hidden">
           <!-- URL toolbar and tool navigation. -->
           <header class="url-toolbar has-overlay light-links d-flex flex-column gap-2 p-2 bg-primary border-bottom sticky-top flex-shrink-0">
             <div class="overlay-vertical-inverted pe-none" aria-hidden="true"></div>
@@ -796,7 +809,7 @@
                     <button class="btn btn-outline-secondary" type="button" data-settings-view="json" aria-pressed="false" aria-controls="settings-json-panel">JSON</button>
                   </div>
                   <div class="d-grid">
-                    <div id="form-actions" class="motion-layer d-flex gap-2">
+                    <div id="form-actions" class="d-flex gap-2">
                       <button class="btn btn-sm btn-outline-secondary" type="button" data-expand-sections="true" data-bs-toggle="tooltip" title="Expand All" aria-label="Expand All">
                         <i class="fa-solid fa-angles-down" aria-hidden="true"></i>
                       </button>
@@ -804,7 +817,7 @@
                         <i class="fa-solid fa-angles-up" aria-hidden="true"></i>
                       </button>
                     </div>
-                    <button id="copy-json" class="motion-layer btn btn-sm btn-outline-secondary" type="button" hidden>
+                    <button id="copy-json" class="btn btn-sm btn-outline-secondary" type="button" hidden>
                       <i class="fa-solid fa-copy me-2" aria-hidden="true"></i>
                       Copy
                     </button>
@@ -1008,7 +1021,7 @@
             .append(heading)
             .appendTo(group);
           const content = $(/* HTML */ `
-            <div class="accordion-collapse collapse show"></div>
+            <div class="accordion-collapse collapse collapse-fade show"></div>
           `)
             .attr({ id, "aria-labelledby": `${id}-toggle`, "data-config-section": section })
             .toggleClass("show", !collapsed)
@@ -1050,7 +1063,7 @@
               .append(heading)
               .appendTo(subsection);
             const content = $(/* HTML */ `
-              <div class="subsection-collapse collapse"></div>
+              <div class="subsection-collapse collapse collapse-fade"></div>
             `)
               .attr({ id, "aria-labelledby": `${id}-toggle`, "data-config-subsection": title })
               .appendTo(subsection);
@@ -2094,7 +2107,7 @@
 
       function destroyEntrySelects(container) {
         container.find("select").each(function () {
-          if ($(this).data("select2")) $(this).off(".streamMotion").select2("close").select2("destroy");
+          if ($(this).data("select2")) $(this).off(".streamMotion .byCommonMotion").select2("close").select2("destroy");
         });
       }
 
@@ -2287,8 +2300,10 @@
         if (choiceKey === "platform") {
           initSelect2(jqSelect, { templateResult: platformOption, templateSelection: platformOption });
         } else if (choices) initSelect2(jqSelect);
-        jqRow.prop("hidden", true);
-        setVisible(jqRow, true);
+        if (acceptedGeneration >= 0) {
+          jqRow.prop("hidden", true);
+          setVisible(jqRow, true);
+        }
         return jqRow;
       }
       /**
@@ -2338,14 +2353,14 @@
       }
       // Release row widgets before rebuilding, retaining the opening values for native Reset.
       function reset(entries = initial) {
-        const height = jqEditor[0].getBoundingClientRect().height;
+        const height = acceptedGeneration < 0 ? null : jqEditor[0].getBoundingClientRect().height;
         // Bypass the deferred exit during destruction so Select2 releases its positioning listeners.
         destroyEntrySelects(jqEditor);
         jqEditor.find(".image-url").each((_, input) => imageInputs.get(input)?.destroy());
         jqEditor.empty();
         (map ? Object.entries(entries) : entries).forEach(addRow);
         sync();
-        resizeContainers(new Map([[jqEditor[0], height]]));
+        if (height !== null) resizeContainers(new Map([[jqEditor[0], height]]));
       }
       jqEditor.on("input change", "input, textarea, select", sync).on("click", "[data-action]", function () {
         const jqRow = $(this).closest(".entry-row");
@@ -2771,8 +2786,15 @@
      * @returns {void}
      */
     function syncCompressionOptions() {
-      setVisible($("#compression-options"), $("#short-url").prop("checked"));
-      setVisible($("#compression-selection"), $('input[name="compression-scope"]:checked').val() === "selected");
+      const enabled = $("#short-url").prop("checked");
+      const selected = $('input[name="compression-scope"]:checked').val() === "selected";
+      setVisibility(
+        [
+          [$("#compression-options"), enabled],
+          [$("#compression-selection"), selected]
+        ],
+        acceptedGeneration >= 0
+      );
     }
 
     /**
@@ -2811,7 +2833,7 @@
      */
     function initHelpDialog(initResourceHelp) {
       const jqDialog = $(/* HTML */ `
-        <div id="config-help" class="config-help modal fade" tabindex="-1" aria-labelledby="help-title"></div>
+        <div id="config-help" class="config-help modal fade modal-slide" tabindex="-1" aria-labelledby="help-title"></div>
       `)
         .html(/* HTML */ `
           <div class="modal-dialog modal-lg modal-dialog-scrollable">
@@ -3322,7 +3344,6 @@
           </p>
         </section>
       `);
-      jqDialog.find("[data-panel]").addClass("motion-layer");
       let helpSectionGeneration = 0;
       /**
        * Open the requested help panel and synchronize the navigation hash.
@@ -3331,7 +3352,7 @@
        */
       async function showSection(section) {
         if (section === "params") buildParameterReference();
-        if (jqDialog.hasClass("show") && jqDialog.find('[data-section][aria-current="page"]').data("section") === section) return;
+        if (helpOpen && jqDialog.find('[data-section][aria-current="page"]').data("section") === section) return;
         const generation = ++helpSectionGeneration;
         popover?.hide();
         // Switching tabs in an open dialog must not replace the element that should regain focus.
@@ -3543,24 +3564,6 @@
     // ===== EDITOR MOTION, FIELD VISIBILITY AND VALIDATION =====
 
     /**
-     * Ease newly visible field groups with the optional shared transition helper.
-     * @param {HTMLElement|jQuery} container Newly opened group or conditional field wrapper.
-     * @returns {void}
-     */
-    function revealFields(container) {
-      const controls = $(container)
-        .find(".config-field")
-        .addBack(".config-field")
-        .filter(function () {
-          // A closed group can briefly have dimensions while editor styles are still loading.
-          return $(this).is(":visible") && !$(this).parents("[hidden], [inert], .collapse:not(.show)").length;
-        });
-      const reveal = (fields) => $(fields).removeClass("motion-enter animate__animated animate__fadeIn");
-      if (typeof global.byTransition === "function") controls.each((_, field) => global.byTransition(field, reveal));
-      else reveal(controls);
-    }
-
-    /**
      * Expand or collapse either group type, applying the latest request after an active transition.
      * @param {HTMLElement} element Section or subsection collapse container.
      * @param {boolean} expanded Requested final state.
@@ -3597,9 +3600,7 @@
         const target = group.is("[data-config-section]") ? group.closest(".accordion-item") : group;
         changes.push([target, group.find("[name]:enabled").length > 0]);
       });
-      if (acceptedGeneration < 0) {
-        for (const [wrapper, visible] of changes) wrapper.prop({ hidden: !visible, inert: !visible });
-      } else setVisibility(changes);
+      setVisibility(changes, acceptedGeneration >= 0);
     }
 
     /**
@@ -3818,7 +3819,6 @@
         setVisible($("#form-actions"), !json);
         $("#copy-json, #json-options").each((_, element) => setVisible(element, json));
         setVisible(incoming, true);
-        if (!json) revealFields(jqForm);
         setMessage("#json-status", "");
       });
       $("[data-expand-sections]").on("click", function () {
@@ -3884,12 +3884,7 @@
         })
         .on("change", syncFieldVisibility)
         .on("show.bs.collapse hide.bs.collapse", ".accordion-collapse, .subsection-collapse", function (event) {
-          if (event.target === this) $(this).removeData("heightEffect").removeClass("motion-resize");
-        })
-        .on("show.bs.collapse", ".accordion-collapse, .subsection-collapse", function (event) {
-          if (event.target !== this) return;
-          // Bootstrap makes the content visible after show; begin field feedback before the next paint.
-          requestAnimationFrame(() => revealFields(this));
+          if (!byCommon.resizeContainers && event.target === this) $(this).removeData("heightEffect").removeClass("motion-resize");
         })
         .on("shown.bs.collapse hidden.bs.collapse", ".accordion-collapse", () => savePreferences())
         .on("input change", (event) => {
@@ -3961,7 +3956,6 @@
         });
       byCommon.init();
       generateURL();
-      revealFields(jqForm);
     } catch (error) {
       console.error("Error loading configurator:", error);
       $("body").text("Unable to load the tool. Check your internet connection and keep its local files together, then reload.");
