@@ -42,28 +42,6 @@ body {
 .bywr-configurator .preview-panel a:hover * {
   color: var(--primary-foreground) !important;
 }
-.bywr-configurator #theme-toggle {
-  padding: 0.25rem;
-  color: var(--bs-body-color);
-}
-.bywr-configurator #theme-toggle > [aria-hidden] {
-  display: grid;
-  place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  font:
-    1.125rem/1 "Segoe UI Symbol",
-    sans-serif;
-}
-.bywr-configurator #theme-toggle[aria-pressed="false"] .theme-light,
-.bywr-configurator #theme-toggle[aria-pressed="true"] .theme-dark {
-  background-color: var(--bs-body-color);
-  color: var(--bs-body-bg);
-}
-.bywr-configurator #theme-toggle:focus-visible {
-  outline: 0.125rem solid currentColor;
-  outline-offset: 0.125rem;
-}
 .bywr-configurator .pickr .pcr-button {
   width: 2rem;
   height: 2rem;
@@ -83,10 +61,21 @@ body {
 }
 /* Common .has-overlay resets Bootstrap's sticky toolbar position and stacking level. */
 .bywr-configurator .url-toolbar {
+  --theme-toggle-font-size: calc(var(--form-control-height) / 2);
   position: sticky;
   z-index: 999;
 }
-.bywr-configurator .url-toolbar img,
+.bywr-configurator .url-toolbar .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--form-control-height);
+}
+.bywr-configurator .url-toolbar img {
+  width: var(--form-control-height);
+  height: var(--form-control-height);
+  object-fit: contain;
+}
 .bywr-configurator .config-help .modal-header img {
   width: 2.25rem;
   height: 2.25rem;
@@ -201,7 +190,7 @@ body {
   scrollbar-color: var(--bs-border-color) var(--bs-tertiary-bg);
   scrollbar-width: thin;
 }
-@media (min-width: 48.01rem) {
+@media (min-width: 48rem) {
   .bywr-configurator .settings-content {
     min-height: 0;
     overflow-y: auto;
@@ -284,9 +273,6 @@ body {
 .bywr-configurator .entry-row .stream-select2 {
   flex: 1 1 0;
   width: 0 !important;
-}
-.bywr-configurator .stream-select2 .select2-selection {
-  min-height: 2.375rem;
 }
 .bywr-configurator .stream-select2 .select2-selection--single .select2-selection__rendered {
   padding: 0.375rem 2rem 0.375rem 0.75rem;
@@ -396,14 +382,29 @@ body {
   font-size: 0.8125rem;
   line-height: 1.4;
 }
+.bywr-configurator .project-links nav {
+  text-wrap: balance;
+  word-spacing: 0.25rem;
+}
 .bywr-configurator .project-links a {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
   min-height: 1.5rem;
   white-space: nowrap;
+  word-spacing: normal;
 }
-@media (max-width: 48rem) {
+/* Use the full page footer's height as the bottom inset, including wrapped links. */
+.bywr-configurator #bywr-accessibility {
+  position: absolute;
+  --accessibility-offset-y: 100%;
+}
+@media (min-width: 48rem) {
+  .bywr-configurator #bywr-accessibility {
+    --accessibility-offset-y: calc(100% + 3rem);
+  }
+}
+@media (width < 48rem) {
   .bywr-configurator .settings-panel,
   .bywr-configurator .preview-panel {
     height: auto !important;

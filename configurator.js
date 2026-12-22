@@ -748,14 +748,24 @@
                   <select id="tool-picker" class="form-select rounded-0" aria-label="Choose a tool..." aria-keyshortcuts="Alt+Shift+M"></select>
                 </div>
               </div>
-              <p class="config-credit d-none d-md-block m-0 ms-auto text-end small text-white">
-                ${BYUWUR_LINK}
-              </p>
-              <nav class="config-menu d-flex align-items-center gap-2 flex-shrink-0 ms-auto ms-lg-0" aria-label="Configurator menu">
+              <nav class="config-menu d-flex align-items-center gap-1 gap-sm-2 ms-auto" aria-label="Configurator menu">
+                <button id="theme-toggle" class="theme-toggle text-white border-light" type="button" disabled title="Loading theme controls" aria-pressed="true">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M21 12.8A9 9 0 0 1 11.2 3 9 9 0 1 0 21 12.8Z" />
+                  </svg>
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4" />
+                  </svg>
+                </button>
                 <a class="btn btn-sm btn-outline-light text-nowrap" href="https://github.com/byuwur/stream.html" target="_blank" rel="noopener" title="Source code">
                   <i class="fa-brands fa-github me-1" aria-hidden="true"></i>
                   GitHub
                 </a>
+                <button class="btn btn-sm btn-outline-light" type="button" data-section="info" aria-keyshortcuts="F1" aria-controls="config-help" aria-haspopup="dialog">
+                  <i class="fa-solid fa-circle-question me-1" aria-hidden="true"></i>
+                  Help
+                </button>
                 <a class="portfolio-link d-inline-flex align-items-center" href="https://byuwur.co" target="_blank" rel="noopener" aria-label="Visit BONYUR's portfolio" title="BONYUR @byUwUr">
                   <img src="https://byuwur.github.io/img/logo.png" alt="" />
                 </a>
@@ -799,7 +809,7 @@
               </button>
             </div>
           </header>
-          <div class="setup-layout row g-0 flex-grow-1 flex-column flex-md-row flex-nowrap overflow-auto">
+          <div class="setup-layout row g-0 flex-grow-1 flex-column flex-md-row flex-nowrap overflow-auto z-0">
             <!-- Editable settings. -->
             <aside class="settings-panel d-flex flex-column position-relative h-100 flex-shrink-0 col-12 col-md-4 bg-body-tertiary overflow-y-auto border-end" aria-label="Overlay parameters">
               <div class="settings-toolbar flex-shrink-0 sticky-top bg-body-tertiary border-bottom p-3">
@@ -847,74 +857,6 @@
                   </div>
                 </div>
               </div>
-              <div class="flex-shrink-0 mt-auto">
-                <div class="d-flex border-top">
-                  <button
-                    id="theme-toggle"
-                    class="d-inline-flex align-items-center flex-shrink-0 rounded-0 border-0 border-end bg-transparent"
-                    type="button"
-                    disabled
-                    title="Loading theme controls"
-                    aria-pressed="true">
-                    <span class="theme-light" aria-hidden="true">☀︎</span>
-                    <span class="theme-dark" aria-hidden="true">☾︎</span>
-                  </button>
-                  <button type="button" class="accordion-button collapsed px-3 py-2" data-by-submenu="flyout" data-bs-toggle="collapse" data-bs-target="#config-navigation" aria-expanded="false" aria-controls="config-navigation">
-                    <i class="fa-solid fa-circle-question me-2" aria-hidden="true"></i>
-                    Help &amp; navigation
-                  </button>
-                </div>
-                <nav id="config-navigation" class="footer-links accordion-collapse collapse" aria-label="Page navigation"></nav>
-              </div>
-              <footer class="project-links flex-shrink-0 border-top px-3 py-2">
-                <span>
-                  ${BYUWUR_LINK}
-                </span>
-                <ul class="list-unstyled d-flex flex-wrap column-gap-3 mb-0" aria-label="Project information">
-                  <li><a class="link-body-emphasis" href="https://byuwur.co/privacy/stream.html" target="_blank" rel="noopener noreferrer">Privacy</a></li>
-                  <li><a class="link-body-emphasis" href="https://byuwur.co/cookies/stream.html" target="_blank" rel="noopener noreferrer">Cookies</a></li>
-                  <li><a class="link-body-emphasis" href="https://github.com/byuwur/stream.html/blob/main/LICENSE.md" target="_blank" rel="noopener noreferrer">MIT</a></li>
-                  <li>
-                    <a class="link-body-emphasis" href="https://github.com/byuwur/stream.html" target="_blank" rel="noopener noreferrer">
-                      Source
-                      <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-                    </a>
-                  </li>
-                </ul>
-                <ul class="list-unstyled d-flex flex-wrap column-gap-3 mb-0 mt-1 pt-1 border-top" aria-label="Support">
-                  <li>
-                    <a class="link-body-emphasis" href="https://streamlabs.com/byuwur" target="_blank" rel="noopener noreferrer">
-                      Tip
-                      <i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i>
-                    </a>
-                  </li>
-                  <li>
-                    <a class="link-body-emphasis" href="https://github.com/sponsors/byuwur" target="_blank" rel="noopener noreferrer">
-                      Sponsor
-                      <i class="fa-brands fa-github" aria-hidden="true"></i>
-                    </a>
-                  </li>
-                  <li>
-                    <a class="link-body-emphasis" href="https://twitch.tv/byuwur" target="_blank" rel="noopener noreferrer">
-                      Subscribe
-                      <i class="fa-brands fa-twitch" aria-hidden="true"></i>
-                    </a>
-                  </li>
-                  <li>
-                    <a class="link-body-emphasis" href="https://paypal.me/byuwur" target="_blank" rel="noopener noreferrer">
-                      Donate
-                      <i class="fa-brands fa-paypal" aria-hidden="true"></i>
-                    </a>
-                  </li>
-                  <li>
-                    <a class="link-body-emphasis" href="https://ko-fi.com/byuwur" target="_blank" rel="noopener noreferrer">
-                      Buy me a pandebono
-                      <i class="fa-solid fa-mug-hot" aria-hidden="true"></i>
-                    </a>
-                  </li>
-                </ul>
-                <small class="config-info me-5 me-md-0" data-sidebar-version>app: v${byConfigurator.VERSION} · spa: ${byStream.SPA_VERSION} · resource: v${resource.version}</small>
-              </footer>
             </aside>
             <!-- Scaled view of the actual overlay. -->
             <section class="preview-panel h-100 order-first order-md-last col-12 col-md bg-body p-3 d-flex flex-column gap-2" aria-label="Overlay preview">
@@ -937,14 +879,54 @@
                 </svg>
               </div>
               <!-- Preview update status and reset guidance. -->
-              <footer class="preview-footer d-flex flex-wrap justify-content-between gap-2 small text-body-secondary">
+              <footer class="preview-footer d-flex flex-wrap justify-content-between gap-2 pe-5 small text-body-secondary">
                 <span id="preview-status">Change a parameter to update the preview.</span>
                 <span id="copy-status" role="status" hidden></span>
                 <p class="setup-help m-0 ms-auto text-end">Reset restores the settings loaded when you opened this page.</p>
               </footer>
             </section>
           </div>
-          <div id="bywr-accessibility" data-position="bottom-right"></div>
+          <footer class="position-relative flex-shrink-0 bg-body-tertiary border-top">
+            <div class="project-links d-flex flex-wrap flex-md-nowrap align-items-center column-gap-3 px-3 py-2">
+              <div class="d-flex flex-wrap align-items-center column-gap-2">
+                <p class="m-0 text-nowrap">${BYUWUR_LINK}</p>
+                <small class="config-info mt-0" data-sidebar-version>app: v${byConfigurator.VERSION} · spa: ${byStream.SPA_VERSION} · resource: v${resource.version}</small>
+              </div>
+              <nav class="ms-md-auto text-md-end" aria-label="Project and support links">
+                <a class="link-body-emphasis text-decoration-underline" href="https://byuwur.co/privacy/stream.html" target="_blank" rel="noopener noreferrer">Privacy</a>
+                ·
+                <a class="link-body-emphasis text-decoration-underline" href="https://byuwur.co/cookies/stream.html" target="_blank" rel="noopener noreferrer">Cookies</a>
+                |
+                <a class="link-body-emphasis text-decoration-underline" href="https://github.com/byuwur/stream.html/blob/main/LICENSE.md" target="_blank" rel="noopener noreferrer">MIT license</a>
+                <a class="link-body-emphasis text-decoration-underline" href="https://github.com/byuwur/stream.html" target="_blank" rel="noopener noreferrer">
+                  Source &amp; contributions
+                  <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                </a>
+                |
+                <a class="link-body-emphasis text-decoration-underline" href="https://streamlabs.com/byuwur" target="_blank" rel="noopener noreferrer">
+                  Tip
+                  <i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i>
+                </a>
+                <a class="link-body-emphasis text-decoration-underline" href="https://github.com/sponsors/byuwur" target="_blank" rel="noopener noreferrer">
+                  Sponsor
+                  <i class="fa-brands fa-github" aria-hidden="true"></i>
+                </a>
+                <a class="link-body-emphasis text-decoration-underline" href="https://twitch.tv/byuwur" target="_blank" rel="noopener noreferrer">
+                  Subscribe
+                  <i class="fa-brands fa-twitch" aria-hidden="true"></i>
+                </a>
+                <a class="link-body-emphasis text-decoration-underline" href="https://paypal.me/byuwur" target="_blank" rel="noopener noreferrer">
+                  Donate
+                  <i class="fa-brands fa-paypal" aria-hidden="true"></i>
+                </a>
+                <a class="link-body-emphasis text-decoration-underline" href="https://ko-fi.com/byuwur" target="_blank" rel="noopener noreferrer">
+                  Buy me a pandebono
+                  <i class="fa-brands fa-ko-fi" aria-hidden="true"></i>
+                </a>
+              </nav>
+            </div>
+            <div id="bywr-accessibility" data-position="bottom-right"></div>
+          </footer>
         </main>
       `);
       const toolID = $("html").attr("data-tool");
@@ -3230,11 +3212,12 @@
       }
       loadCompressionOptions(location.search, compressedFields, true);
       if (parameterError) $("#url-load-error").text(parameterError).prop("hidden", false);
-      $("#advanced-options").on("click", () => {
-        bootstrap.Tooltip.getInstance($("#advanced-options")[0])?.hide();
-        showSection("advanced");
+      jqHost.find(".url-toolbar [data-section]").on("click", function () {
+        bootstrap.Tooltip.getInstance(this)?.hide();
+        this.focus();
+        showSection(this.dataset.section);
       });
-      jqHost.find('.settings-toolbar [data-bs-toggle="tooltip"]').attr({ "data-bs-placement": "bottom", "data-bs-fallback-placements": '["bottom"]' });
+      jqHost.find('.settings-toolbar [data-bs-toggle="tooltip"]').attr({ "data-bs-placement": "right", "data-bs-fallback-placements": '["left"]' });
       if (typeof global.Popper?.createPopper === "function") byCommon.initBootstrap({ tooltipsOnly: true, root: jqHost[0] });
       else $("#advanced-options").removeAttr("data-bs-toggle");
       const previewSize = $("#preview-viewport")[0].viewBox.baseVal;
@@ -3458,18 +3441,11 @@
       $(window).on("hashchange", syncHelpHash);
       syncHelpHash();
 
-      const jqLinks = jqHost.find(".footer-links");
-      $("<a>", { href: homeURL, text: "Home", class: "d-block px-3 py-2 link-body-emphasis" }).appendTo(jqLinks);
-      jqDialog.find(".modal-header [data-section]").each((_, tab) => {
-        const section = tab.dataset.section;
-        $("<a>", { href: "#" + section, text: section === "params" ? "Parameter reference" : $(tab).text().trim(), class: "d-block px-3 py-2 link-body-emphasis" }).appendTo(jqLinks);
-      });
       $(document).on("click", 'a[href^="#"]', function (event) {
         const section = $(this).attr("href").slice(1);
         if (!TITLES[section]) return;
         event.preventDefault();
-        const flyoutTrigger = $(this).closest("#config-navigation").length && jqHost.find('[aria-controls="config-navigation"]')[0];
-        $(flyoutTrigger || this).trigger("focus");
+        $(this).trigger("focus");
         showSection(section);
       });
     }
@@ -3509,7 +3485,7 @@
           <span></span>
         `);
         const title = $(/* HTML */ `
-          <span class="d-inline-flex align-items-center mw-100"></span>
+          <span class="d-flex align-items-center mw-100"></span>
         `).appendTo(label);
         $(
           /* HTML */ `
@@ -3525,7 +3501,7 @@
             { class: "tool-name text-truncate", text: $(option.element).attr("data-name") }
           ),
           $(/* HTML */ `
-            <span class="resource-status badge rounded-pill border fw-normal align-middle flex-shrink-0 ms-2"></span>
+            <span class="resource-status badge rounded-pill border fw-normal lh-1 align-middle flex-shrink-0 ms-2"></span>
           `).text($(option.element).attr("data-status"))
         );
         return label;

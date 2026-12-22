@@ -157,7 +157,7 @@ test("dropdowns and Help panels slide and fade together unless motion is explici
   }
   await page.locator(".select2-dropdown").waitFor({ state: "detached" });
 
-  await page.locator("#advanced-options").press("F1");
+  await page.getByRole("button", { name: "Help", exact: true }).click();
   await page.locator("#config-help:focus").waitFor();
   const exit = await page.evaluate(() => {
     document.querySelector('#config-help [data-section="advanced"]').click();
@@ -184,7 +184,7 @@ test("dropdowns and Help panels slide and fade together unless motion is explici
   }
 });
 
-test("sidebar help uses the shared flyout and the same links in the mobile accordion", async (t) => {
+test("configurator toolbar opens Help directly and accessibility tools clear the full-width footer", async (t) => {
   const browser = await launchBrowser();
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
@@ -195,7 +195,8 @@ test("sidebar help uses the shared flyout and the same links in the mobile accor
   await build.waitFor();
   const versions = await page.evaluate(() => [byConfigurator.VERSION, byStream.SPA_VERSION]);
   assert.ok((await build.innerText()).startsWith(`app: v${versions[0]} · spa: ${versions[1]} · resource: v`));
-  const theme = page.locator("#theme-toggle");
+  const menu = page.getByRole("navigation", { name: "Configurator menu" });
+  const theme = menu.locator("#theme-toggle");
   const light = await theme.getAttribute("aria-label");
   assert.ok(light);
   await theme.click();
@@ -209,22 +210,30 @@ test("sidebar help uses the shared flyout and the same links in the mobile accor
   assert.equal(await tools.getAttribute("aria-expanded"), "true");
   await tools.press("Escape");
   assert.equal(await tools.getAttribute("aria-expanded"), "false");
-  const help = page.getByRole("button", { name: "Help & navigation" });
-  const links = page.locator("#config-navigation");
-  await help.click();
-  await page.locator("#config-navigation:popover-open").waitFor();
-  await links.getByRole("link", { name: "Parameter reference" }).click();
-  await page.locator("#config-help.show:focus").waitFor();
-  await page.keyboard.press("Escape");
-  await page.waitForFunction(() => document.activeElement?.getAttribute("aria-controls") === "config-navigation");
-  await page.setViewportSize({ width: 375, height: 720 });
-  assert.equal(await help.getAttribute("data-bs-toggle"), "collapse");
-  await help.click();
-  await page.locator("#config-navigation.show").waitFor();
-  assert.ok(await links.getByRole("link", { name: "Parameter reference" }).isVisible());
-  await build.scrollIntoViewIfNeeded();
-  const corner = await build.boundingBox();
-  assert.ok(corner.x + corner.width <= (await tools.boundingBox()).x);
+  assert.equal(await page.getByRole("link", { name: "stream.HTML home" }).getAttribute("href"), "https://stream.test/");
+  const help = menu.getByRole("button", { name: "Help", exact: true });
+  const dialog = page.locator("#config-help");
+  for (const viewport of [page.viewportSize(), { width: 375, height: 720 }]) {
+    await page.setViewportSize(viewport);
+    const heights = await page.locator(".url-toolbar :is(.btn, .theme-toggle, .portfolio-link, .select2-selection, #overlay-url)").evaluateAll((controls) => controls.map((control) => control.offsetHeight));
+    assert.equal(new Set(heights).size, 1);
+    const footer = await page.locator(".project-links").boundingBox();
+    const toggle = await tools.boundingBox();
+    const hint = await page.locator(".setup-help").boundingBox();
+    assert.equal(footer.width, viewport.width);
+    assert.equal(Math.round(footer.y + footer.height), viewport.height);
+    assert.ok(toggle.y + toggle.height <= footer.y + 1);
+    assert.ok(hint.x + hint.width <= toggle.x || hint.y >= toggle.y + toggle.height);
+
+    await help.click();
+    await page.locator("#config-help.show:focus").waitFor();
+    assert.equal(await dialog.locator("#help-title").innerText(), "About");
+    await dialog.getByRole("button", { name: "Parameters", exact: true }).click();
+    await dialog.locator('[data-panel="params"]').waitFor();
+    await page.keyboard.press("Escape");
+    await menu.locator('[aria-controls="config-help"]:focus').waitFor();
+    assert.equal(new URL(page.url()).hash, "#configure");
+  }
 });
 
 // ===== DEMO EXPORTS AND CONFIGURATION ROUND TRIPS =====
