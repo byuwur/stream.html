@@ -16,7 +16,7 @@
   global.byConfigurator = global.byConfigurator || {};
   const byConfigurator = global.byConfigurator;
   if (byConfigurator.initialized) return;
-  byConfigurator.VERSION = "11.2"; // 2026-11-25
+  byConfigurator.VERSION = "12"; // 2026-12-21
   const root = new URL(document.currentScript.dataset.root || ".", document.currentScript.src || location.href);
 
   const byStream = global.byStream;

@@ -682,7 +682,7 @@ Review the HTML, ZIPs, manifest and checksums in `dist/assets/`. Only a pushed v
 
 | Command                                               | Purpose and outputs                                                                                                                                                                |
 | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm --prefix .github run release:build -- --tag v11` | Build all resource formats, ZIPs, the [EXPERIMENTAL] embedded Controller, release notes, manifest, and checksums in `dist/assets/`.                                                |
+| `npm --prefix .github run release:build -- --tag v12` | Build all resource formats, ZIPs, the [EXPERIMENTAL] embedded Controller, release notes, manifest, and checksums in `dist/assets/`.                                                |
 | `npm --prefix .github run release:test`               | Check the generated inventory, artwork, browser startup, and publication safeguards with a mocked GitHub API.                                                                      |
 | `npm --prefix .github run release:experiment`         | Run `.github/tests/controller-experiment.mjs` against the generated embedded HTML and Controller ZIP, then write local performance diagnostics to `dist/experimental/report.json`. |
 | `node .github/scripts/build.mjs --check`              | Validate the pushed tag and commit in the Actions release environment.                                                                                                             |
@@ -699,7 +699,7 @@ For embedded project JavaScript and CSS, the builder prefers jsDelivr's generate
 Every build generates `controller.standalone.embedded.html`, `controller.full.embedded.html`, `keyboard.standalone.embedded.html`, and `keyboard.full.embedded.html` in `dist/assets/`. Full editions include the configurator; standalone editions contain the renderer only. All four embed their original SVG artwork and work directly from disk. The release suite checks HTTP, downloaded HTML, extracted ZIPs, and full-edition configurator switching on `file://`.
 
 ```sh
-node .github/scripts/build.mjs --tag v11
+node .github/scripts/build.mjs --tag v12
 npm --prefix .github run release:experiment
 ```
 
