@@ -2823,12 +2823,17 @@
       // A compressed URL declares its own format; otherwise restore this resource's preference.
       const saved = !all && !selected.size ? savedPreferences.advanced : null;
       $("#short-url").prop("checked", !$("#short-url").prop("disabled") && (saved ? saved.enabled : all || selected.size > 0));
+      let scope = "all";
+      if (!all && selected.size) scope = "selected";
+      if (saved) scope = saved.scope;
       $('input[name="compression-scope"]').each(function () {
-        this.checked = this.value === (saved ? saved.scope : all || !selected.size ? "all" : "selected");
+        this.checked = this.value === scope;
       });
       jqCompressionFields.each(function () {
         const rule = parameterRules[this.value];
-        this.checked = saved ? saved.fields.includes(this.value) : selected.size ? selected.has(this.value) : typeof rule.default === "object" && rule.default !== null;
+        if (saved) this.checked = saved.fields.includes(this.value);
+        else if (selected.size) this.checked = selected.has(this.value);
+        else this.checked = typeof rule.default === "object" && rule.default !== null;
       });
       if (saveDefaults)
         $('#short-url, input[name="compression-scope"]')
@@ -3200,7 +3205,9 @@
       jqCompressionFields = $(compressionGroups.querySelectorAll("[data-compress-field]"));
       jqDialog.on("change", '#short-url, input[name="compression-scope"], [data-compress-field]', (event) => {
         const control = event.target;
-        const field = control.id === "short-url" ? "short_url" : control.name === "compression-scope" ? "compression_scope" : "compression_fields";
+        let field = "compression_fields";
+        if (control.name === "compression-scope") field = "compression_scope";
+        if (control.id === "short-url") field = "short_url";
         const finish = event.originalEvent && global.bySiteAnalytics?.begin("configuration_changed", field);
         syncCompressionOptions();
         savePreferences();
