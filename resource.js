@@ -853,7 +853,11 @@
             custom: "Custom coordinates"
           },
           styleProperty: "transform-origin",
-          styleValue: (settings) => (settings.transformOrigin === "none" ? "" : settings.transformOrigin === "custom" ? `${settings.originX}px ${settings.originY}px` : settings.transformOrigin)
+          styleValue(settings) {
+            if (settings.transformOrigin === "none") return "";
+            if (settings.transformOrigin === "custom") return `${settings.originX}px ${settings.originY}px`;
+            return settings.transformOrigin;
+          }
         },
         originX: {
           section: shared.section,
@@ -896,8 +900,11 @@
     const fields = {};
     const isText = property === "text-shadow";
     const isFilter = property === "filter";
+    let shadowBlur = 16;
+    if (isText) shadowBlur = 1;
+    if (isFilter) shadowBlur = 12;
     for (const [key, title, color, blur] of [
-      [name, "Shadow", isFilter ? "#00000080" : "#00000066", isText ? 1 : isFilter ? 12 : 16],
+      [name, "Shadow", isFilter ? "#00000080" : "#00000066", shadowBlur],
       [`${name}Glow`, "Glow", isFilter ? "#FFFFFF80" : "#FFFFFF", isFilter ? 20 : 16]
     ]) {
       const active = { ...shared, when: [key, "yes"] };
@@ -1726,8 +1733,11 @@
       else if (field.type === "datetime") field.default = new Date().toISOString();
       else if (["entries", "mapping"].includes(field.type)) field.default = [];
       else if (field.type === "url") field.default = "https://byuwur.github.io/img/logo.png";
-      else if (field.options) field.default = field.styleProperty === "font-weight" ? "400" : Object.hasOwn(field.options, "none") ? "none" : Object.keys(field.options)[0];
-      else field.default = "byUwUr";
+      else if (field.options) {
+        if (field.styleProperty === "font-weight") field.default = "400";
+        else if (Object.hasOwn(field.options, "none")) field.default = "none";
+        else field.default = Object.keys(field.options)[0];
+      } else field.default = "byUwUr";
       // Retain the neutral CSS baseline if a resource later replaces a generated field's default.
       if (field.styleSelector && !field.styleValue) field.styleDefault = field.default;
     }
@@ -3067,7 +3077,10 @@
         options: { fill: "Fill available space", content: "Fit content" },
         styleSelector: "#overlay .panel",
         styleProperty: "width",
-        styleValue: (settings) => (settings.widthMode === "fill" ? (contentSized ? "100%" : "") : "fit-content")
+        styleValue(settings) {
+          if (settings.widthMode !== "fill") return "fit-content";
+          return contentSized ? "100%" : "";
+        }
       };
       const fields = Object.entries(resource.fields);
       fields.splice(fields.findIndex(([name]) => name === "width") + 1, 0, ["widthMode", widthMode]);
@@ -3127,7 +3140,11 @@
             // A zero maximum removes authored CSS caps; other neutral values preserve their base styles.
             const unlimited = (field.styleProperty === "max-width" || field.styleProperty === "max-height") && settings[name] === 0;
             if (!field.styleSelector || !fieldEnabled(resource.fields, settings, name) || (!unlimited && !field.styleValue && settings[name] === field.styleDefault && field.default === field.styleDefault)) continue;
-            const value = unlimited ? "none" : field.styleValue ? field.styleValue(settings) : field.type === "font" ? byFont.family(settings[name], '"Courier New", Courier, monospace') : `${settings[name]}${field.styleUnit || ""}`;
+            let value;
+            if (unlimited) value = "none";
+            else if (field.styleValue) value = field.styleValue(settings);
+            else if (field.type === "font") value = byFont.family(settings[name], '"Courier New", Courier, monospace');
+            else value = `${settings[name]}${field.styleUnit || ""}`;
             if (value !== "") overrides.push([field, value]);
           }
           if (overrides.length) {
