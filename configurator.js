@@ -2257,10 +2257,19 @@
             .text(title)
             .appendTo(jqSelect)
         );
-        jqSelect.val(map ? entry[0] : strings ? entry : entry[choiceKey]);
+        function entryValue(key, index) {
+          if (map) return entry[index];
+          if (strings) return entry;
+          return entry[key];
+        }
+
+        if (choices) jqSelect.val(entryValue(choiceKey, 0));
         if (keyChoices) addKeyList(jqRow, entry.keys);
         textFields.forEach(([key, title, type = "text", whenChoice], index) => {
-          const value = map ? entry[choices ? 1 : index] : strings ? entry : entry[key];
+          const value = entryValue(key, choices ? 1 : index);
+          let inputType = type;
+          if (type === "textarea") inputType = undefined;
+          if (type === "image") inputType = "text";
           const input = $(
             type === "textarea"
               ? /* HTML */ `
@@ -2268,7 +2277,7 @@
                 `
               : `<input />`,
             {
-              type: type === "textarea" ? undefined : type === "image" ? "text" : type,
+              type: inputType,
               rows: type === "textarea" ? 3 : undefined,
               step: type === "datetime-local" ? "1" : undefined,
               maxlength: type === "image" ? 65536 : 160,
