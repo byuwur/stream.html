@@ -210,7 +210,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         options: { auto: "Layout default", left: "Left", center: "Center", right: "Right" },
         styleSelector: "#overlay .panel",
         styleProperty: "text-align",
-        styleValue: (s) => (s.align === "auto" ? (s.layout === "card" ? "center" : "left") : s.align)
+        styleValue(settings) {
+          if (settings.align !== "auto") return settings.align;
+          return settings.layout === "card" ? "center" : "left";
+        }
       },
       opacity: {
         type: "number",
