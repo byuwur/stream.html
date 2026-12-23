@@ -127,6 +127,41 @@ test("the editor and existing rows appear at full size and opacity on load and r
   }
 });
 
+test("the settings toolbar grows and shrinks with the Show all fields row", async (t) => {
+  const browser = await launchBrowser();
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await serve(page, await loadAssets(EDITOR_ASSETS));
+  await page.goto("https://stream.test/badge/");
+  await page.waitForFunction(() => document.querySelector("#overlay-url")?.value);
+  const result = await page.locator(".settings-toolbar").evaluate(async (toolbar) => {
+    const panel = toolbar.closest(".settings-panel");
+    const options = toolbar.querySelector("#json-options");
+    const height = () => toolbar.getBoundingClientRect().height;
+    async function switchView(view) {
+      toolbar.querySelector(`[data-settings-view="${view}"]`).click();
+      await new Promise(requestAnimationFrame);
+      const motions = panel.getAnimations({ subtree: true });
+      for (const motion of motions) motion.currentTime = motion.effect.getTiming().duration / 2;
+      const midway = height();
+      await Promise.allSettled(motions.map((motion) => motion.finished));
+      await new Promise(requestAnimationFrame);
+      return { midway, end: height(), hidden: options.hidden };
+    }
+    const start = height();
+    const open = await switchView("json");
+    const close = await switchView("form");
+    document.body.classList.add("no-motion");
+    const instant = await switchView("json");
+    return { start, open, close, instant };
+  });
+  const { start, open, close, instant } = result;
+  assert.ok(start < open.midway && open.midway < open.end);
+  assert.ok(start < close.midway && close.midway < open.end);
+  assert.deepEqual([open.hidden, close.hidden, close.end], [false, true, start]);
+  assert.deepEqual(instant, { midway: open.end, end: open.end, hidden: false });
+});
+
 test("dropdowns and Help panels slide and fade together unless motion is explicitly disabled", async (t) => {
   const browser = await launchBrowser();
   t.after(() => browser.close());

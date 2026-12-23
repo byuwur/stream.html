@@ -3852,13 +3852,14 @@
         syncJSON();
         $("[data-settings-view]").removeClass("active btn-outline-primary").addClass("btn-outline-secondary").attr("aria-pressed", "false");
         $(this).removeClass("btn-outline-secondary").addClass("active btn-outline-primary").attr("aria-pressed", "true");
-        const outgoing = json ? form : $("#settings-json-panel")[0];
-        const incoming = json ? $("#settings-json-panel")[0] : form;
-        setVisible(outgoing, false);
+        setVisibility([
+          [jqForm, !json],
+          [$("#settings-json-panel"), json],
+          [$("#form-actions"), !json],
+          [$("#copy-json"), json],
+          [$("#json-options"), json]
+        ]);
         jqHost.find(".settings-panel").toggleClass("json-view", json);
-        setVisible($("#form-actions"), !json);
-        $("#copy-json, #json-options").each((_, element) => setVisible(element, json));
-        setVisible(incoming, true);
         setMessage("#json-status", "");
       });
       $("[data-expand-sections]").on("click", function () {

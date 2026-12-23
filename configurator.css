@@ -168,6 +168,21 @@
   overflow-y: hidden !important;
 }
 /* ===== JSON EDITOR ===== */
+.bywr-configurator .settings-toolbar {
+  display: grid;
+  align-items: start;
+  /* The row can shrink past the label's top margin while it fades out. */
+  grid-template-rows: auto minmax(0, 0fr);
+  overflow: clip;
+}
+.bywr-configurator .settings-toolbar:not(.no-motion *) {
+  transition:
+    grid-template-rows var(--transition-duration) var(--transition-timing),
+    background-color var(--transition-color-duration, var(--transition-duration)) ease !important;
+}
+.bywr-configurator .json-view .settings-toolbar {
+  grid-template-rows: auto minmax(0, 1fr);
+}
 .bywr-configurator .json-view :is(.settings-content, .settings-editors) {
   min-height: 0;
 }
