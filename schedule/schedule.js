@@ -454,8 +454,13 @@ document.addEventListener("DOMContentLoaded", async () => {
         ended = now >= entry.end;
       entry.row.classList.toggle("current", current);
       entry.row.classList.toggle("ended", ended);
-      byStream.setElementVisible(entry.row, !ended || settings.showEnded !== "no");
-      if (!ended || settings.showEnded !== "no") entry.showStatus(current ? settings.nowLabel : ended ? settings.doneLabel : settings.nextLabel);
+      const visible = !ended || settings.showEnded !== "no";
+      byStream.setElementVisible(entry.row, visible);
+      if (!visible) continue;
+      let label = settings.nextLabel;
+      if (current) label = settings.nowLabel;
+      if (ended) label = settings.doneLabel;
+      entry.showStatus(label);
     }
   }
   byStream.watch(update);
