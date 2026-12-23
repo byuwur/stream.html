@@ -295,11 +295,21 @@ byConfigurator.initImageExport = function (resource, editor) {
   async function capture(node, view, mode, options) {
     const frame = mode === "frame";
     const qr = mode === "qr";
-    const width = frame ? view.innerWidth : qr ? node.width : node.offsetWidth;
-    const height = frame ? view.innerHeight : qr ? node.height : node.offsetHeight;
+    let width, height;
+    if (frame) {
+      width = view.innerWidth;
+      height = view.innerHeight;
+    } else if (qr) {
+      width = node.width;
+      height = node.height;
+    } else {
+      width = node.offsetWidth;
+      height = node.offsetHeight;
+    }
     if (!width || !height) throw new Error("The preview has no visible dimensions.");
     const boxHeight = options.resolution || height;
-    const boxWidth = options.resolution ? (options.resolution === 480 ? 854 : Math.round((boxHeight * 16) / 9)) : width;
+    let boxWidth = width;
+    if (options.resolution) boxWidth = options.resolution === 480 ? 854 : Math.round((boxHeight * 16) / 9);
     const scale = Math.min(boxWidth / width, boxHeight / height);
     const w = Math.max(1, Math.round(width * scale)),
       h = Math.max(1, Math.round(height * scale));
