@@ -2372,7 +2372,8 @@
           this.setCustomValidity(!$(this).hasClass("image-url") || imageValueAllowed(this.value) ? "" : "Image is too large to embed. Use a smaller image or a manual URL.");
         });
         const validationControl = jqRows.find("[data-field]")[0] || jqRows.find("select")[0];
-        validationControl?.setCustomValidity(duplicate ? "Use a different key for each row." : byStream.validParameter(parameterRules, name, jqOutput.val()) ? "" : "Invalid list. Check the entries or remove rows.");
+        if (duplicate) validationControl?.setCustomValidity("Use a different key for each row.");
+        else if (validationControl && !byStream.validParameter(parameterRules, name, jqOutput.val())) validationControl.setCustomValidity("Invalid list. Check the entries or remove rows.");
         jqAdd.prop("disabled", jqRows.length >= limit);
       }
       // Release row widgets before rebuilding, retaining the opening values for native Reset.
