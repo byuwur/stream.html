@@ -1741,7 +1741,10 @@
     function imageValueAllowed(value) {
       if (String(value).slice(0, 5).toLowerCase() !== "data:") return true;
       const encoded = value.slice(value.indexOf(",") + 1);
-      const bytes = (encoded.length * 3) / 4 - (encoded.endsWith("==") ? 2 : encoded.endsWith("=") ? 1 : 0);
+      let padding = 0;
+      if (encoded.endsWith("==")) padding = 2;
+      else if (encoded.endsWith("=")) padding = 1;
+      const bytes = (encoded.length * 3) / 4 - padding;
       return byStream.safeImage(value) && bytes <= imageOptions.base64MaxBytes;
     }
 
@@ -1760,8 +1763,15 @@
         "aria-live": state === "error" ? "assertive" : "polite"
       });
       if (!state) return;
-      const icon = state === "loading" ? "fa-spinner fa-spin" : state === "success" ? "fa-check" : "fa-triangle-exclamation";
-      status.addClass(state === "error" ? "text-danger" : state === "success" ? "text-success" : "text-body-secondary");
+      let icon = "fa-triangle-exclamation";
+      let color = "text-body-secondary";
+      if (state === "loading") icon = "fa-spinner fa-spin";
+      if (state === "error") color = "text-danger";
+      if (state === "success") {
+        icon = "fa-check";
+        color = "text-success";
+      }
+      status.addClass(color);
       status.append(
         $(/* HTML */ `
           <i aria-hidden="true"></i>
