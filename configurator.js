@@ -1106,7 +1106,11 @@
             <textarea class="form-control"></textarea>
           `).attr("rows", field.rows || 3);
         } else {
-          control = $(`<input class="form-control" />`).attr("type", field.type === "number" ? "number" : field.type === "switch" ? "checkbox" : ["entries", "mapping"].includes(field.type) ? "hidden" : "text");
+          let type = "text";
+          if (field.type === "number") type = "number";
+          if (field.type === "switch") type = "checkbox";
+          if (["entries", "mapping"].includes(field.type)) type = "hidden";
+          control = $('<input class="form-control" />').attr("type", type);
           if (field.type === "number") control.attr("step", field.step || "any");
           if (field.type === "switch") {
             label.addClass("form-switch ps-0");
@@ -1493,7 +1497,13 @@
       const seconds = label.includes("seconds") || label.includes("(s)");
       const degrees = label.includes("degree") || label.includes("(deg)") || rule.styleUnit === "deg";
       const min = Math.max(rule.min ?? -Infinity, rule.sliderMin ?? (degrees ? 0 : -100));
-      const max = Math.min(rule.max ?? Infinity, rule.sliderMax ?? (seconds ? 60 : degrees ? 360 : Math.max(100, Math.abs(Number(rule.default) || 0) * 2)));
+      let sliderMax = rule.sliderMax;
+      if (sliderMax == null) {
+        if (seconds) sliderMax = 60;
+        else if (degrees) sliderMax = 360;
+        else sliderMax = Math.max(100, Math.abs(Number(rule.default) || 0) * 2);
+      }
+      const max = Math.min(rule.max ?? Infinity, sliderMax);
       const jqInput = $(input);
       const row = $(/* HTML */ `
         <div class="number-range d-flex align-items-center gap-2"></div>
@@ -1642,7 +1652,10 @@
         event.preventDefault();
         const buttons = group.find("button:not(:disabled)").get();
         const index = buttons.indexOf(this);
-        const next = event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1 : (index + (event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 1) + buttons.length) % buttons.length;
+        const step = event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 1;
+        let next = (index + step + buttons.length) % buttons.length;
+        if (event.key === "Home") next = 0;
+        if (event.key === "End") next = buttons.length - 1;
         buttons[next]?.focus();
         buttons[next]?.click();
       });
@@ -2465,7 +2478,8 @@
         const custom = [...params].some(([name, value]) => !colorParams.has(name) && defaultParams.get(name) !== value);
         const matches = (id) => presets[id] && colors.every((name) => !fieldEnabled(parameterRules, settings, name) || cssColor(settings[name]) === cssColor(presets[id][name]));
         const selected = jqSelect.val();
-        const next = custom ? "" : matches(selected) ? selected : Object.keys(presets).find(matches) || "";
+        let next = "";
+        if (!custom) next = matches(selected) ? selected : Object.keys(presets).find(matches) || "";
         if (next !== selected) jqSelect.val(next).trigger("change.select2");
       };
       jqSelect.on("change", () => {
@@ -2571,7 +2585,9 @@
       const locale = parameterRules[name].type === "locale";
       const multiple = parameterRules[name].type === "timezones";
       const validate = locale ? parseLocale : parseZone;
-      const placeholder = multiple ? "Choose up to three time zones..." : locale ? "Browser locale" : "OBS computer time zone";
+      let placeholder = "OBS computer time zone";
+      if (locale) placeholder = "Browser locale";
+      if (multiple) placeholder = "Choose up to three time zones...";
       // Build display labels once per picker kind; URLs still contain only the original locale/zone IDs.
       if (!regionalChoices.has(locale)) {
         const codes = locale
@@ -3259,12 +3275,17 @@
         };
         for (const name of Object.keys(parameterRules)) {
           const rule = parameterRules[name] || {};
-          const [title, defaultValue, values, example] = [
-            rule.label || name,
-            rule.type === "color" ? colorDigits(String(rule.default)) : typeof rule.default === "object" ? JSON.stringify(rule.default) : (rule.default ?? "Empty"),
-            (rule.options && Object.keys(rule.options).join(", ")) || (rule.min !== undefined ? `${rule.min} to ${rule.max}` : ACCEPTED_TYPES[rule.type] || "Text"),
-            rule.type === "color" ? colorDigits(String($(form.elements.namedItem(name)).val())) : ($(form.elements.namedItem(name)).val() ?? "")
-          ];
+          const title = rule.label || name;
+          let defaultValue = rule.default ?? "Empty";
+          let example = $(form.elements.namedItem(name)).val() ?? "";
+          if (rule.type === "color") {
+            defaultValue = colorDigits(String(rule.default));
+            example = colorDigits(String(example));
+          } else if (typeof rule.default === "object") defaultValue = JSON.stringify(rule.default);
+
+          let values = ACCEPTED_TYPES[rule.type] || "Text";
+          if (rule.min !== undefined) values = `${rule.min} to ${rule.max}`;
+          if (rule.options) values = Object.keys(rule.options).join(", ") || values;
           const jqDefinition = $(/* HTML */ `
             <section class="definition border mb-3 p-3 bg-body-tertiary"></section>
           `).appendTo(jqParameters);
