@@ -1331,11 +1331,14 @@
     const tokens = pattern.split(new RegExp("(" + Object.keys(TYPES).join("|") + ")")).filter(Boolean);
     const hasHour = pattern.includes("H") || pattern.includes("h");
     const paddedHour = pattern.includes("HH") || pattern.includes("hh");
+    let month = "2-digit";
+    if (tokens.includes("MMM")) month = "short";
+    if (tokens.includes("MMMM")) month = "long";
     const formatter = new Intl.DateTimeFormat(locale || undefined, {
       ...options,
       calendar: "gregory",
       numberingSystem: "latn",
-      ...(pattern.includes("yyyy") ? { year: "numeric", month: pattern.includes("MMMM") ? "long" : pattern.includes("MMM") ? "short" : "2-digit", day: "2-digit" } : {}),
+      ...(pattern.includes("yyyy") ? { year: "numeric", month, day: "2-digit" } : {}),
       ...(hasHour ? { hour: paddedHour ? "2-digit" : "numeric", minute: "2-digit", second: pattern.includes("ss") ? "2-digit" : undefined, hourCycle: pattern.includes("h") ? "h12" : "h23" } : {})
     });
     /**
