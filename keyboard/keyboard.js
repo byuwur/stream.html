@@ -570,7 +570,9 @@ async function initKeyboardResource() {
   const keySpacing = compactLayout ? settings.keySpacing / 2 : settings.keySpacing;
   const unitX = settings.keySize + keySpacing;
   const unitY = (settings.keySize * settings.keyProportion) / 100 + keySpacing;
-  const shellPadding = settings.shell === "full" ? 16 : settings.shell === "gaming" ? 10 : 6;
+  let shellPadding = 6;
+  if (settings.shell === "full") shellPadding = 16;
+  if (settings.shell === "gaming") shellPadding = 10;
   const padding = compactLayout ? Math.min(shellPadding, 8) : shellPadding;
   if (!keyboard.hidden) {
     const width = Math.max(1, ...slots.map((slot) => (slot.x + slot.width) * unitX - keySpacing)) + padding * 2;
@@ -1608,55 +1610,46 @@ function createImageTint(defs, settings, svg) {
     custom: ["Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Tab", "KeyQ", "KeyW", "KeyE", "KeyR", "KeyT", "ShiftLeft", "KeyA", "KeyS", "KeyD", "KeyF", "KeyG", "ControlLeft", "AltLeft", "Space"]
   };
 
+  const SWAPS = {
+    qwertz: { KeyY: "KeyZ", KeyZ: "KeyY" },
+    azerty: { KeyQ: "KeyA", KeyA: "KeyQ", KeyW: "KeyZ", KeyZ: "KeyW", KeyM: "Comma", Semicolon: "KeyM" }
+  };
+  const PUNCTUATION = {
+    qwertz: { Minus: "ß", BracketLeft: "Ü", BracketRight: "+", Semicolon: "Ö", Quote: "Ä", Backslash: "#", Slash: "-", Equal: "´" },
+    azerty: {
+      Digit1: "&",
+      Digit2: "é",
+      Digit3: '"',
+      Digit4: "'",
+      Digit5: "(",
+      Digit6: "-",
+      Digit7: "è",
+      Digit8: "_",
+      Digit9: "ç",
+      Digit0: "à",
+      Minus: ")",
+      Equal: "=",
+      BracketLeft: "^",
+      BracketRight: "$",
+      Quote: "ù",
+      Backslash: "*",
+      Comma: ";",
+      Period: ":",
+      Slash: "!",
+      Backquote: "²"
+    }
+  };
+
   /** Return a physical key's predefined label/artwork, then apply safe user-authored labels. */
   function key(code, settings) {
     const original = keys[code];
     if (!original) return null;
     const result = { ...original, code };
-    const variant = settings;
-    const swaps =
-      variant.legends === "qwertz"
-        ? { KeyY: "KeyZ", KeyZ: "KeyY" }
-        : variant.legends === "azerty"
-          ? {
-              KeyQ: "KeyA",
-              KeyA: "KeyQ",
-              KeyW: "KeyZ",
-              KeyZ: "KeyW",
-              KeyM: "Comma",
-              Semicolon: "KeyM"
-            }
-          : {};
-    if (swaps[code]) Object.assign(result, { label: keys[swaps[code]].label, asset: keys[swaps[code]].asset });
-    const punctuation =
-      variant.legends === "qwertz"
-        ? { Minus: "ß", BracketLeft: "Ü", BracketRight: "+", Semicolon: "Ö", Quote: "Ä", Backslash: "#", Slash: "-", Equal: "´" }
-        : variant.legends === "azerty"
-          ? {
-              Digit1: "&",
-              Digit2: "é",
-              Digit3: '"',
-              Digit4: "'",
-              Digit5: "(",
-              Digit6: "-",
-              Digit7: "è",
-              Digit8: "_",
-              Digit9: "ç",
-              Digit0: "à",
-              Minus: ")",
-              Equal: "=",
-              BracketLeft: "^",
-              BracketRight: "$",
-              Quote: "ù",
-              Backslash: "*",
-              Comma: ";",
-              Period: ":",
-              Slash: "!",
-              Backquote: "²"
-            }
-          : {};
-    if (Object.hasOwn(punctuation, code)) result.label = punctuation[code];
-    if (variant.platform === "mac") {
+    const swap = SWAPS[settings.legends]?.[code];
+    if (swap) Object.assign(result, { label: keys[swap].label, asset: keys[swap].asset });
+    const punctuation = PUNCTUATION[settings.legends]?.[code];
+    if (punctuation) result.label = punctuation;
+    if (settings.platform === "mac") {
       if (code.startsWith("Meta")) Object.assign(result, { label: code.endsWith("Left") ? "L Cmd" : "R Cmd", asset: "cmd" });
       if (code.startsWith("Alt"))
         Object.assign(result, {
@@ -1667,12 +1660,12 @@ function createImageTint(defs, settings, svg) {
       if (code === "NumLock") result.label = "Clear";
       if (code === "ContextMenu") Object.assign(result, { label: "Fn", asset: "fn" });
     }
-    if (code === "Enter" && variant.standard === "ansi") result.asset = "numenter";
+    if (code === "Enter" && settings.standard === "ansi") result.asset = "numenter";
     const label = settings.keyLabels?.[code];
     result.customLabel =
       label !== undefined ||
-      Object.hasOwn(punctuation, code) ||
-      (variant.platform === "mac" && code === "NumLock") ||
+      Boolean(punctuation) ||
+      (settings.platform === "mac" && code === "NumLock") ||
       (code.startsWith("F") && Number(code.slice(1)) > 12) ||
       ["ContextMenu", "IntlRo", "IntlYen", "Convert", "NonConvert", "KanaMode", "Lang1", "Lang2"].includes(code);
     if (label !== undefined) result.label = label;
