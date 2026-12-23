@@ -393,7 +393,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     if (settings.showUsernames === "yes") {
       const name = part(identity, "name", message.name);
-      name.style.color = settings.nameMode === "fixed" ? settings.nameColor : settings.nameMode === "sender" && message.color ? message.color : COLORS[message.platform];
+      let color = COLORS[message.platform];
+      if (settings.nameMode === "fixed") color = settings.nameColor;
+      if (settings.nameMode === "sender" && message.color) color = message.color;
+      name.style.color = color;
     }
     if (settings.showBadges === "yes") for (const badge of message.badges || []) part(identity, "badge", BADGE_LABELS[badge]);
     if (!identity.childElementCount) identity.remove();
