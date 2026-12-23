@@ -352,8 +352,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       const visible = x < width && x + item.width > 0 && y < height && y + item.height > 0;
       const vertical = (reverse ? y + item.height : height - y) / travel;
       const drift = settings.wind * (reverse ? -1 : 1);
-      const horizontal = drift ? (drift > 0 ? width - x : x + item.width) / Math.abs(drift) : Infinity;
-      const phase = !visible ? "" : Math.min(vertical, horizontal) * timing.duration <= exitTime ? "exit" : "entrance";
+      let horizontal = Infinity;
+      if (drift) horizontal = (drift > 0 ? width - x : x + item.width) / Math.abs(drift);
+      let phase = "";
+      if (visible) phase = Math.min(vertical, horizontal) * timing.duration <= exitTime ? "exit" : "entrance";
       if (phase === item.phase) continue;
       item.phase = phase;
       if (phase === "entrance") window.byStreamResource.playEntrance?.(node);

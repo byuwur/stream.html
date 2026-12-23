@@ -1204,7 +1204,10 @@
             const key = id + "." + phase;
             if (values.has(key) && values.get(key) !== "default") continue;
             if (phase === "exit" && values.get(id + ".matchExit") !== "no") continue;
-            values.set(key, mode === "slide" ? "default" : mode === "none" ? "none" : phase === "entrance" ? "fadeIn" : "fadeOut");
+            let animation = "default";
+            if (mode === "none") animation = "none";
+            if (mode === "fade") animation = phase === "entrance" ? "fadeIn" : "fadeOut";
+            values.set(key, animation);
             if (!values.has(key + "Duration")) values.set(key + "Duration", String(Number(read("transitionDuration", duration)) / 2));
             if (!values.has(key + "Easing")) values.set(key + "Easing", read("transitionEasing", "ease"));
             if (mode === "slide" && !values.has(key + "Distance")) values.set(key + "Distance", read("slideDistance", distance));
@@ -1637,7 +1640,8 @@
           const inside = visible && far > 0 && near < extent;
           // Begin leaving while the item is still readable, including items wider than the viewport.
           const leaving = reverse ? near >= Math.max(0, extent - item.length) : far <= Math.min(extent, item.length);
-          const phase = !inside ? "" : leaving ? "exit" : "entrance";
+          let phase = "";
+          if (inside) phase = leaving ? "exit" : "entrance";
           if (phases.get(item.node) === phase) continue;
           phases.set(item.node, phase);
           if (phase) playItems([item.node], [item.node], phase, motions);
