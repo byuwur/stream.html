@@ -1271,7 +1271,10 @@ function controllerTintFilter(id, color, strength, mode) {
   const blend = document.createElementNS(NS, "feBlend");
   blend.setAttribute("in", "tint");
   blend.setAttribute("in2", "opaque-image");
-  blend.setAttribute("mode", mode === "fill" ? "normal" : CSS.supports("mix-blend-mode", mode) ? mode : "multiply");
+  let blendMode = "multiply";
+  if (mode === "fill") blendMode = "normal";
+  else if (CSS.supports("mix-blend-mode", mode)) blendMode = mode;
+  blend.setAttribute("mode", blendMode);
   const alpha = document.createElementNS(NS, "feComposite");
   alpha.setAttribute("in2", "SourceAlpha");
   alpha.setAttribute("operator", "in");
@@ -1281,23 +1284,21 @@ function controllerTintFilter(id, color, strength, mode) {
 
 /** Apply independent shell colors, vector details, and guide customization to a fresh mount. */
 function customizeControllerAppearance(controller, settings) {
-  let hex = settings.controllerColor.replace("#", "");
-  if (hex.length <= 4) hex = [...hex].map((digit) => digit + digit).join("");
-  const channels = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
   controller.style.setProperty("--highlight-intensity", settings.highlightIntensity / 100);
   controller.style.setProperty("--shadow-intensity", settings.shadowIntensity / 100);
-  const outline =
-    settings.tintOutlines === "yes"
-      ? `#${channels
-          .map((channel) =>
-            Math.round(channel * 0.28)
-              .toString(16)
-              .padStart(2, "0")
-          )
-          .join("")}`
-      : settings.customOutlineColor === "yes"
-        ? settings.outlineColor
-        : null;
+  let outline = null;
+  if (settings.tintOutlines === "yes") {
+    let hex = settings.controllerColor.replace("#", "");
+    if (hex.length <= 4) hex = [...hex].map((digit) => digit + digit).join("");
+    const channels = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    outline = `#${channels
+      .map((channel) =>
+        Math.round(channel * 0.28)
+          .toString(16)
+          .padStart(2, "0")
+      )
+      .join("")}`;
+  } else if (settings.customOutlineColor === "yes") outline = settings.outlineColor;
   for (const node of controller.querySelectorAll(".vector-outline")) {
     if (node.closest("defs, .marking, .hardware-icon, .guide-logo-original")) continue;
     const style = getComputedStyle(node);
