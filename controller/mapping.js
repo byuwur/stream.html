@@ -205,7 +205,11 @@
             .text(text)
             .prop("disabled", disabled || !selectedPad());
         });
-        row.find(".positive-caption").text(pair ? "Right / down input" : kind === "axes" ? "Move the stick in either direction" : kind === "dpad" ? "Move the hat to identify its axis" : "Press the input for this output");
+        let caption = "Press the input for this output";
+        if (pair) caption = "Right / down input";
+        else if (kind === "axes") caption = "Move the stick in either direction";
+        else if (kind === "dpad") caption = "Move the hat to identify its axis";
+        row.find(".positive-caption").text(caption);
       }
       function addRow(binding = {}) {
         const id = ++rowID;
@@ -353,10 +357,10 @@
         gamepadSupport.captureKeyboard = Number($("#player-base").val()) === 9;
         $(button).text("Listening...");
         $("#cancel-mapping-capture").removeClass("d-none");
-        message(
-          row,
-          capture.slot === "direction" ? `Press and hold the ${capture.direction} direction.` : kind === "axes" && !pair ? "Move the analog stick. Escape cancels." : "Press a button or move the intended control. Escape cancels."
-        );
+        let prompt = "Press a button or move the intended control. Escape cancels.";
+        if (kind === "axes" && !pair) prompt = "Move the analog stick. Escape cancels.";
+        if (capture.slot === "direction") prompt = `Press and hold the ${capture.direction} direction.`;
+        message(row, prompt);
       }
       // Capture starts from the current raw snapshot; releasing an already-held button is never a new binding.
       function sample(type, value, id) {
