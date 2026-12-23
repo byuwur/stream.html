@@ -20,8 +20,11 @@
 
     // ===== REVEAL ORIGIN =====
     const [horizontal, vertical] = "{mainTransform}".split(" ");
-    const textOX = horizontal === "left" ? -100 : horizontal === "right" ? 100 : 0;
-    const textOY = textOX ? 0 : vertical === "top" ? -100 : 100;
+    let textOX = 0;
+    if (horizontal === "left") textOX = -100;
+    if (horizontal === "right") textOX = 100;
+    let textOY = 0;
+    if (!textOX) textOY = vertical === "top" ? -100 : 100;
     const edges = {
       left: [0, 0],
       right: [100, 100],
