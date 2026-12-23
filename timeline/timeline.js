@@ -513,10 +513,21 @@ document.addEventListener("DOMContentLoaded", async () => {
       done = now >= end;
     root.dataset.complete = String(done);
     root.dataset.progress = String(progress);
-    showProgress(done ? settings.completion : settings.showPercent === "yes" ? `${Math.floor(progress * 100)}%` : "", done);
-    const seconds = Math.max(0, Math.ceil((end - now) / 1000));
-    const label = now < start ? `Starts ${startDate.format(new Date(start))} ${startTime.format(new Date(start))}` : `${byStream.formatDuration(seconds, settings.remainingFormat, false)} remaining`;
-    showRemaining(settings.showRemaining === "yes" && !done ? label : "", done ? "done" : now < start ? "before" : "running");
+    let progressLabel = "";
+    if (done) progressLabel = settings.completion;
+    else if (settings.showPercent === "yes") progressLabel = `${Math.floor(progress * 100)}%`;
+    showProgress(progressLabel, done);
+
+    let phase = "running";
+    if (now < start) phase = "before";
+    if (done) phase = "done";
+    let label = "";
+    if (settings.showRemaining === "yes" && !done) {
+      const seconds = Math.ceil((end - now) / 1000);
+      if (now < start) label = `Starts ${startDate.format(new Date(start))} ${startTime.format(new Date(start))}`;
+      else label = `${byStream.formatDuration(seconds, settings.remainingFormat, false)} remaining`;
+    }
+    showRemaining(label, phase);
     if (steps) Array.from(steps.children).forEach((node, i) => node.classList.toggle("reached", progress >= (i + 1) / settings.steps));
     return !done;
   }
