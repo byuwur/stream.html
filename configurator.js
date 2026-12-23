@@ -1170,6 +1170,18 @@
     }
 
     // ===== URL GENERATION AND PREVIEW =====
+
+    /** Read current drafts, including inactive fields and explicit values for unchecked switches. */
+    function fieldValues() {
+      return Object.fromEntries(
+        fields.map((input) => {
+          let value = input.value;
+          if (input.type === "checkbox" && !input.checked) value = input.dataset.uncheckedValue;
+          return [input.name, value];
+        })
+      );
+    }
+
     /**
      * Validate the active form/JSON input and update its overlay URL and preview.
      * Commit accepted values to settings, build a sparse readable URL, then optionally compress it.
@@ -1202,11 +1214,7 @@
         updateOverlayPreview(null);
         return false;
       }
-      const values = new URLSearchParams();
-      for (const input of fields) {
-        const value = input.type === "checkbox" ? (input.checked ? input.value : input.dataset.uncheckedValue) : input.value;
-        values.set(input.name, value);
-      }
+      const values = new URLSearchParams(fieldValues());
       byStream.applyParameters(parameterRules, settings, values);
       // Always derive compression from the same sparse readable URL used by ordinary links.
       const readableURL = settingsURL(resource, settings);
@@ -3570,7 +3578,7 @@
      */
     function syncFieldVisibility() {
       // Availability follows current form drafts; settings still contains the last accepted values.
-      const values = Object.fromEntries(fields.map((input) => [input.name, input.type === "checkbox" ? (input.checked ? input.value : input.dataset.uncheckedValue) : input.value]));
+      const values = fieldValues();
       const changes = [];
       for (const input of fields) {
         if (!parameterRules[input.name].when) continue;
@@ -3742,10 +3750,7 @@
       }
       for (const input of fields) {
         const rule = parameterRules[input.name];
-        if (rule.image)
-          initImageInput(input, () =>
-            typeof rule.image === "function" ? rule.image(Object.fromEntries(fields.map((field) => [field.name, field.type === "checkbox" ? (field.checked ? field.value : field.dataset.uncheckedValue) : field.value]))) : true
-          );
+        if (rule.image) initImageInput(input, () => typeof rule.image !== "function" || rule.image(fieldValues()));
       }
       const imageObserver = new MutationObserver(() => {
         imageInputs.forEach((widget, input) => {
